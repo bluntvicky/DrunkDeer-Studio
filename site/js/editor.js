@@ -1,12 +1,13 @@
+import {stylesPanel,paintTools,wireStyles} from './lighting.js'
 import {t,translatedLabel} from './language.js'
-import {finish,finishes,visibleGroups,builtInGroups,setGroupEdit,resetBuiltInGroups,sceneSet} from './themes.js'
+import {finish,finishes,visibleGroups,builtInGroups,setGroupEdit,resetBuiltInGroups} from './themes.js'
 import {statsPanel,depthPanel} from './session.js'
 import {$,show,close,footer,message,toast,modal,safeSave,clamp} from './ui.js'
 import {icon} from './art.js'
 import {device} from './usb.js'
 import {catalog,actions} from './catalog.js'
 import {model,fullName,physical,coords,label,eventCode,letters,buildBoard} from './keyboard.js'
-import {palette,tones,customColor,mix,command,groupsNames,knobLabels,protectedKey,titleFor,effect,modes,customAllowed,hasKnob,optionsFor} from './profile.js'
+import {palette,tones,customColor,command,groupsNames,knobLabels,protectedKey,titleFor,effect,modes,customAllowed,hasKnob} from './profile.js'
 let app,tab='sense',layer=0,knob=0,category=1,query='',preview=true,frameId,lastTick=0,dragging=null,buttons=[]
 const keys=()=>[...$('keyboard').querySelectorAll('.key')]
 const get=()=>app.get().studio
@@ -22,19 +23,14 @@ function options(items,current){
 function slider(id,title,val){
  return '<label class="lightRange" for="'+id+'">'+title+'<input type="range" min="0" max="9" value="'+val+'" id="'+id+'" style="--pct:'+val/9*100+'%"><output>'+val+'</output></label>'
 }
-function color(id,value,name){
- return '<label class="paintChip" title="'+name+'" style="--paint:'+value+'"><input aria-label="'+name+'" type="color" value="'+value+'" id="'+id+'"></label>'
-}
 function drag(id,fn){
  const input=$(id)
  if(!input)return
  input.oninput=()=>{
     dragging=input
-    if(input.type==='range'){
-      input.style.setProperty('--pct',input.value/9*100+'%')
-      input.nextSibling.textContent=input.value
-    }else input.parentElement.style.setProperty('--paint',input.value)
-    fn(input.type==='range'?+input.value:input.value,true)
+    input.style.setProperty('--pct',input.value/input.max*100+'%')
+    input.nextSibling.textContent=input.value+(id==='saturation'?'%':'')
+    fn(+input.value,true)
  }
  input.onchange=input.onblur=()=>{
     if(dragging!==input)return
@@ -189,53 +185,25 @@ window.addEventListener('keydown',e=>{
  pulse(physical.find(i=>(eventCode(i)||extraCodes[i]||(i>=2&&i<=13?'F'+(i-1):null))===e.code))
 })
 function lights(l){
- const mode=effect(l.mode),custom=l.mode===21,scenes=sceneSet()
+ const mode=effect(l.mode),custom=l.mode===21
  const hint={8:'Волна расходится от нажатой клавиши.',13:'Луч проходит по ряду нажатой клавиши.',10:'Подсвечивается нажатая клавиша.'}[l.mode]
  $('aux').innerHTML=icon('sun')+'Корпус · '+finish()[0]
  on('aux',appearance)
  $('tool').innerHTML=mode.speed?'<button id="pause">'+icon('eye')+(preview?'Пауза':'Продолжить')+'</button>':'<span>'+icon('sun')+(custom?'Карта RGB':'Предпросмотр')+'</span>'
  on('pause',()=>{preview=!preview;app.render()})
- $('editor').innerHTML='<div class="twocol"><section class="panel card lightPanel">'+heading('light','Подсветка','sun')+
+ $('editor').innerHTML='<div class="twocol lightLayout"><section class="panel card lightPanel">'+heading('light','Подсветка','sun')+
  '<label class="formline"><span>Эффект</span><select id="effect">'+options(modes().map(e=>[e.num,e.name+([8,13].includes(e.num)?' · при нажатии':'')]),l.mode)+'</select></label>'+
  (hint?'<p class="reaction">'+hint+' Нажмите клавишу на схеме.</p>':'')+
  (l.mode!==1?slider('brightness','Яркость',l.brightness):'')+
  (mode.speed?slider('speed','Скорость',l.speed):'')+
  (mode.color&&!custom?'<div class="swatches">'+(mode.multi?'<button data-color="0" title="Спектр" class="rainbow" aria-pressed="'+(l.color===0)+'"></button>':'')+palette.map((c,j)=>'<button title="'+c+'" style="--paint:'+c+'" aria-pressed="'+(l.color===j+1)+'" data-color="'+(j+1)+'"></button>').join('')+'</div><p class="hint">Встроенный эффект использует цвета прошивки.</p>':'')+
- (custom?'<div class="caseTones"><span>Кисть · '+finish()[0]+'</span><div class="swatches">'+finish()[3].map(c=>'<button data-ink="'+c+'" title="'+c+'" style="--paint:'+c+'" aria-pressed="'+(l.brush===c)+'"></button>').join('')+'</div></div>':'')+
+ (custom?paintTools(l,app.selection().length):'')+
  (model.id===603?'<button class="textLink" id="strip">Световая полоса X60 '+icon('external')+'</button>':'')+'</section>'+
- '<section class="panel card colorsPanel"><div class="title">'+icon('spark')+'<h2>'+(customAllowed()?'Сцены · '+finish()[2]:'Эффекты G65 Lite')+'</h2><div class="spacer"></div>'+(custom?'<button class="textLink" id="clearPaint">Сбросить цвета</button>':'')+'</div>'+
- (customAllowed()?'<div class="scenes">'+scenes.map(([name,a,b,c],j)=>'<button title="'+name+'" aria-label="'+name+'" class="sceneBtn" data-scene="'+j+'" aria-pressed="'+(custom&&l.pattern!=='roles'&&l.scene===j)+'" style="--s1:'+a+';--s2:'+b+';--s3:'+c+'"><i></i><span>'+name+'</span></button>').join('')+'</div>'+
- (custom?'<div class="paintLine"><select id="pattern" aria-label="Рисунок">'+options([['roles','По группам'],['wave','Градиент'],['zone','Зона WASD'],['split','От центра'],['radial','Ореол'],['solid','Один цвет']],l.pattern)+'</select>'+ (l.pattern==='roles'?'<button class="rolepalette" id="palette">'+finish()[3].map(c=>'<i style="background:'+c+'"></i>').join('')+'</button>':color('a',l.a,'Основной цвет'))+(['solid','roles'].includes(l.pattern)?'':color('b',l.b,'Второй цвет'))+(l.pattern==='zone'?color('accent',l.accent,'Цвет WASD'):'')+'<div class="spacer"></div>'+color('brush',l.brush,'Цвет кисти')+'<button class="mini" id="paint">Окрасить</button></div>':'<p class="hint">Выберите сцену, чтобы перейти к поклавишной окраске.</p>'):
- '<p class="hint">Для этой модели доступны штатные эффекты. Поклавишная карта RGB в драйвере отсутствует.</p>')+'</section></div>'
+ (customAllowed()?stylesPanel(l,custom):'<section class="panel card colorsPanel"><h2>Эффекты G65 Lite</h2><p class="hint">Для этой модели доступны штатные эффекты. Поклавишная карта RGB в драйвере отсутствует.</p></section>')+'</div>'
  $('effect').onchange=e=>edit('light',v=>{v.mode=+e.target.value;if(effect(v.mode).color&&!effect(v.mode).multi&&!v.color)v.color=1;if(v.mode===21)v.color=0})
- for(const k of ['brightness','speed','a','b','accent','brush'])drag(k,(val,combine)=>edit('light',v=>{v[k]=val;if(!['brightness','speed'].includes(k)&&!v.fixed.includes(k))v.fixed.push(k)},combine))
+ for(const k of ['brightness','speed','saturation'])drag(k,(val,combine)=>edit('light',v=>v[k]=val,combine))
  document.querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>edit('light',v=>v.color=+b.dataset.color))
- document.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>edit('light',v=>{
-    const j=+b.dataset.scene
-    v.scene=j;v.fixed=[];v.mode=21;v.a=scenes[j][1];v.b=scenes[j][2];v.accent=scenes[j][3];v.brush=v.accent
-    v.pattern=['wave','radial','split','wave','zone','radial'][j]
- }))
- if(custom){
-   on('palette',appearance)
-   document.querySelectorAll('[data-ink]').forEach(b=>b.onclick=()=>edit('light',v=>{
-     v.brush=b.dataset.ink
-     if(!v.fixed.includes('brush'))v.fixed.push('brush')
-   }))
-   $('pattern').onchange=e=>edit('light',v=>v.pattern=e.target.value)
-   const sample=document.createElement('button')
-   sample.className='icon';sample.title='Взять цвет первой выделенной клавиши'
-   sample.setAttribute('aria-label',sample.title);sample.innerHTML=icon('target')
-   sample.disabled=!app.selection().length
-   sample.onclick=()=>edit('light',v=>{v.brush=customColor(tones(v),app.selection()[0]);if(!v.fixed.includes('brush'))v.fixed.push('brush')})
-   $('brush').parentElement.before(sample)
-   $('paint').disabled=!app.selection().length
-   on('paint',()=>edit('light',v=>app.selection().forEach(i=>v.paint[i]=l.brush)))
-   on('clearPaint',()=>{if(!Object.keys(l.paint).length){edit('light',v=>v.pattern='roles');return}
-     show('Сбросить цвета','sun','<p>Можно очистить ручную окраску или восстановить палитру по назначению клавиш.</p><div class="modalfoot"><button class="btn secondary" id="removePaint">Убрать окраску</button><button class="btn primary" id="backRoles">По группам</button></div>')
-     on('removePaint',()=>{close();edit('light',v=>v.paint={})})
-     on('backRoles',()=>{close();edit('light',v=>{v.paint={};v.pattern='roles'})})
-   })
- }
+ if(customAllowed())wireStyles(app,l,edit,appearance)
  on('strip',()=>{
     const t=l.strip||{mode:0,brightness:9,speed:5,color:0}
     show('Световая полоса X60','sun','<label>Эффект<select id="stripMode">'+options(['Отключена','Бегущие огни','Неон','Статика','Дыхание'].map((a,i)=>[i,a]),t.mode)+'</select></label>'+

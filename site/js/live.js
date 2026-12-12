@@ -2,9 +2,19 @@ import {$,copy,show,close,footer,toast,message,modal,safeSave} from './ui.js'
 import {device,automaticWrite,plan} from './usb.js'
 import {pauseSensors,resumeSensors,activeGame} from './session.js'
 import {model} from './keyboard.js'
-import {hasKnob,tones} from './profile.js'
+import {hasKnob,tones,colorStops} from './profile.js'
 import {t} from './language.js'
 
+// The picker previews a temporary light layer. Profile history receives only the accepted color.
+let audition=null
+function latest(){
+ const profile=app.get()
+ return audition?{...profile,studio:{...profile.studio,light:audition}}:profile
+}
+export function previewLight(light){
+ audition=light
+ queuePreview()
+}
 let app,session=null,timer,running=null,error='',recovering=false
 const recoveryKey=()=> 'studio.rollback.'+model.id
 const hasRecovery=()=>!!localStorage.getItem(recoveryKey())
@@ -25,6 +35,7 @@ export function syncStatus(){
    error?t('Ошибка USB','USB error'):session?(running||timer?t('Применяю…','Applying…'):excluded?t('Раздел только на экране','Section on screen only'):t('На клавиатуре','Live on device')):
    online?t('Живой режим','Live preview'):t('Только на экране','Screen only')
  $('syncText').title=error||(session?sectionList(session.parts):t('Изменения в реальном времени по USB','Real-time changes over USB'))
+ if($('rgbStatus'))$('rgbStatus').textContent=session?.parts.light||error?$('syncText').textContent:t('Только на экране','Screen only')
  $('syncArea').classList.toggle('warn',!!error||pendingRecovery())
 }
 function changes(a,b,allowed){
@@ -33,7 +44,7 @@ function changes(a,b,allowed){
  const x=a.studio,y=b.studio
  const rgb=p=>{
    const l=tones(p.studio.light,p.caseIndex)
-   return [l.mode,l.brightness,l.speed,l.color,l.strip,l.mode===21?[p.caseIndex,l.role,l.pattern,l.a,l.b,l.accent,l.paint]:null]
+   return [l.mode,l.brightness,l.speed,l.color,l.strip,l.mode===21?[p.caseIndex,l.role,l.pattern,colorStops(l,p.caseIndex),l.saturation,l.accent,l.paint]:null]
  }
  if(allowed.sense&&!same(a.keys_array,b.keys_array))parts.sense=true
  if(allowed.light&&!same(rgb(a),rgb(b)))parts.light=true
@@ -54,7 +65,7 @@ async function send(profile,parts){
 // A single writer drains the newest snapshot. No trailing write may outrun a reset.
 async function drain(s){
  while(session===s){
-   const next=copy(app.get()),parts=changes(s.last,next,s.parts)
+   const next=copy(latest()),parts=changes(s.last,next,s.parts)
    if(!Object.keys(parts).length){s.last=next;break}
    plan(next,device.info,parts)
    const dirty=Object.keys(changes(s.base,next,s.parts)).length>0
@@ -67,14 +78,14 @@ async function drain(s){
    if(s!==session)return false
    s.last=next
    if(!dirty)localStorage.removeItem(recoveryKey())
-   if(!same(app.get(),next))await new Promise(r=>setTimeout(r,110))
+   if(!same(latest(),next))await new Promise(r=>setTimeout(r,audition?75:110))
  }
  return s===session
 }
 export function queuePreview(){
  if(!session)return
  error=''
- if(!timer&&!running)timer=setTimeout(flushPreview,125)
+ if(!timer&&!running)timer=setTimeout(flushPreview,audition?75:125)
  syncStatus()
 }
 export function flushPreview(){

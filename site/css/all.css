@@ -68,21 +68,21 @@
 .key.tallEnter:after{top:-5.14cqw}
 .key.tallEnter span{transform:translateY(-2cqw)}
 .keyboard.personal{background:linear-gradient(180deg,#ffffff1e,transparent 58%),var(--case);--rim:color-mix(in srgb,var(--case),black 10%);--lip:color-mix(in srgb,var(--case),black 20%);--well:color-mix(in srgb,var(--case),black 42%)}
-#keyboard.glow{--well:#19161b;box-shadow:inset 0 2px 2px #ffffff38,0 0 0 1px var(--rim),0 5px 0 var(--lip),0 12px 19px -5px #39231669}
-#keyboard.glow .key{
+:is(#keyboard,#rgbBoard).glow{--well:#19161b;box-shadow:inset 0 2px 2px #ffffff38,0 0 0 1px var(--rim),0 5px 0 var(--lip),0 12px 19px -5px #39231669}
+:is(#keyboard,#rgbBoard).glow .key{
  --lit:color-mix(in srgb,var(--led) var(--power),#43383c);
  --face:color-mix(in srgb,var(--lit) 45%,#fff5e9);
  --slope:color-mix(in srgb,var(--lit) 80%,#fdf1dd);
  --front:color-mix(in srgb,var(--lit) 86%,#372623);
  --print:#291c1c
 }
-.dark #keyboard.glow .key{
+.dark :is(#keyboard,#rgbBoard).glow .key{
  --face:color-mix(in srgb,var(--lit) 27%,#423633);--slope:color-mix(in srgb,var(--lit) 20%,#241c1c);
  --front:color-mix(in srgb,var(--lit) 82%,#2d2424);--print:color-mix(in srgb,var(--lit) 60%,#fff)
 }
-#keyboard.glow .key:before{box-shadow:inset 0 -.19cqw .25cqw var(--lit),0 0 .58cqw .06cqw var(--lit)}
-#keyboard.glow .key[aria-pressed=true]:after{outline:.21cqw solid var(--print);outline-offset:-.28cqw}
-#keyboard.glow .key:hover:after{box-shadow:inset 0 0 0 .25cqw #fff}
+:is(#keyboard,#rgbBoard).glow .key:before{box-shadow:inset 0 -.19cqw .25cqw var(--lit),0 0 .58cqw .06cqw var(--lit)}
+:is(#keyboard,#rgbBoard).glow .key[aria-pressed=true]:after{outline:.21cqw solid var(--print);outline-offset:-.28cqw}
+:is(#keyboard,#rgbBoard).glow .key:hover:after{box-shadow:inset 0 0 0 .25cqw #fff}
 #keyboard.mapping .key small:not(:empty),[data-view=stats] #keyboard .key small{display:block;font:600 1.1cqw Onest,sans-serif;position:absolute;bottom:.86cqw;max-width:80%;text-overflow:ellipsis;overflow:hidden}
 #keyboard.mapping .key:has(small:not(:empty)) span,[data-view=stats] #keyboard .key span{top:-.97cqw}
 #keyboard.mapping .changed small{color:var(--active);text-decoration:underline}

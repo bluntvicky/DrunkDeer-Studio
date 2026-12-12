@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {codec,legacyPairs} from '../site/js/protocol.js'
 import {catalog} from '../site/js/catalog.js'
+import {stylesFor,styleCount,hsv,fromHSV,saturate,isHex,interpolate,position,harmony,directions} from '../site/js/spectrum.js'
 import {trigger} from '../site/js/trigger.js'
 
 test('all supported matrices have unique physical keys and three layers',()=>{
@@ -71,7 +72,7 @@ test('normal actuation releases below AP and has no RT marker',()=>{
  assert.equal(trigger(down,1.199,k).active,false)
 })
 
-test('each of the six scenes uses distinct colors across seven cases',async()=>{
+test('legacy 3.1 scenes retain their case palettes',async()=>{
  globalThis.localStorage={getItem:()=>null}
  try{
    const {finishes,sceneSet}=await import('../site/js/themes.js')
@@ -200,4 +201,74 @@ test('invalid edits cannot replace an existing group',async()=>{
    assert(!setGroupEdit(studio,'wasd','New',[44]))
    assert.deepEqual(studio,before)
  }finally{delete globalThis.localStorage}
+})
+
+test('12 distinct styles for each of the 7 cases, including unlit keys',()=>{
+ assert.equal(styleCount,12)
+ const all=new Set()
+ for(let n=0;n<7;n++){
+   const recipes=stylesFor(n)
+   assert.equal(recipes.length,12)
+   for(const {colors,pattern} of recipes){
+     assert(directions.includes(pattern))
+     assert(colors.length>=2&&colors.length<=5&&colors.every(isHex))
+     assert(colors.some(c=>hsv(c)[1]>.55))
+     all.add(colors.join())
+   }
+   for(const value of [0,.3,.6,.999]){
+     const colors=harmony(n,()=>value)
+     assert(colors.length>=2&&colors.length<=5&&colors.every(isHex))
+   }
+   assert.equal(recipes[7].colors.at(-1),'#000000')
+   assert.equal(recipes[10].colors[2],'#000000')
+ }
+ assert.equal(all.size,84)
+})
+test('RGB picker round trips, neutral values and saturation',()=>{
+ for(const swatch of ['#000000','#ffffff','#808080','#ff0000','#00ff00','#0000ff','#5432f1','#c30f97'])
+    assert.equal(fromHSV(...hsv(swatch)),swatch)
+ assert.equal(hsv('#555555',236)[0],236)
+ assert.equal(saturate('#000000',150),'#000000')
+ assert.equal(saturate('#ff0000',0),'#ffffff')
+ assert.equal(saturate('#ff0000',150),'#ff0000')
+ assert.equal(saturate('#014fba',100),'#014fba')
+})
+test('gradients preserve stops, interpolate both edges, and follow key position',()=>{
+ const stops=['#000000','#ff0000','#00ff00','#0000ff','#ffffff']
+ for(let n=2;n<=5;n++){
+    const colors=stops.slice(0,n)
+    for(let i=0;i<n;i++)assert.equal(interpolate(colors,i/(n-1)),colors[i])
+    assert.equal(interpolate(colors,-1),colors[0])
+    assert.equal(interpolate(colors,1.5),colors.at(-1))
+ }
+ assert.equal(interpolate(stops,.125),'#800000')
+ assert.equal(position('vertical',.2,.9),.9)
+ assert.equal(position('horizontal',.2,.9),.2)
+ assert.equal(position('diagonal',0,1),.5)
+ assert.equal(position('split',.25,1),position('split',.75,0))
+ assert.equal(position('radial',.5,.5),0)
+})
+test('profile validation keeps old profiles and rejects malformed RGB layers',async()=>{
+ globalThis.document={getElementById:()=>({addEventListener(){}})}
+ globalThis.localStorage={getItem:()=>null}
+ try{
+   const {configure}=await import('../site/js/keyboard.js')
+   const {optionsFor,readOptions,colorStops,customColor}=await import('../site/js/profile.js')
+   configure(75)
+   const profile=optionsFor(4),l=profile.light
+   delete l.style;delete l.saturation;delete l.stops
+   const old=readOptions(profile).light
+   assert.equal(old.saturation,100)
+   assert.deepEqual(colorStops(old),[l.a,l.b])
+   for(const item of [{style:12},{style:-1},{style:0,stops:[l.a,l.b]},{stops:{}},{stops:[l.a]},
+     {stops:[l.a,'bad']},{stops:Array(6).fill(l.a)},{saturation:150.1},{saturation:-1},{pattern:'unsafe'}])
+     assert.throws(()=>readOptions({...profile,light:{...l,...item}}))
+   Object.assign(l,{style:0,saturation:75,pattern:'diagonal',paint:{44:'#010203'}})
+   const stored=readOptions(profile).light
+   assert.deepEqual(colorStops(stored,1),stylesFor(1)[0].colors)
+   assert.notDeepEqual(colorStops(stored,1),colorStops(stored,2))
+   assert.equal(customColor(stored,44,2),'#010203')
+   const hand=readOptions({...profile,light:{...l,style:null,stops:['#fffef1','#123456']}}).light
+   assert.deepEqual(colorStops(hand,1),colorStops(hand,3))
+ }finally{delete globalThis.document;delete globalThis.localStorage}
 })

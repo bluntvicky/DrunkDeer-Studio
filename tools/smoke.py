@@ -24,7 +24,7 @@ try:
             pass
     else:
         raise SystemExit('Server did not start')
-    for asset in ('js/settings.js','js/live.js','js/trigger.js','js/protocol.js','js/english.js','fonts/Onest.ttf','images/mark.svg','NOTICES.txt'):
+    for asset in ('js/settings.js','js/live.js','js/lighting.js','js/picker.js','js/spectrum.js','css/lighting.css','js/trigger.js','js/protocol.js','js/english.js','fonts/Onest.ttf','images/mark.svg','NOTICES.txt'):
         assert len(urlopen(origin+'/'+asset,timeout=3).read()) > 60
     for site,code in [(origin,200),('https://example.org',403)]:
         req = Request(origin+'/api/update',data=b'{"action":"status"}',headers={'X-Studio':'desktop-3','Origin':site})

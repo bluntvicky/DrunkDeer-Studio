@@ -26,6 +26,12 @@ Save makes the current Studio settings the new baseline. Reset, turning off live
 
 Under Sensitivity, select keys and start **Travel monitor**. With consent, it shows USB depth, peak depth, actuation point and estimated Rapid Trigger transitions for five minutes. It displays the deepest currently pressed key in the selection. Actual device behavior may differ. The monitor pauses on blur and stops on a tab change.
 
+## Lighting
+
+Choose one of twelve styles, then select keys or a group and open **Brush color · RGB**. Drag anywhere in the color field to preview on the layout. To see the updates on the keyboard, enable **Live preview** with **Lighting** selected before opening the picker. Use the sliders, HEX or RGB fields for fine adjustments. Click a key inside the picker to sample its color. Star your favorites. **Cancel** or Escape restores the previous colors. **Apply color** accepts a single edit. Choose **Save** in the profile to keep it.
+
+Click a gradient stop to edit it. Use − and + for two to five stops. Choose a direction or use **Generate colors**. Saturation affects the background. Hand-painted keys keep their colors until you clear them. **Save scene** adds the lighting to **My scenes** for reuse in other profiles of this layout in this browser. Group assignments follow the destination profile. Earlier profiles retain their original lighting until edited. G65 Lite supports firmware effects only.
+
 ## Key groups
 
 Hold **Ctrl** and click keys on the layout to add or remove them from a selection. On touchscreens, tap keys one by one. Open **Groups** above the keyboard and click the pencil next to a custom or built-in group.
@@ -37,7 +43,7 @@ Use the trash icon to remove a group from the current profile. **Restore origina
 ## Features
 
 - Six starting profiles with per-key actuation, Rapid Trigger, three mapping layers, game groups and JSON import/export.
-- Seven case finishes, each with a matching brush palette and six scenes. Manually picked colors stay fixed. Ripple and Laser react to key presses on the layout. Built-in effects use firmware colors.
+- Seven case finishes, each with a matching brush palette and twelve styles. Manually picked colors stay fixed. Ripple and Laser react to key presses on the layout. Built-in effects use firmware colors.
 - Optional Windows game switching by foreground executable. Auto-write is a separate opt-in and uses saved profiles only.
 - Guided tuning, heatmap and live sensor depth. Recording requires consent for each timed session. Browser throttling can cause missed presses.
 - Local backup history with up to ten entries, release notifications, Stable and Beta channels, and signed Windows updates.

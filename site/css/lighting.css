@@ -1,0 +1,132 @@
+/* Styles and manual color controls */
+.lightLayout{grid-template-columns:minmax(0,.92fr) minmax(0,1.3fr)}
+.lightLayout .title .textLink{padding:4px 0 4px 8px}
+.lightPanel .lightRange{grid-template-columns:104px 1fr 38px}
+.lightPanel .formline,.lightPanel .lightRange{margin-top:11px}
+.lightPanel select{max-width:70%;text-overflow:ellipsis}
+.lightPanel .caseTones{gap:9px;margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.lightPanel .swatches{gap:10px}
+.lightPanel .swatches button{width:22px;height:22px}
+.lightPanel .swatches button:hover,.stopRow .paintChip:hover{outline:2px solid var(--accent);outline-offset:2px}
+.styleTools,.brushTools,.paintActions,.stopRow,.rgbControls,.compareRGB,.pipetteHint{display:flex;align-items:center}
+.styleTools,.brushTools,.paintActions{justify-content:space-between;gap:6px;flex-wrap:wrap}
+.styleTools .textLink,.paintActions .textLink{padding:5px 0}
+.styleTools{border-top:1px solid var(--line);padding-top:5px}
+.styleTools .textLink,.paintActions .textLink{font-size:12px}
+.brushTools{margin:12px 0 5px}
+#brush{font-size:13px;border:1px solid var(--stroke);border-radius:11px;padding:6px 12px;gap:8px}
+#brush:enabled:hover{background:var(--soft)}
+#brush i,.compareRGB i{border-radius:50%;width:23px;height:23px;box-shadow:inset 0 0 0 1px #35180225,0 0 0 1px var(--line)}
+#paint{min-height:37px}
+.paintActions .textLink{color:var(--muted)}
+.colorsPanel .scenes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 9px;margin:12px 0 10px}
+.colorsPanel .sceneBtn{gap:4px}
+.colorsPanel .sceneBtn i{height:42px;box-shadow:inset 0 0 0 1px #50311614}
+.colorsPanel .sceneBtn span{display:block;font-size:clamp(10px,.78vw,13px);line-height:1.28;color:var(--text);font-weight:550}
+.colorsPanel .sceneBtn[aria-pressed=true] span{font-weight:700;color:var(--active)}
+.colorsPanel .paintLine{margin-top:7px;gap:9px}
+.colorsPanel .paintLine select{max-width:100%}
+.stopRow{gap:7px;flex-wrap:wrap}
+.stopRow .paintChip{height:22px;width:22px;flex:none}
+.stopRow .icon{width:26px;height:26px;background:var(--soft)}
+.stopRow .icon svg{width:15px}
+#styleList .pickGroup{padding:10px 0}
+#styleList .pickGroup i{width:30%;height:25px;border-radius:8px}
+@media(min-width:816px) and (max-width:1210px){
+ .lightLayout{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+ .lightLayout .panel{padding:17px}
+ .colorsPanel .sceneBtn span{font-size:10px;white-space:normal}
+ .colorsPanel .sceneBtn i{height:37px}
+ .colorsPanel .scenes{align-items:start}
+ .colorsPanel .title h2{font-size:16px}
+ .lightPanel .formline select{max-width:64%}
+}
+@media(max-width:815px){
+ .lightLayout{grid-template-columns:1fr}
+ .colorsPanel .scenes{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+ .colorsPanel .sceneBtn span{font-size:11px;white-space:normal}
+ .colorsPanel .title{flex-wrap:wrap}
+ .colorsPanel .styleTools button{font-size:11px;gap:5px}
+}
+
+/* RGB editor. The live keyboard stays in view above the two-dimensional field. */
+#modal:has(#rgbEditor){max-width:min(96vw,826px);max-height:96dvh}
+#modal:has(#rgbEditor) #modalBody{padding:19px 25px 22px}
+#modal:has(#rgbEditor) .modalhead{margin-bottom:10px}
+#modal:has(#rgbEditor) .modalhead h2{font-size:21px}
+#rgbBoard{width:min(100%,78dvh);min-width:0;padding:1.1%;border-radius:14px}
+#rgbBoard .key{cursor:copy}
+#rgbBoard:before{border-radius:10px}
+.pickerPreview{padding:2px 6px 0}
+.pipetteHint{color:var(--muted);gap:7px;flex-wrap:wrap;font-size:12px;margin:17px 0 13px}
+.pipetteHint svg{width:16px;height:16px}
+#rgbStatus{margin-left:auto;font-weight:600;color:var(--active)}
+.rgbControls{gap:25px;border-top:1px solid var(--line);padding-top:16px;align-items:stretch}
+.rgbLeft{flex:1.12;min-width:0}
+.rgbRight{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:9px}
+#rgbPlane{background:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,transparent),var(--pure);height:clamp(108px,16dvh,165px);border-radius:12px;box-shadow:inset 0 0 0 1px #46270622;position:relative;touch-action:none;cursor:crosshair;user-select:none}
+#rgbPlane i{width:15px;height:15px;position:absolute;box-shadow:0 0 0 1px #29140165,0 1px 5px #0005,inset 0 0 0 1px #29140165;border:2px solid white;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+#rgbEditor label{margin:0;font-size:12px;color:var(--muted);font-weight:550}
+#rgbEditor .rgbRanges label{display:grid;align-items:center;grid-template-columns:93px 1fr 37px;gap:6px;margin-top:6px}
+.rgbRanges output{text-align:right;font-size:12px;color:var(--text);font-variant-numeric:tabular-nums}
+#rgbHue{--gradient:linear-gradient(to right,red,#ff0,lime,cyan,blue,magenta,red)}
+#rgbSat{--gradient:linear-gradient(to right,white,var(--pure))}
+#rgbVal{--gradient:linear-gradient(to right,black,var(--shade))}
+.rgbRanges input[type=range]{background:var(--gradient) center / 100% 10px no-repeat}
+.rgbRanges input[type=range]::-webkit-slider-thumb{border:3px solid white;background:transparent;box-shadow:0 0 0 1px #29140165,0 1px 5px #0005}
+.compareRGB{gap:12px}
+.compareRGB>span,.compareRGB #rgbBefore{flex:1;display:flex;align-items:center;justify-content:flex-start;gap:8px;background:var(--soft);border-radius:10px;padding:7px 10px;font-size:12px}
+#rgbStar{border:1px solid var(--stroke);width:36px;height:36px}
+#rgbStar[aria-pressed=true] svg{color:var(--accent);fill:var(--accent)}
+.rgbFields{display:grid;grid-template-columns:1.6fr repeat(3,1fr);gap:6px}
+#rgbEditor input[type=text]{min-width:0;margin:3px 0 0;padding:8px 3px;text-align:center;border-radius:9px;font-size:13px;font-variant-numeric:tabular-nums}
+.rgbHistory{color:var(--muted);font-size:12px;font-weight:550}
+.rgbHistory>div{display:flex;align-items:center;flex-wrap:wrap;gap:7px;min-height:22px;font-weight:450;margin-top:4px}
+.rgbHistory button{width:20px;height:20px;border-radius:50%;box-shadow:0 0 0 1px var(--line)}
+.rgbHistory button:hover{outline:2px solid var(--accent);outline-offset:2px}
+#rgbEditor .modalfoot{margin-top:16px;border-top:1px solid var(--line);padding-top:15px}
+.rgbContext{margin-right:auto;font-size:13px;color:var(--muted)}
+@media(max-height:760px) and (min-width:646px){
+ #modal:has(#rgbEditor) #modalBody{padding:12px 21px 17px}
+ #rgbBoard{width:min(100%,70dvh)}
+ .rgbControls{padding-top:12px}
+ .pipetteHint{margin-bottom:9px}
+ #rgbEditor .modalfoot{margin-top:12px;padding-top:12px}
+}
+@media(max-width:645px){
+ #modal:has(#rgbEditor) #modalBody{padding:13px}
+ #rgbBoard{padding:1.3%;border-radius:9px}
+ .rgbControls{display:grid;grid-template-columns:1fr;gap:11px;padding-top:12px}
+ .pipetteHint{margin:13px 0 7px;display:block;font-size:11px}
+ .pipetteHint svg{display:none}
+ #rgbStatus{display:block}
+ #rgbPlane{height:112px}
+ #rgbEditor .modalfoot{gap:7px;padding-top:10px;margin-top:10px}
+ .rgbContext{flex-basis:100%}
+ #rgbEditor .btn{min-height:38px;flex:1;font-size:13px;padding:0 8px}
+ .rgbRight{gap:6px}
+ .compareRGB{gap:8px}
+}
+
+/* Leave the bottom controls reachable above the pinned Save bar on laptops. */
+@media(min-width:950px){
+ body[data-view=light] main{padding-block:12px 3px;--keywidth:min(90%,max(650px,calc(100vh - 184px)),1010px);--space:10px}
+ body[data-view=light] .board{padding-block:10px 5px}
+ body[data-view=light] .viewport{padding-block:13px 20px}
+ body[data-view=light] .boardfoot{padding-top:4px}
+ body[data-view=light] .actions{padding-block:6px;margin:0}
+ body[data-view=light] .lightLayout .panel{padding-block:14px 10px}
+ .lightLayout .lightRange,.lightLayout .formline,.lightPanel .caseTones{margin-top:7px}
+ .lightPanel .caseTones{padding-top:9px}
+ .lightLayout .brushTools{margin:8px 0 2px}
+ .colorsPanel .sceneBtn i{height:clamp(28px,calc(10vh - 58px),49px)}
+ .colorsPanel .scenes{gap:7px 10px;margin:9px 0}
+ .colorsPanel .styleTools{padding-top:3px}
+ .colorsPanel .paintLine{margin-top:4px}
+ .lightLayout select{padding-block:5px}
+ .lightLayout .title .textLink{padding-block:2px}
+ body[data-view=light] .lightLayout button,body[data-view=light] .lightLayout input{scroll-margin-bottom:78px}
+}
+@media(min-width:950px) and (max-height:840px){
+ body[data-view=light] .actions{position:static}
+}

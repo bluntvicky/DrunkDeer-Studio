@@ -1,3 +1,4 @@
+import {stylesFor,styleCount,isHex as hex,saturate,interpolate,position,directions} from './spectrum.js'
 import {model,physical,coords,indices,label} from './keyboard.js'
 import {zoneColor,sceneSet,finishIndex,builtInGroups,setGroupEdit} from './themes.js'
 import {actions} from './catalog.js'
@@ -37,11 +38,10 @@ export function optionsFor(n=0){
  const scenes=sceneSet()
  const theme=[0,3,0,1,4,2][n]||0
  const mode=[1,21,21,21,21,21][n]||1
- return {v:3,model:model.id,groups:[],hiddenGroups:[],groupEdits:[],light:{role:n,enabled:n!==0,mode:mode===21&&!customAllowed()?3:mode,brightness:7,speed:5,color:n===1?7:0,scene:theme,pattern:'roles',fixed:[],a:scenes[theme][1],b:scenes[theme][2],accent:scenes[theme][3],brush:scenes[theme][3],paint:{},strip:null},
+ return {v:3,model:model.id,groups:[],hiddenGroups:[],groupEdits:[],light:{role:n,enabled:n!==0,mode:mode===21&&!customAllowed()?3:mode,brightness:7,speed:5,color:n===1?7:0,scene:theme,style:null,stops:null,saturation:100,pattern:'roles',fixed:[],a:scenes[theme][1],b:scenes[theme][2],accent:scenes[theme][3],brush:scenes[theme][3],paint:{},strip:null},
    map:{enabled:false,layers:[{},{},{}],knobs:Array(6).fill(null),knobEnabled:false},
    plus:{enabled:false,turbo:false,kind:'off',pairs:[],match:255,replace:false}}
 }
-const hex=c=>typeof c==='string'&&/^#[a-fA-F0-9]{6}$/.test(c)
 const integer=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b
 const fail=()=>{throw Error('Файл содержит неподдерживаемые настройки. Проверьте модель и версию профиля.')}
 const isObj=x=>x&&typeof x==='object'&&!Array.isArray(x)
@@ -50,9 +50,21 @@ export function readOptions(raw){
  if(raw==null)return optionsFor()
  if(!isObj(raw)||raw.v!==3||raw.model!==model.id)fail()
  const out=optionsFor(),l=raw.light,m=raw.map,p=raw.plus
- if(!isObj(l)||!isObj(m)||!isObj(p)||!modes().some(e=>e.num===l.mode)||!integer(l.brightness,0,9)||!integer(l.speed,0,9)||!integer(l.color,0,7)||!integer(l.scene,0,5)||!['roles','wave','split','zone','radial','solid'].includes(l.pattern)||![l.a,l.b,l.accent,l.brush].every(hex)||!isObj(l.paint))fail()
+ if(!isObj(l)||!isObj(m)||!isObj(p)||!modes().some(e=>e.num===l.mode)||!integer(l.brightness,0,9)||!integer(l.speed,0,9)||!integer(l.color,0,7)||!integer(l.scene,0,5)||!['roles','wave','zone','solid',...directions].includes(l.pattern)||![l.a,l.b,l.accent,l.brush].every(hex)||!isObj(l.paint))fail()
  for(const k of ['mode','brightness','speed','color','scene','pattern','a','b','accent','brush'])out.light[k]=l[k]
  out.light.fixed=slots.filter((s,i)=>Array.isArray(l.fixed)?l.fixed.includes(s):l[s]!==legacyScenes[l.scene][1+Math.min(i,2)])
+ if(l.style!=null){
+    if(!integer(l.style,0,styleCount-1)||l.stops!=null)fail()
+    out.light.style=l.style
+ }
+ if(l.stops!=null){
+    if(!Array.isArray(l.stops)||l.stops.length<2||l.stops.length>5||!l.stops.every(hex))fail()
+    out.light.stops=l.stops.slice()
+ }
+ if(l.saturation!=null){
+    if(!integer(l.saturation,0,150))fail()
+    out.light.saturation=l.saturation
+ }
  out.light.enabled=l.enabled===true
  out.light.role=integer(l.role,0,5)?l.role:0
  if(raw.hiddenGroups!=null){
@@ -121,14 +133,21 @@ export function mix(a,b,t){
  t=clamp(t,0,1)
  return '#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('')
 }
+export function colorStops(l,n=finishIndex()){
+ return l.stops??(l.style!=null?stylesFor(n)[l.style].colors:[l.a,l.b])
+}
+// Explicitly painted keys always keep their exact RGB, including black.
 export function customColor(l,id,n){
  if(l.paint[id])return l.paint[id]
- if(l.pattern==='roles')return zoneColor(l,id,n)
- const [x,y]=coords[id]
- if(l.pattern==='zone'&&indices('WASD').includes(id))return l.accent
- if(l.pattern==='solid')return l.a
- const t=l.pattern==='split'?Math.abs(x-.5)*2:l.pattern==='radial'?Math.hypot((x-.5)*1.8,y-.5):l.pattern==='zone'?.25*y:.85*x+.15*y
- return mix(l.a,l.b,t)
+ let color
+ if(l.pattern==='roles')color=zoneColor(l,id,n)
+ else if(l.pattern==='zone'&&indices('WASD').includes(id))color=l.accent
+ else if(l.pattern==='solid')color=colorStops(l,n)[0]
+ else{
+    const factor=position(l.pattern,...coords[id])
+    color=l.style==null&&!l.stops?mix(l.a,l.b,factor):interpolate(colorStops(l,n),factor)
+ }
+ return saturate(color,l.saturation)
 }
 export const useRT=p=>p.keys_array.some(k=>k.downstroke||k.upstroke)
 export function defaultsForLayer(map,layer){
