@@ -1,0 +1,51 @@
+name: Test and release Studio
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: cargo test --locked
+      - run: node --test tests/protocol.mjs
+      - run: cargo build --locked --release
+      - run: python tools/smoke.py target/release/DrunkDeer-Studio.exe
+
+  publish:
+    needs: test
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && vars.STUDIO_AUTO_RELEASE == 'true' && github.repository == 'bluntvicky/DrunkDeer-Studio'
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check release tools
+        shell: pwsh
+        run: |
+          if (!(Test-Path 'C:\Program Files (x86)\NSIS\makensis.exe')) { choco install nsis -y --no-progress }
+          openssl version
+      - run: cargo build --locked --release
+      - run: python tools/package.py
+        env:
+          STUDIO_SIGNING_KEY: ${{ secrets.STUDIO_SIGNING_KEY }}
+      - name: Publish signed update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then args+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "DrunkDeer Studio $GITHUB_REF_NAME" --notes-file RELEASE.md "${args[@]}"

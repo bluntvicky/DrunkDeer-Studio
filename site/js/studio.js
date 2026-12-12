@@ -1,0 +1,341 @@
+import './language.js'
+import {initSettings,snapshot} from './settings.js'
+import {tuneTemplates,zones} from './themes.js'
+import {initSession,isMeasuring,endStats} from './session.js'
+import {icon,switchArt} from './art.js'
+import {configure,factory,model,fullName} from './keyboard.js'
+import {optionsFor,readOptions,keyForStore,importedMappings} from './profile.js'
+import {initEditor,refresh,resetEditor,chooseModel} from './editor.js'
+import {physical,groups,label,indices,letters,buildBoard} from './keyboard.js'
+import {$,mm,copy,clamp,round,toast,show,modal,close,footer,message,safeSave} from './ui.js'
+import {device,connect,write,autoConnect} from './usb.js'
+import {startWizard} from './wizard.js'
+
+let storeKey,base,paint
+const fields=['action_point','downstroke','upstroke']
+const keyRT=k=>k.upstroke>0||k.downstroke>0
+const valid=(n,min)=>typeof n==='number'&&Number.isFinite(n)&&n>=min&&n<=2&&round(n)===n
+function validate(p){
+ if(!p||!(new RegExp('^'+model.prefix+'[0-9]+$')).test(p.storagename)||!Array.isArray(p.keys_array)||p.keys_array.length!==126||typeof p.showname!=='string')throw Error('Нужен JSON для выбранной модели. Для импорта профиля другой модели сначала выберите её вверху.')
+ const out=copy(base)
+ out.showname=p.showname.trim().slice(0,40)||'Импорт'
+ out.keys_array.forEach((v,i)=>{
+   const k=p.keys_array[i]
+   if(!k||k.keyname!==v.keyname)throw Error('Раскладка файла не совпадает с выбранной моделью.')
+   if(!valid(k.action_point,.2)||!valid(k.downstroke,0)||!valid(k.upstroke,0)||k.upstroke>1.8||round(k.action_point+k.downstroke)>2)
+     throw Error('Для этой версии редактора нужны пороги 0,2–2,0 мм и шаг 0,1 мм. Проверьте сумму порога и хода вниз. Исходный профиль можно открыть в Antler.')
+   fields.forEach(f=>v[f]=k[f])
+ })
+ out.studio=readOptions(p.studio)
+ return out
+}
+let saved={},user=[],drafts={},id='b2',data,selected=new Set(),past=[],future=[],adjusting=false
+function boot(n){
+ endStats(true)
+ configure(n);tuneTemplates()
+ storeKey=keyForStore()
+ safeSave('studio.model',model.id)
+ factory.forEach(v=>v.profile.studio=optionsFor(+v.id[1]))
+ base=factory.find(p=>p.id==='b0').profile
+ saved={};user=[];drafts={};id='b2'
+ try{
+ saved=JSON.parse(localStorage.getItem(storeKey)||'{}')
+ for(const v of saved.user||[])if(/^u[0-9a-f-]+$/.test(v.id))user.push({id:v.id,profile:validate(v.profile),art:'folder'})
+ for(const entry of factory.concat(user)){
+   if(saved.drafts?.[entry.id])drafts[entry.id]=validate(saved.drafts[entry.id])
+   if(saved.id===entry.id)id=entry.id
+ }
+}catch{toast('Не удалось восстановить часть локальных профилей. Проверьте сохранённые копии.')}
+ $('device').querySelector('strong').textContent='DrunkDeer '+model.name
+ $('device').querySelector('.tag').textContent=model.layout
+ $('device').title=fullName(model)+' · Выбрать модель'
+ $('keyboard').setAttribute('aria-label','Клавиши '+fullName(model))
+ document.title='DrunkDeer Studio · '+fullName(model)
+ $('apply').querySelector('span').textContent='Записать в '+model.name
+ initBoard()
+ resetEditor()
+ choose(id,false)
+}
+const entry=()=>factory.concat(user).find(v=>v.id===id)
+const builtIn=()=>id.startsWith('b')
+const persist=()=>safeSave(storeKey,JSON.stringify({id,user,drafts}))
+const dirty=()=>!!drafts[id]
+function changed(){
+ if(JSON.stringify(data)===JSON.stringify(entry().profile))delete drafts[id]
+ else drafts[id]=data
+ persist()
+ render()
+}
+function edit(fn,coalesce=false){
+ const prev=copy(data)
+ fn(data.keys_array)
+ if(JSON.stringify(data)===JSON.stringify(prev))return
+ if(!coalesce||!adjusting){past.push(prev);if(past.length>60)past.shift()}
+ adjusting=coalesce
+ future=[]
+ changed()
+}
+function swap(src,dst){
+ if(!src.length)return
+ dst.push(data);data=src.pop();adjusting=false;changed()
+}
+function choose(next,remember=true){
+ id=next
+ data=copy(drafts[id]||entry().profile)
+ const role=data.studio.light.role,parts=zones(role)
+ selected=new Set(role===4?parts.slice(0,4).flatMap(g=>g.keys):parts[0]?.keys||physical)
+ past=[];future=[];adjusting=false
+ if(remember)persist()
+ document.body.classList.remove('drawer')
+ renderNav();render()
+}
+function renderNav(){
+ $('templates').replaceChildren();$('custom').replaceChildren()
+ for(const v of factory.concat(user)){
+   const custom=v.id[0]==='u',row=document.createElement('div')
+   row.className='prof'+(v.id===id?' current':'')
+   const b=document.createElement('button')
+   b.innerHTML=icon(v.art)+'<span></span>'+(!custom&&id===v.id?icon('check'):'')
+   b.setAttribute('aria-pressed',v.id===id)
+   b.querySelector('span').textContent=v.profile.showname
+   b.title=v.profile.showname
+   if(!custom&&v.id===id)b.lastChild.classList.add('tick')
+   b.onclick=()=>v.id===id?document.body.classList.remove('drawer'):choose(v.id)
+   row.append(b)
+   if(custom){
+     const m=document.createElement('button');m.className='icon';m.title='Изменить профиль';m.setAttribute('aria-label',m.title)
+     m.innerHTML=icon('dots');m.onclick=()=>{choose(v.id);saveAs(true)}
+     row.append(m)
+   }
+   $(custom?'custom':'templates').append(row)
+ }
+ $('mobileProfile').textContent=data.showname
+ $('mobileProfile').insertAdjacentHTML('beforeend',icon('chevron'))
+}
+function uniqueName(n){
+ const names=factory.concat(user).map(o=>o.profile.showname.toLowerCase())
+ let name=n.slice(0,40)
+ for(let i=2;names.includes(name.toLowerCase());i++)name=n.slice(0,35)+' '+i
+ return name
+}
+function add(profile){
+ const p=copy(profile);p.showname=uniqueName(p.showname)
+ const v={id:'u'+crypto.randomUUID(),profile:p,art:'folder'}
+ user.push(v)
+ choose(v.id,false)
+ if(persist())toast('Профиль сохранён в этом браузере')
+}
+function saveAs(manage=false,imported=null){
+ const source=imported||data
+ show(manage?'Изменить профиль':imported?'Импорт профиля':'Новый профиль',manage?'edit':'folder',
+ '<p>'+(manage?'Измените имя или создайте копию с текущими настройками.':imported?'Импортируются параметры профиля для выбранной модели. Перед записью проверьте все вкладки.':'В профиль войдут настройки всех клавиш из текущего черновика.')+'</p><label>Название<input id="name" type="text" maxlength="40"></label><p class="warn" id="err"></p>'+
+ (manage?'<div class="modalfoot"><button class="icon" title="Удалить профиль" aria-label="Удалить профиль" id="delete">'+icon('trash')+'</button><button class="btn secondary" id="clone">Создать копию</button><button class="btn primary" id="accept">Переименовать</button></div>':footer(imported?'Импортировать':'Создать')))
+ const input=$('name')
+ input.value=manage?source.showname:uniqueName(imported?source.showname:source.showname+' · копия')
+ input.focus();input.select()
+ if(manage){
+   $('clone').onclick=()=>saveAs()
+   $('delete').onclick=()=>{
+      show('Удалить профиль?','trash','<p>Профиль и его черновик исчезнут из этого браузера.</p>'+footer('Удалить'))
+      $('accept').onclick=()=>{snapshot('delete');user=user.filter(p=>p.id!==id);delete drafts[id];close();choose('b2')}
+   }
+ }
+ input.onkeydown=e=>{if(e.key==='Enter')$('accept').click()}
+ $('accept').onclick=()=>{
+    const n=input.value.trim()
+    if(!n||factory.concat(user).some(v=>(!manage||v.id!==id)&&v.profile.showname.toLowerCase()===n.toLowerCase())){$('err').textContent='Выберите свободное название.';return}
+    close()
+    if(manage){
+      entry().profile.showname=n;data.showname=n
+      for(const h of past.concat(future))h.showname=n
+      changed();renderNav()
+    }else{
+      if(imported)snapshot('import')
+      const p=copy(source);p.showname=n;add(p)
+    }
+ }
+}
+$('save').onclick=()=>{
+ if(builtIn())return saveAs()
+ snapshot('save')
+ entry().profile=copy(data);delete drafts[id]
+ if(persist())toast('Изменения сохранены в профиле')
+ render()
+}
+$('new').onclick=$('create').onclick=()=>saveAs()
+$('import').onclick=()=>$('file').click()
+$('file').onchange=async e=>{
+ const file=e.target.files[0];e.target.value=''
+ if(!file)return
+ try{
+    if(file.size>500000)throw Error('Размер файла превышает 500 КБ.')
+    const p=JSON.parse((await file.text()).replace(/^\uFEFF/,''))
+    if(p.keyCodeDefault){
+       if(!new RegExp('^'+model.prefix.replace(/Profile$/,'KeyProfile')+'[0-9]+$','i').test(String(p.storageName)))throw Error('Проверьте модель профиля назначений.')
+       const merged=copy(data)
+       merged.studio.map=importedMappings(p).map
+       merged.showname=typeof p.showName==='string'&&p.showName.trim()?p.showName.trim().slice(0,40):'Назначения'
+       saveAs(false,merged)
+    }else saveAs(false,validate(p))
+ }catch(err){message('Не удалось открыть файл',err instanceof SyntaxError?'Проверьте синтаксис JSON.':err.message)}
+}
+$('export').onclick=()=>{
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
+ link.download=fullName(model).replace(' · ','-')+'-'+data.showname.replace(/[^\p{L}\p{N}_. -]/gu,'_')+'.json'
+ link.click();setTimeout(()=>URL.revokeObjectURL(link.href),4000)
+}
+document.querySelectorAll('[data-i]').forEach(n=>n.innerHTML=icon(n.dataset.i))
+function theme(){
+ const dark=document.documentElement.classList.contains('dark')
+ $('theme').innerHTML=icon(dark?'sun':'moon')
+ $('theme').title=dark?'Кремовая тема':'Тёмная тема'
+ $('theme').setAttribute('aria-label',$('theme').title)
+}
+theme()
+$('theme').onclick=()=>{document.documentElement.classList.toggle('dark');theme();safeSave('dd.theme',document.documentElement.classList.contains('dark')?'dark':'light')}
+$('menu').onclick=$('mobileProfile').onclick=()=>document.body.classList.add('drawer')
+$('shade').onclick=()=>document.body.classList.remove('drawer')
+function initBoard(){
+$('groups').replaceChildren()
+paint=buildBoard((key,e)=>{
+ if(e.ctrlKey||e.metaKey||e.shiftKey||e.pointerType==='touch'){
+    if(selected.has(key))selected.delete(key);else selected.add(key)
+ }else if(selected.size===1&&selected.has(key))selected.clear()
+ else selected=new Set([key])
+ render()
+})
+}
+function quickGroups(){
+ const role=data.studio.light.role,root=$('groups')
+ const sig=model.id+'-'+role
+ if(root.children.length&&root.dataset.role===sig)return
+ root.replaceChildren()
+ root.dataset.role=sig
+ const labels={3:['WASD','Движение','QEF','RGZXCVB','1–5'],4:['QWER','Пробел + ZXC','D/F','1–6'],5:['DFJK','Пробел','ASL']}
+ const items=labels[role]?[['Все',physical],...zones(role).slice(0,labels[role].length).map((g,j)=>[labels[role][j],g.keys])]:Object.entries(groups)
+ for(const [name,arr] of items){
+   const b=document.createElement('button');b.textContent=name;b.keys=arr
+   b.title=arr.length<=10?arr.map(label).join(' · '):name
+   b.onclick=()=>{selected=new Set(arr);render()}
+   root.append(b)
+ }
+}
+$('numbers').onclick=()=>{$('numbers').setAttribute('aria-pressed',$('keyboard').classList.toggle('values'))}
+$('deselect').onclick=()=>{selected.clear();render()}
+$('undo').onclick=()=>swap(past,future)
+$('redo').onclick=()=>swap(future,past)
+window.addEventListener('keydown',e=>{
+ if(modal.open||e.target.matches?.('input[type=text],input[type=search]'))return
+ if(e.key==='Escape')document.body.classList.remove('drawer')
+ if((e.ctrlKey||e.metaKey)&&['KeyZ','KeyY'].includes(e.code)){
+    e.preventDefault();$(e.code==='KeyZ'&&!e.shiftKey?'undo':'redo').click()
+ }
+})
+$('switchArt').innerHTML=switchArt()
+function applyField(f,value,combine){
+ edit(keys=>{
+   for(const i of selected){
+      const k=keys[i]
+      k[f]=value
+      if(f==='action_point'&&keyRT(k)&&round(value+k.downstroke)>2){
+         k.downstroke=round(2-value)
+         if(!k.downstroke)k.upstroke=0
+      }
+   }
+ },combine)
+}
+const boxes=['act','down','up']
+const labels=['Точка срабатывания','Нажатие','Отпускание']
+for(const [j,key] of boxes.entries()){
+ const s='<div class="track"><input type="range" id="'+key+'Range" step="0.1" aria-label="'+labels[j]+'"></div>'
+ const v='<div class="value"><button aria-label="Уменьшить — '+labels[j]+'">'+icon('minus')+'</button><output></output><button aria-label="Увеличить — '+labels[j]+'">'+icon('plus')+'</button></div>'
+ $(key).innerHTML=j?'<div class="control"><label for="'+key+'Range">'+icon(key)+labels[j]+'</label>'+s+v+'</div>':v+s+'<div class="ticks"><span>0,2 мм</span><span>2,0 мм</span></div>'
+ const slider=$(key+'Range')
+ slider.oninput=()=>applyField(fields[j],Number(slider.value),true)
+ slider.onchange=slider.onpointerup=slider.onblur=()=>adjusting=false
+ $(key).querySelectorAll('button').forEach((btn,idx)=>btn.onclick=()=>applyField(fields[j],clamp(round(+slider.value+(idx?.1:-.1)),+slider.min,+slider.max),false))
+}
+$('rapid').onclick=()=>{
+ const enable=$('rapid').getAttribute('aria-checked')!=='true'
+ edit(keys=>{for(const i of selected){
+   const k=keys[i]
+   if(enable&&k.action_point===2)k.action_point=1.9
+   k.downstroke=enable?Math.min(k.downstroke||.3,round(2-k.action_point)):0
+   k.upstroke=enable?k.upstroke||.3:0
+ }})
+}
+function render(){
+ paint(selected,data)
+ const arr=[...selected],keys=arr.map(i=>data.keys_array[i]),count=keys.length
+ quickGroups()
+ for(const btn of $('groups').children){
+    const group=btn.keys
+    btn.setAttribute('aria-pressed',group.length===count&&group.every(i=>selected.has(i)))
+ }
+ $('selection').innerHTML='<b>'+(count?'Выбрано '+count:'Выберите клавиши')+'</b>'
+ for(const i of arr.slice(0,5)){const k=document.createElement('kbd');k.textContent=label(i);$('selection').append(k)}
+ if(count>5)$('selection').insertAdjacentHTML('beforeend','<kbd>+'+(count-5)+'</kbd>')
+ $('deselect').hidden=!count
+ $('undo').disabled=!past.length;$('redo').disabled=!future.length
+ const rt=count>0&&keys.every(keyRT),mixed=!rt&&keys.some(keyRT)
+ $('rapid').disabled=!count
+ $('rapid').classList.toggle('mixed',mixed)
+ $('rapid').setAttribute('aria-checked',String(rt))
+ $('rapid').title=mixed?'Разные настройки. Включить для всей группы':rt?'Отключить на выбранных клавишах':'Включить на выбранных клавишах'
+ document.querySelector('.rtbody').classList.toggle('off',!rt)
+ document.querySelector('.apbody').classList.toggle('off',!count)
+ boxes.forEach((key,j)=>{
+   const slider=$(key+'Range'),disabled=!count||j>0&&!rt
+   const values=keys.map(k=>k[fields[j]]),same=values.every(v=>v===values[0])
+   const val=count?values[0]:0
+   slider.min=j?.1:.2
+   slider.max=j===0?2:j===1&&rt?round(2-Math.max(...keys.map(k=>k.action_point))):1.8
+   slider.value=val||slider.min;slider.disabled=disabled
+   slider.style.setProperty('--pct',(Number(slider.value)-slider.min)/Math.max(.1,slider.max-slider.min)*100+'%')
+   slider.setAttribute('aria-valuetext',!same?'Разные значения':mm(val)+' мм')
+   const out=$(key).querySelector('output')
+   const range=!same&&count&&j===0
+   out.classList.toggle('range',!!range)
+   out.innerHTML=(range?mm(Math.min(...values))+'–'+mm(Math.max(...values)):same&&count?mm(val):'—')+' <small>мм</small>'
+   out.title=range?'Диапазон выделенных клавиш. Ползунок задаст всем одинаковое значение.':''
+   $(key).querySelectorAll('button').forEach((btn,i)=>btn.disabled=disabled||same&&(i?val>=+slider.max:val<=+slider.min))
+ })
+ $('mark').setAttribute('transform','translate(0 '+(36+27*Number($('actRange').value))+')')
+ $('state').innerHTML=icon(dirty()?'edit':builtIn()?'layers':'ok')+'<span></span>'
+ $('state').querySelector('span').textContent=data.showname+(dirty()?' · Черновик':builtIn()?' · Встроенный':' · Сохранён')
+ if(dirty()){
+   const b=document.createElement('button');b.className='restore';b.textContent='Сбросить';b.title='Вернуть сохранённые значения'
+   b.onclick=()=>{snapshot("reset");edit(()=>{data=copy(entry().profile)})}
+   $('state').append(b)
+ }
+ refresh(data,selected)
+}
+const context={entries:()=>factory.concat(user),current:()=>id,choose,history:()=>past,replace:p=>edit(()=>{data=copy(p)}),get:()=>data,selection:()=>[...selected],change:(fn,drag=false)=>edit(()=>fn(data.studio),drag),end:()=>adjusting=false,pick:ids=>{selected=new Set(ids);render()},boot,render}
+initEditor(context);initSession(context)
+boot(model.id)
+initSettings(context)
+if(localStorage.getItem("studio.reconnect")!=="off")autoConnect(boot)
+$('smart').onclick=()=>isMeasuring()?toast('Завершите замер на вкладке «Диагностика».'):startWizard(device,data,selected,(ids,values)=>{
+ selected=new Set(ids)
+ edit(keys=>ids.forEach((i,j)=>{
+    const k=keys[i]
+    k.action_point=values[j]
+    k.downstroke=Math.min(k.downstroke,round(2-k.action_point))
+ }))
+ render()
+})
+$('connect').onclick=()=>connect(boot)
+$('device').onclick=()=>chooseModel()
+$('apply').onclick=()=>isMeasuring()?toast('Сначала завершите замер на вкладке «Диагностика».'):write(copy(data),boot)
+
+$('help').onclick=()=>show('Как пользоваться студией','help',
+ '<p><strong>1. Выберите профиль.</strong> Модель можно выбрать вверху. При подключении по USB раскладка меняется по ответу устройства. Для A75 ISO уточните страну. Студия открывает локальный профиль. Текущие пороги из памяти клавиатуры не считываются.</p>'+
+ '<p><strong>2. Настройте клавиши.</strong> Щёлкните клавишу, выберите группу или удерживайте Ctrl, Shift или ⌘ для добавления и удаления отдельных клавиш. На сенсорном экране касание меняет выделение одной клавиши. «Значения» покажут пороги на схеме. Диапазон или прочерк означает разные значения в группе. Ползунок меняет параметр сразу на всех выделенных клавишах.</p>'+
+ '<p><strong>3. Пройдите тест.</strong> Для проверки привычного усилия выберите до 16 клавиш и откройте «Умную настройку». Без USB доступна оценка по времени удержания и ошибкам.</p>'+
+ '<p><strong>4. Сохраните результат.</strong> Черновики хранятся в этом браузере. Встроенный профиль сохраняется как новая копия. Экспортируйте важные профили в JSON.</p>'+
+ '<p><strong>5. Подключите клавиатуру.</strong> Используйте Chrome или Edge на компьютере с клавиатурой. Отметьте нужные разделы в окне записи. Каждый выбранный раздел заменяет свои настройки на всей клавиатуре. Сначала сохраните прежние настройки в Antler.</p>'+
+ '<p class="note">Независимый локальный редактор. Команды проверены на имитации USB. Ссылка на сайт Antler есть в настройках.</p>'+
+ '<div class="modalfoot"><button class="btn dark" data-close>Понятно</button></div>')
+document.querySelector('[data-tip=ap]').onclick=()=>message('Точка срабатывания','Это глубина нажатия, при которой клавиатура отправляет сигнал. Чем меньше порог, тем легче активировать клавишу. Студия использует шаг 0,1 мм в диапазоне от 0,2 до 2 мм. При увеличении порога запас для повторного нажатия сокращается. На отметке 2 мм параметры Rapid Trigger обнуляются.')
+document.querySelector('[data-tip=rt]').onclick=()=>message('Rapid Trigger','Чувствительность повторного нажатия и отпускания задаётся отдельно. Чем меньше значение, тем меньше нужно переместить клавишу. Для включения требуется запас хода, поэтому порог 2 мм снизится до 1,9 мм. Общий режим RT включается при записи, если хотя бы одна клавиша использует RT. В режиме высокой точности кодировщик Antler передаёт 0 как 0,01 мм.')

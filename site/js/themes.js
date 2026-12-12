@@ -1,0 +1,40 @@
+import {model,physical,letters,indices,factory} from './keyboard.js'
+// Each palette has a soft background, a main group and four quieter accents.
+export const finishes=[
+ ['Кремовый','#e8d5b9','Карамель',['#50332a','#ff8754','#ffcb86','#9edcba','#aaadff','#ff997b']],
+ ['Белый','#fffefa','Перламутр',['#52496d','#bb97ff','#80e1f3','#ff9fc6','#ffe0a2','#91ecbc']],
+ ['Чёрный','#29272c','Северное сияние',['#141e38','#69cafa','#a389ff','#4fe6be','#fa9d93','#ffde89']],
+ ['Серый','#989898','Туман',['#253045','#77e4db','#adc7ff','#f0b788','#b9acff','#ff99b8']],
+ ['Розовый','#edb4cc','Пион',['#512636','#ff7aa7','#ffcfba','#cd98ff','#88ded9','#ffbc75']],
+ ['Синий','#506897','Лагуна',['#14234c','#5dded9','#69aeff','#ebc1ff','#ffd289','#fb909e']],
+ ['Зелёный','#799d85','Чайный сад',['#192f27','#99efab','#f4e486','#70dfcf','#ffab82','#ffc3d5']]
+]
+export function finish(){return finishes[+localStorage.getItem('finish.'+model.id)]||finishes[0]}
+export function zones(n){
+ const alpha=indices
+ const valid=arr=>[...new Set(arr.filter(i=>physical.includes(i)))]
+ const nums=[22,23,24,25,26,27]
+ const mods=[84,105,107]
+ const definitions=[
+  [['Все',physical,2,0]],
+  [['Буквы',letters,1.8,0],['Пробел',[111],1.7,0],['Модификаторы',mods,1.8,0]],
+  [['WASD',alpha('WASD'),1.2,.3],['Действия',alpha('QERF'),1.5,0],['Shift',[84],1.5,0],['Пробел',[111],1.8,0]],
+  [['WASD',alpha('WASD'),.8,.2],['Движение',[111,84,105],1,.3],['Действия',alpha('QEF'),.9,.2],['Снаряжение',alpha('RGZXCVB'),1.1,0],['1–5',nums.slice(0,5),1.2,0],['Tab и Alt',[42,107],1.4,0]],
+  [['QWER',alpha('QWER'),.8,.3],['Пробел и ZXC',[111,...alpha('ZXC')],.8,.3],['D и F',alpha('DF'),.8,.2],['1–6',nums,.9,0],['Команды',alpha('ASVBGHT'),1,0],['Shift, Ctrl, Alt',mods,1,0],['Tab',[42],1.3,0]],
+  [['DFJK',alpha('DFJK'),.8,.2],['Пробел',[111],1,.2],['Соседние',alpha('ASL'),1.1,0]]
+ ]
+ return (definitions[n]||definitions[0]).map(([title,keys,ap,rt])=>({title,keys:valid(keys),ap,rt}))
+}
+export function tuneTemplates(){
+ for(const {id,profile:p} of factory){
+    for(const k of p.keys_array)Object.assign(k,{action_point:2,downstroke:0,upstroke:0})
+    for(const g of zones(+id[1]))for(const i of g.keys)Object.assign(p.keys_array[i],{action_point:g.ap,downstroke:g.rt,upstroke:g.rt})
+ }
+}
+export function zoneColor(l,id){
+ const palette=finish()[3]
+ const index=zones(l.role).findIndex(g=>g.keys.includes(id))
+ if(index<0||!l.role)return l.role===0?palette[2]:palette[0]
+ if(l.role===1)return palette[[2,1,4][index]]
+ return palette[1+((index+({2:0,3:2,4:1,5:3}[l.role]||0))%5)]
+}

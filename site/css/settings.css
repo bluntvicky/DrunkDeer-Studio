@@ -1,0 +1,33 @@
+.footNav{display:grid;gap:2px;flex-shrink:0}
+.footNav button{border-radius:11px;justify-content:start;padding:9px 10px;font-size:13px;gap:11px}
+.footNav button:hover,.ddLink:hover{background:var(--soft);color:var(--active)}
+.footNav svg{color:var(--muted);width:18px;height:18px}
+#version{color:var(--muted);font-size:12px}
+#version i:last-child{margin-left:auto;transform:rotate(-90deg)}
+#version.ready{color:var(--active);background:var(--peach)}
+#notifications{position:relative}
+#notifications.unread:after{content:'';position:absolute;top:3px;right:4px;border-radius:100%;width:7px;height:7px;background:var(--accent);box-shadow:0 0 0 2px var(--side)}
+.scene{min-height:60px;margin-bottom:8px}
+.utilities{margin-bottom:4px}
+.ddHero{background:linear-gradient(130deg,var(--soft),var(--peach));border:1px solid var(--line);border-radius:17px;padding:21px;text-align:center;display:grid;justify-items:center;gap:6px;margin-bottom:11px}
+.ddHero img,.ddHero>svg{color:var(--accent);width:36px;height:36px;margin-bottom:3px}
+.ddHero>strong{font-size:19px;letter-spacing:-.03em}
+.ddHero>span,.ddHero .smallnote{color:var(--muted);font-size:13px;margin:0}
+.ddLink,.ddPair,.ddBool,.ddAct,#consentUpdate{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.ddLink{padding:14px 8px;white-space:normal;text-align:left;justify-content:start;text-decoration:none;width:100%;font-size:14px;border-radius:10px}
+.ddLink>svg{width:18px;height:18px;color:var(--active)}
+.ddLink>svg:last-child{margin-left:auto;color:var(--muted);width:16px}
+.ddPair,.ddBool{border-bottom:1px solid var(--line);min-height:53px;padding:8px}
+.ddPair>select{margin:0;width:135px;padding:9px 11px}
+.ddMain{width:100%;margin:6px 0}
+#changeNotes{overflow:auto;max-height:23vh;padding:14px 9px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;font-size:13px}
+#recent{font-size:13px;color:var(--muted);padding:10px 8px}
+#consentUpdate{justify-self:end;background:var(--panel);padding:6px 9px 6px 16px;border:1px solid var(--line);border-radius:14px;color:var(--muted);font-size:13px}
+#consentUpdate>svg{color:var(--active);width:18px;flex-shrink:0}
+.still *{animation:none!important;transition:none!important}
+@media(min-width:991px) and (max-height:950px){
+ aside{padding-top:18px;padding-bottom:12px}.sideLabel{margin:16px 0 7px}.mine{padding-top:13px;margin-top:12px}
+ .prof>button:first-child{height:39px}.files{margin-block:9px}.footNav button,.utilities button{padding-block:7px}
+}
+@media(max-height:780px){.scene{min-height:0}.footNav button,.utilities button{padding-block:5px}}
+@media(max-width:750px){#notifications{display:none}#consentUpdate{font-size:12px;gap:6px;padding:8px}.ddLink{font-size:13px}}

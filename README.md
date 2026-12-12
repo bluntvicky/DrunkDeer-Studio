@@ -1,1 +1,53 @@
-# DrunkDeer-Studio
+# DrunkDeer Studio
+
+[Русский](README.ru.md) · [Windows releases](https://github.com/bluntvicky/DrunkDeer-Studio/releases) · [Privacy](PRIVACY.md) · [Report a problem](https://github.com/bluntvicky/DrunkDeer-Studio/issues/new/choose)
+
+An independent, local keyboard profile editor for Windows x64, with a Rust desktop launcher and a WebHID interface in English and Russian. Switch languages under **Настройки → Язык**. Studio is unaffiliated with DrunkDeer.
+
+![A75 lighting in the dark theme](docs/studio-en.png)
+
+## Start here
+
+1. Download the installer or unpack the portable ZIP from Releases. Both use the same Rust executable. No administrator access is required. The executable has no Windows Authenticode certificate.
+2. Run DrunkDeer-Studio.exe. The app opens its own window in Chrome or Edge. You can also use [the local server](http://127.0.0.1:17876/) while it is running.
+3. Pick a layout to explore offline. For USB use **Connect**, choose the keyboard, and check the detected model. On A75 ISO confirm the country.
+4. Save your existing keyboard configuration in [Antler](https://drunkdeer-antler.com/drunk/index.html) before writing. Close other configurators. Try writing lighting alone first.
+
+**Hardware support is experimental.** Protocol tests use simulated devices. Studio opens a local profile. It does not import current onboard settings. Writing a section replaces that section across the entire keyboard. An interrupted write may leave partial changes. Keep the cable connected and check results on the keyboard. Always check individual game rules before enabling RT Plus.
+
+## Features
+
+- Six starting profiles with per-key actuation, Rapid Trigger, three mapping layers, game groups and JSON import/export.
+- Seven case finishes, group-based colors, six scenes and firmware-specific effects.
+- Optional Windows game switching by foreground executable. Auto-write is a separate opt-in and uses saved profiles only.
+- Guided tuning, heatmap and live sensor depth. Recording requires consent for each timed session. Browser throttling can cause missed presses.
+- Local backup history with up to ten entries, release notifications, Stable and Beta channels, and signed Windows updates.
+
+Keep one Studio window open or minimized for WebHID and automatic switching. Closing it leaves the Rust server in the tray. Choose **Выйти из Studio** to stop the server. Use the same browser profile to share saved profiles between windows. Export important profiles before deleting browser data.
+
+## Layout coverage
+
+| Family | Variants in the editor |
+| --- | --- |
+| A75 | ANSI, ISO UK, ISO FR, ISO DE, Pro, Ultra, Master |
+| G75 | ANSI, JIS |
+| G65 | Standard, Lite, M1, M2, M3 |
+| G60 | Standard, M1, M2, M3 |
+| X60 | Future |
+
+The 19 entries represent layout and firmware variants. Per-key lighting is unavailable on G65 Lite. X60 Future has strip settings. A75 Ultra and Master knob configuration requires firmware 0.63 or newer.
+
+## Development
+
+Rust 1.88+ and a native linker are needed. Windows builds can use the MSVC toolchain and Windows SDK. The site assets are embedded at compile time. The executable accepts `--web` and `--no-browser`. For web-only development, Python 3.8+ serves the same static files without tray integration, installation or game detection.
+
+```sh
+cargo test --locked
+node --test tests/protocol.mjs
+cargo build --release --locked
+python server.py
+```
+
+Run only one server at a time. To test embedded assets after stopping the server, run `python tools/smoke.py target/release/DrunkDeer-Studio.exe` on Windows. The JavaScript tests use Node 22+ and have no external dependencies.
+
+See [publishing instructions](PUBLISH.md) and [security notes](SECURITY.md). Original Studio code is distributed under [MIT](LICENSE). See [third-party notices](site/NOTICES.txt) and the [Onest license](site/fonts/Onest-LICENSE.txt). Manufacturer firmware, the Antler application and its artwork are excluded.
