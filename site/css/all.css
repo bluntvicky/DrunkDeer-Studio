@@ -222,3 +222,25 @@ body[data-view=stats] #keyboard .key[aria-pressed=true]:after{outline:2px solid 
  #editGroupHint{margin-top:10px}
  #groupEditor .modalfoot{margin-top:12px}
 }
+
+/* Built-in profile controls and saved customization marker. */
+#templates .prof>button:first-child{padding-right:3px;gap:10px}
+#templates .modifiedProfile{height:7px;width:7px;border-radius:50%;background:var(--accent);flex:none;margin-left:-3px}
+#templates .prof .icon{width:30px}
+#templates .prof .icon svg{width:18px;height:18px}
+#templates .prof .icon:hover{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+#templates .prof .icon:hover svg{color:var(--active)}
+#profileMenu .profileStatus{font-size:13px;color:var(--muted);margin:-7px 0 15px}
+#profileMenu .ddLink{padding:14px 10px}
+#profileMenu .smallnote{margin:0 10px 12px}
+#profileMenu #resetProfile{border-top:1px solid var(--line);border-radius:0 0 10px 10px;margin-top:6px}
+#profileMenu #resetProfile:enabled{color:var(--active)}
+#profileMenu #resetProfile:disabled{background:transparent}
+#modal:has(#profileMenu){max-width:min(94vw,455px)}
+#modal:has(#profileMenu) #modalBody{padding-bottom:17px}
+#state .restore{flex-shrink:0}
+.actions #state span{min-width:0}
+@media(min-width:751px) and (max-width:1230px){
+ .actions #state .restore{font-size:12px}
+ .actions #state{gap:5px}
+}

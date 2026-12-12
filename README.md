@@ -16,13 +16,21 @@ An independent, local keyboard profile editor for Windows x64, with a Rust deskt
 
 **Hardware support is experimental.** Protocol tests use simulated devices. Studio opens a local profile. It does not import current onboard settings. Writing a section replaces that section across the entire keyboard. An interrupted write may leave partial changes. Keep the cable connected and check results on the keyboard. Always check individual game rules before enabling RT Plus.
 
+## Built-in profiles
+
+Edit any of the six presets and choose **Save**. Studio keeps actuation, Rapid Trigger, lighting, groups, remaps and modes in the same profile. A dot marks customized presets. Game switching uses the saved version. Each layout has its own settings in this browser.
+
+- **Discard changes** returns to the last saved version.
+- Open **⋯** next to a preset and choose **Save as a copy** or **Export** for a separate profile or JSON file. Both include unsaved edits for the open profile.
+- **⋯ → Restore original settings** asks for confirmation, then resets just that preset to the Studio defaults. This removes its saved changes, custom groups and draft. Other profiles, saved scenes, case finish and game rules stay intact. For the open profile, live preview applies the enabled sections to the keyboard.
+
 ## Live editing
 
 Connect the keyboard and turn on **Live preview** next to **Save**. Choose the sections carefully. Confirming immediately replaces those sections across the keyboard. Further edits and profile previews apply automatically. Game switching pauses during live editing. **For games** controls inclusion in automatic game profiles.
 
-Save makes the current Studio settings the new baseline. Reset, turning off live preview or disconnecting using the Studio button restores the saved Studio baseline. Switching profiles discards unsaved edits. Drafts from 3.1.0 migrate to separate profiles.
+**Save** makes the current Studio settings the new baseline. **Discard changes**, turning off live preview or disconnecting using the Studio button restores the saved Studio baseline. Switching profiles discards unsaved edits. Drafts from 3.1.0 migrate to separate profiles.
 
-**Save or reset before closing.** Firmware may persist writes immediately. Closing the window or unplugging the cable can leave a preview on the keyboard. Reconnect the same keyboard in the same browser and choose **Restore settings**. Model and firmware matching cannot identify individual units. Resetting an X60 strip preview turns the strip off if the baseline did not specify a strip setting.
+**Save or discard changes before closing.** Firmware may persist writes immediately. Closing the window or unplugging the cable can leave a preview on the keyboard. Reconnect the same keyboard in the same browser and choose **Restore settings**. Model and firmware matching cannot identify individual units. Resetting an X60 strip preview turns the strip off if the baseline did not specify a strip setting.
 
 Under Sensitivity, select keys and start **Travel monitor**. With consent, it shows USB depth, peak depth, actuation point and estimated Rapid Trigger transitions for five minutes. It displays the deepest currently pressed key in the selection. Actual device behavior may differ. The monitor pauses on blur and stops on a tab change.
 
@@ -36,7 +44,7 @@ Click a gradient stop to edit it. Use − and + for two to five stops. Choose a 
 
 Hold **Ctrl** and click keys on the layout to add or remove them from a selection. On touchscreens, tap keys one by one. Open **Groups** above the keyboard and click the pencil next to a custom or built-in group.
 
-In the group editor, change the name and click keys to add or remove them without holding Ctrl. For example, click V to extend Space + ZXC to Space + ZXCV. **Cancel** returns to the list without changing the group. **Apply** updates the current profile. Choose **Save** to keep your changes. Saving a built-in template creates a copy.
+In the group editor, change the name and click keys to add or remove them without holding Ctrl. For example, click V to extend Space + ZXC to Space + ZXCV. **Cancel** returns to the list without changing the group. **Apply** updates the current profile. Choose **Save** to keep your changes.
 
 Use the trash icon to remove a group from the current profile. **Restore original group** in the editor restores a single built-in group. **Reset groups** in the list restores all built-in names and keys, including deleted groups, and keeps your custom groups. Editing groups leaves actuation, remaps and lighting unchanged.
 

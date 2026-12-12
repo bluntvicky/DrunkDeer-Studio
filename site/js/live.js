@@ -101,6 +101,20 @@ export function flushPreview(){
  syncStatus()
  return running
 }
+// The menu can restore the baseline profile while another profile is previewed.
+// Keep that preview open and point any subsequent recovery at the restored base.
+export function refreshPreviewBase(id,profile){
+ if(session?.id!==id)return
+ session.base=copy(profile)
+ if(hasRecovery()){
+   const key=recoveryKey()
+   let record
+   try{record=JSON.parse(localStorage.getItem(key))}catch{return}
+   if(record?.sig!==session.sig||record?.fw!==session.fw)return
+   record.base=session.base
+   safeSave(key,JSON.stringify(record))
+ }
+}
 export function commitPreview(){
  if(!session)return
  session.base=copy(app.get());session.id=app.current()
@@ -171,8 +185,8 @@ async function configure(){
  show('Живой режим · '+model.name,'keyboard',
    '<p>После включения Studio сразу применит выбранные разделы ко всей клавиатуре. Затем изменения будут видны при каждом действии.</p>'+
    '<div class="note">'+fields.map(([k,label])=>'<label class="sectionCheck"><input data-section="'+k+'" type="checkbox" '+(['sense','light'].includes(k)?'checked':'')+'>'+label+'</label>').join('')+'</div>'+
-   '<p>«Сбросить» вернёт профиль Studio <b id="baseName"></b>. Настройки из памяти устройства не считываются. Сначала сделайте копию в Antler.</p>'+
-   '<p class="smallnote">Прошивка может сохранить изменения сразу. Перед закрытием окна используйте «Сохранить» или «Сбросить». При обрыве связи возврат доступен после повторного подключения. Автопереключение игр на время правок приостановлено.</p>'+
+   '<p>«Сбросить изменения» вернёт профиль Studio <b id="baseName"></b>. Настройки из памяти устройства не считываются. Сначала сделайте копию в Antler.</p>'+
+   '<p class="smallnote">Прошивка может сохранить изменения сразу. Перед закрытием окна используйте «Сохранить» или «Сбросить изменения». При обрыве связи возврат доступен после повторного подключения. Автопереключение игр на время правок приостановлено.</p>'+
    '<p class="warn" id="wError"></p>'+footer('Включить живой режим'))
  $('baseName').textContent=base.showname
  const checks=[...document.querySelectorAll('[data-section]')]

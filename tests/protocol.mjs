@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {codec,legacyPairs} from '../site/js/protocol.js'
+import {builtInProfiles} from '../site/js/builtins.js'
 import {catalog} from '../site/js/catalog.js'
 import {stylesFor,styleCount,hsv,fromHSV,saturate,isHex,interpolate,position,harmony,directions} from '../site/js/spectrum.js'
 import {trigger} from '../site/js/trigger.js'
@@ -271,4 +272,70 @@ test('profile validation keeps old profiles and rejects malformed RGB layers',as
    const hand=readOptions({...profile,light:{...l,style:null,stops:['#fffef1','#123456']}}).light
    assert.deepEqual(colorStops(hand,1),colorStops(hand,3))
  }finally{delete globalThis.document;delete globalThis.localStorage}
+})
+
+test('all six built-ins save independently and restore only the selected preset on every layout',async()=>{
+ globalThis.document={getElementById:()=>({addEventListener(){}})}
+ globalThis.localStorage={getItem:()=>null}
+ try{
+   const kb=await import('../site/js/keyboard.js')
+   const {tuneTemplates}=await import('../site/js/themes.js')
+   const {optionsFor,readOptions}=await import('../site/js/profile.js')
+   for(const model of catalog){
+     kb.configure(model.id)
+     tuneTemplates()
+     for(const v of kb.factory)v.profile.studio=optionsFor(+v.id[1])
+     const baseline=structuredClone(kb.factory)
+     let disk
+     const save=next=>{disk=structuredClone(next);return true}
+     const validate=p=>({...structuredClone(p),studio:readOptions(p.studio)})
+     const reload=()=>builtInProfiles(kb.factory,disk,validate,id=>assert.fail(id))
+     let library=reload()
+     assert.deepEqual(library.entries(),baseline)
+     for(const {id,profile} of baseline){
+       const draft=structuredClone(profile)
+       draft.keys_array[44].action_point=.8
+       draft.keys_array[44].downstroke=.1
+       draft.studio.light.brightness=3
+       assert.equal(library.write(id,draft,save),true)
+     }
+     library=reload()
+     assert.equal(library.entries().length,6)
+     for(const {id,profile} of library.entries()){
+       assert(library.modified(id))
+       assert.deepEqual(profile,disk[id])
+       assert.equal(profile.keys_array[44].action_point,.8)
+       assert.equal(profile.studio.light.brightness,3)
+     }
+     assert.equal(library.write('b4',null,()=>false),false)
+     assert(library.modified('b4'))
+     assert(library.write('b4',null,save))
+     library=reload()
+     assert.equal(library.modified('b4'),false)
+     assert.deepEqual(library.entries().find(x=>x.id==='b4').profile,library.original('b4'))
+     assert.equal(Object.keys(disk).length,5)
+     const automatic=structuredClone(library.original('b3'))
+     automatic.studio.light.a='#aaaaaa'
+     assert(library.write('b3',automatic,save))
+     assert.equal(library.modified('b3'),false)
+     automatic.studio.light.fixed=['a']
+     assert.equal(library.write('b3',automatic,()=>false),false)
+     assert.equal(library.modified('b3'),false)
+     assert(library.write('b3',automatic,save))
+     assert(reload().modified('b3'))
+     assert.deepEqual(kb.factory,baseline)
+   }
+ }finally{delete globalThis.document;delete globalThis.localStorage}
+})
+test('new defaults never overwrite an edited profile and corrupt entries are isolated',()=>{
+ const make=(role,brightness)=>({showname:'test',keys_array:[],studio:{light:{role,brightness,fixed:[]}}})
+ const factory=[{id:'b4',profile:make(4,8)},{id:'b2',profile:make(2,7)}]
+ const invalid=[]
+ const profiles=builtInProfiles(factory,{b4:make(4,3),b2:make(4,2)},structuredClone,id=>invalid.push(id))
+ assert.deepEqual(invalid,['b2'])
+ assert.equal(profiles.entries()[0].profile.studio.light.brightness,3)
+ assert.equal(profiles.modified('b2'),false)
+ assert.equal(profiles.write('u123',null,()=>true),false)
+ assert(profiles.write('b4',null,()=>true))
+ assert.equal(profiles.entries()[0].profile.studio.light.brightness,8)
 })

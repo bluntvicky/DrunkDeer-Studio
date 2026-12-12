@@ -1,4 +1,5 @@
-import './language.js'
+import {t,translatedLabel} from './language.js'
+import {builtInProfiles} from './builtins.js'
 import {initSettings,snapshot} from './settings.js'
 import {tuneTemplates,visibleGroups,initialSelection,useFinish,storedFinish} from './themes.js'
 import {initSession,isMeasuring,endStats} from './session.js'
@@ -7,12 +8,12 @@ import {configure,factory,model,fullName} from './keyboard.js'
 import {optionsFor,tones,readOptions,keyForStore,importedMappings} from './profile.js'
 import {initEditor,refresh,resetEditor,chooseModel,askFinish} from './editor.js'
 import {label,buildBoard} from './keyboard.js'
-import {$,mm,copy,clamp,round,toast,show,modal,close,footer,message,safeSave} from './ui.js'
+import {$,mm,copy,clamp,round,toast,show,modal,close,finishDialog,footer,message,safeSave} from './ui.js'
 import {device,connect,autoConnect} from './usb.js'
-import {initPreview,queuePreview,previewBase,previewing,pendingRecovery,savingHardware,commitPreview,flushPreview,restore,leavePreview,syncStatus} from './live.js'
+import {initPreview,queuePreview,previewBase,previewing,pendingRecovery,savingHardware,commitPreview,refreshPreviewBase,flushPreview,restore,leavePreview,syncStatus} from './live.js'
 import {startWizard} from './wizard.js'
 
-let storeKey,base,paint
+let storeKey,base,paint,builtIns
 const fields=['action_point','downstroke','upstroke']
 const keyRT=k=>k.upstroke>0||k.downstroke>0
 const valid=(n,min)=>typeof n==='number'&&Number.isFinite(n)&&n>=min&&n<=2&&round(n)===n
@@ -46,9 +47,11 @@ function boot(n){
  useFinish(savedCase)
  factory.forEach(v=>v.profile.studio=optionsFor(+v.id[1]))
  base=factory.find(p=>p.id==='b0').profile
+ const invalid=()=>toast('Не удалось восстановить часть локальных профилей. Проверьте сохранённые копии.')
+ builtIns=builtInProfiles(factory,saved.builtIns,validate,invalid)
  try{
  for(const v of saved.user||[])if(/^u[0-9a-f-]+$/.test(v.id))user.push({id:v.id,profile:validate(v.profile),art:'folder'})
- for(const entry of factory.concat(user)){
+ for(const entry of entries()){
    if(saved.drafts?.[entry.id]){
      const profile=validate(saved.drafts[entry.id])
      profile.showname=uniqueName(profile.showname.slice(0,27)+' · 3.1.0')
@@ -67,9 +70,10 @@ function boot(n){
  resetEditor()
  choose(id,false)
 }
-const entry=()=>factory.concat(user).find(v=>v.id===id)
+const entries=()=>builtIns.entries().concat(user)
+const entry=()=>entries().find(v=>v.id===id)
 const builtIn=()=>id.startsWith('b')
-const persist=(selected=previewBase()||id,caseIndex=savedCase)=>safeSave(storeKey,JSON.stringify({id:selected,user,caseIndex}))
+const persist=(selected=previewBase()||id,caseIndex=savedCase,profiles=builtIns.saved())=>safeSave(storeKey,JSON.stringify({id:selected,user,caseIndex,builtIns:profiles}))
 const original=()=>({...entry().profile,caseIndex:savedCase})
 const dirty=()=>!!data&&(previewBase()&&id!==previewBase()||JSON.stringify(data)!==JSON.stringify(original()))
 const editing=()=>!!(dirty()||previewing()||pendingRecovery()||savingHardware())
@@ -103,8 +107,9 @@ function choose(next,remember=true){
 }
 function renderNav(){
  $('templates').replaceChildren();$('custom').replaceChildren()
- for(const v of factory.concat(user)){
+ for(const v of entries()){
    const custom=v.id[0]==='u',row=document.createElement('div')
+   row.dataset.profile=v.id
    row.className='prof'+(v.id===id?' current':'')
    const b=document.createElement('button')
    b.innerHTML=icon(v.art)+'<span></span>'+(!custom&&id===v.id?icon('check'):'')
@@ -112,20 +117,92 @@ function renderNav(){
    b.querySelector('span').textContent=v.profile.showname
    b.title=v.profile.showname
    if(!custom&&v.id===id)b.lastChild.classList.add('tick')
+   if(builtIns.modified(v.id)){
+     const dot=document.createElement('i')
+     dot.className='modifiedProfile'
+     dot.title=t('Сохранены свои настройки','Custom settings saved')
+     b.querySelector('span').after(dot)
+     b.title+=' · '+dot.title
+     b.setAttribute('aria-label',b.title)
+   }
    b.onclick=()=>v.id===id?document.body.classList.remove('drawer'):choose(v.id)
    row.append(b)
+   const m=document.createElement('button')
+   m.className='icon'
+   m.innerHTML=icon('dots')
+   m.setAttribute('aria-haspopup','dialog')
    if(custom){
-     const m=document.createElement('button');m.className='icon';m.title='Изменить профиль';m.setAttribute('aria-label',m.title)
-     m.innerHTML=icon('dots');m.onclick=()=>{if(v.id!==id)choose(v.id);saveAs(true)}
-     row.append(m)
+     m.title='Изменить профиль'
+     m.onclick=()=>{if(v.id!==id)choose(v.id);saveAs(true)}
+   }else{
+     m.dataset.profileMenu=v.id
+     m.title=t('Меню профиля «','Profile menu “')+translatedLabel(v.profile.showname)+t('»','”')
+     m.onclick=()=>profileMenu(v)
    }
+   m.setAttribute('aria-label',m.title)
+   row.append(m)
    $(custom?'custom':'templates').append(row)
  }
  $('mobileProfile').textContent=data.showname
  $('mobileProfile').insertAdjacentHTML('beforeend',icon('chevron'))
 }
+function profileMenu(v){
+ const active=v.id===id
+ const source=active?data:v.profile
+ const draft=active&&JSON.stringify(localProfile(data))!==JSON.stringify(v.profile)
+ const status=builtIns.modified(v.id)?t('Свои настройки','Customized'):t('Исходные настройки','Original settings')
+ const action=(key,art,title)=>'<button class="ddLink" id="'+key+'">'+icon(art)+title+icon('right')+'</button>'
+ show(translatedLabel(v.profile.showname),v.art,
+    '<div id="profileMenu"><div class="profileStatus">'+t('Встроенный профиль','Built-in profile')+' · '+status+'</div>'+
+    action('copyProfile','plus',t('Сохранить как копию','Save as a copy'))+
+    action('exportProfile','export',t('Экспортировать','Export'))+
+    (draft?'<p class="smallnote">'+t('В копию и файл JSON войдут текущие изменения.','Copies and JSON exports include your unsaved changes.')+'</p>':'')+
+    action('resetProfile','undo',t('Восстановить исходные настройки','Restore original settings'))+
+    '</div>')
+ $('copyProfile').onclick=()=>saveAs(false,null,active?null:source)
+ $('exportProfile').onclick=()=>{exportProfile(source);close()}
+ $('resetProfile').disabled=!draft&&!builtIns.modified(v.id)
+ $('resetProfile').onclick=()=>confirmReset(v)
+}
+function confirmReset(v){
+ const key=v.id,store=builtIns,active=key===id
+ const name=translatedLabel(v.profile.showname)
+ const notice=active&&previewing()?t('В живом режиме выбранные разделы также изменятся на клавиатуре.','Live preview will also update the enabled sections on your keyboard.'):''
+ show(t('Восстановить профиль?','Restore profile?'),'undo',
+   '<p>'+t('Профиль «','The profile “')+'<strong id="resetName"></strong>'+t('» вернётся к исходным настройкам Studio. Сохранённые правки и черновик этого профиля будут удалены.','” will return to its original Studio settings. This removes its saved changes and draft.')+'</p>'+
+   '<p class="note">'+t('Сбросятся чувствительность, подсветка, группы, назначения и режимы. Другие профили, отдельные сцены и привязки игр сохранятся.','This resets sensitivity, lighting, groups, remaps and modes. Other profiles, saved scenes and game rules are kept.')+'</p>'+
+   (notice?'<p class="warn">'+notice+'</p>':'')+footer(t('Восстановить','Restore')))
+ $('resetName').textContent=name
+ $('accept').onclick=()=>finishDialog(async()=>{
+    if(store!==builtIns||active!==(key===id))return
+    const defaults={...copy(store.original(key)),caseIndex:savedCase}
+    const previous=data
+    snapshot('reset')
+    // A live reset uses the same USB transaction as Save. If it fails,
+    // the previously saved version and the open draft remain available.
+    if(active){
+       data=defaults
+       useFinish(savedCase)
+       render()
+    }
+    const revert=()=>{
+       if(active&&data===defaults){data=previous;changed()}
+    }
+    if(active&&previewing()&&!await readyToSave()){revert();return}
+    if(store!==builtIns||active&&data!==defaults)return
+    if(!store.write(key,null,next=>persist(active?key:undefined,savedCase,next))){revert();return}
+    if(active){
+       choose(key,false)
+       commitPreview()
+    }else{
+       refreshPreviewBase(key,defaults)
+       renderNav()
+    }
+    toast(t('Восстановлены исходные настройки профиля «','Restored original settings for “')+name+t('»','”'))
+ })
+}
 function uniqueName(n){
- const names=factory.concat(user).map(o=>o.profile.showname.toLowerCase())
+ const names=entries().map(o=>o.profile.showname.toLowerCase())
  let name=n.slice(0,40)
  for(let i=2;names.includes(name.toLowerCase());i++)name=n.slice(0,35)+' '+i
  return name
@@ -145,13 +222,19 @@ function savedSuccessfully(saveColor=pickedCase===data.caseIndex||savedCase!==da
  if(saveColor&&safeSave('finish.'+model.id,savedCase))caseKnown=true
  pickedCase=null
  commitPreview()
- render()
+ renderNav();render()
  toast('Изменения сохранены в профиле')
 }
-function add(profile,imported){
+function add(profile,imported,background=false){
  const p=localProfile(profile);p.showname=uniqueName(p.showname)
  const v={id:'u'+crypto.randomUUID(),profile:p,art:'folder'}
  user.push(v)
+ if(background){
+    if(!persist()){user.pop();return}
+    renderNav()
+    toast(t('Копия добавлена в «Мои профили»','Copy added to My profiles'))
+    return
+ }
  const next=imported?savedCase:data.caseIndex
  const saveColor=pickedCase===next||next!==savedCase
  if(!persist(imported&&previewing()?previewBase():v.id,next)){user.pop();return}
@@ -160,13 +243,14 @@ function add(profile,imported){
  if(!imported)savedSuccessfully(saveColor)
  else toast('Профиль сохранён в этом браузере')
 }
-function saveAs(manage=false,imported=null){
- const source=imported||data
+function saveAs(manage=false,imported=null,background=null){
+ const source=imported||background||data
  show(manage?'Изменить профиль':imported?'Импорт профиля':'Новый профиль',manage?'edit':'folder',
- '<p>'+(manage?'Измените имя или создайте копию с текущими настройками.':imported?'Импортируются параметры профиля для выбранной модели. Перед записью проверьте все вкладки.':'В профиль войдут настройки всех клавиш из текущего черновика.')+'</p><label>Название<input id="name" type="text" maxlength="40"></label><p class="warn" id="err"></p>'+
+ '<p>'+(manage?'Измените имя или создайте копию с текущими настройками.':imported?'Импортируются параметры профиля для выбранной модели. Перед записью проверьте все вкладки.':background?t('В копию войдут сохранённые настройки профиля. Открытый черновик останется на месте.','The copy uses the saved settings. Your open draft will stay in place.'):'В профиль войдут настройки всех клавиш из текущего черновика.')+'</p><label>Название<input id="name" type="text" maxlength="40"></label><p class="warn" id="err"></p>'+
  (manage?'<div class="modalfoot"><button class="icon" title="Удалить профиль" aria-label="Удалить профиль" id="delete">'+icon('trash')+'</button><button class="btn secondary" id="clone">Создать копию</button><button class="btn primary" id="accept">Переименовать</button></div>':footer(imported?'Импортировать':'Создать')))
  const input=$('name')
- input.value=manage?source.showname:uniqueName(imported?source.showname:source.showname+' · копия')
+ const title=background||builtIn()?translatedLabel(source.showname):source.showname
+ input.value=manage?source.showname:uniqueName(imported?source.showname:title+t(' · копия',' · copy'))
  input.focus();input.select()
  if(manage){
    $('clone').onclick=()=>saveAs()
@@ -179,8 +263,8 @@ function saveAs(manage=false,imported=null){
  input.onkeydown=e=>{if(e.key==='Enter')$('accept').click()}
  $('accept').onclick=async()=>{
     const n=input.value.trim()
-    if(!n||factory.concat(user).some(v=>(!manage||v.id!==id)&&v.profile.showname.toLowerCase()===n.toLowerCase())){$('err').textContent='Выберите свободное название.';return}
-    if(!manage&&!imported&&!await readyToSave())return
+    if(!n||entries().some(v=>(!manage||v.id!==id)&&v.profile.showname.toLowerCase()===n.toLowerCase())){$('err').textContent='Выберите свободное название.';return}
+    if(!manage&&!imported&&!background&&!await readyToSave())return
     close()
     if(manage){
       entry().profile.showname=n;data.showname=n
@@ -188,17 +272,21 @@ function saveAs(manage=false,imported=null){
       persist();changed();renderNav()
     }else{
       if(imported)snapshot('import')
-      const p=copy(source);p.showname=n;add(p,!!imported)
+      const p=copy(source);p.showname=n;add(p,!!imported,!!background)
     }
  }
 }
 $('save').onclick=async()=>{
- if(builtIn()&&JSON.stringify(localProfile(data))!==JSON.stringify(entry().profile))return saveAs()
  if(!await readyToSave())return
  snapshot('save')
- const prev=entry().profile
- if(!builtIn())entry().profile=localProfile(data)
- if(!persist(id,data.caseIndex)){entry().profile=prev;return}
+ const profile=localProfile(data)
+ if(builtIn()){
+    if(!builtIns.write(id,profile,next=>persist(id,data.caseIndex,next)))return
+ }else{
+    const prev=entry().profile
+    entry().profile=profile
+    if(!persist(id,data.caseIndex)){entry().profile=prev;return}
+ }
  savedSuccessfully()
 }
 $('new').onclick=$('create').onclick=()=>saveAs()
@@ -218,11 +306,12 @@ $('file').onchange=async e=>{
     }else saveAs(false,validate(p))
  }catch(err){message('Не удалось открыть файл',err instanceof SyntaxError?'Проверьте синтаксис JSON.':err.message)}
 }
-$('export').onclick=()=>{
- const link=document.createElement('a'),profile=localProfile(data)
- profile.studio.light=tones(profile.studio.light)
+$('export').onclick=()=>exportProfile(data)
+function exportProfile(source){
+ const link=document.createElement('a'),profile=localProfile(source)
+ profile.studio.light=tones(profile.studio.light,source.caseIndex??savedCase)
  link.href=URL.createObjectURL(new Blob([JSON.stringify(profile,null,2)],{type:'application/json'}))
- link.download=fullName(model).replace(' · ','-')+'-'+data.showname.replace(/[^\p{L}\p{N}_. -]/gu,'_')+'.json'
+ link.download=fullName(model).replace(' · ','-')+'-'+profile.showname.replace(/[^\p{L}\p{N}_. -]/gu,'_')+'.json'
  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),4000)
 }
 document.querySelectorAll('[data-i]').forEach(n=>n.innerHTML=icon(n.dataset.i))
@@ -345,9 +434,9 @@ function render(){
  })
  $('mark').setAttribute('transform','translate(0 '+(36+27*Number($('actRange').value))+')')
  $('state').innerHTML=icon(dirty()?'edit':builtIn()?'layers':'ok')+'<span></span>'
- $('state').querySelector('span').textContent=data.showname+(dirty()?' · Черновик':builtIn()?' · Встроенный':' · Сохранён')
+ $('state').querySelector('span').textContent=data.showname+(dirty()?' · Черновик':builtIns.modified(id)?t(' · Свои настройки',' · Customized'):builtIn()?' · Встроенный':' · Сохранён')
  if(dirty()){
-   const b=document.createElement('button');b.className='restore';b.textContent='Сбросить';b.title='Вернуть сохранённые значения'
+   const b=document.createElement('button');b.className='restore';b.textContent=t('Сбросить изменения','Discard changes');b.title=t('Вернуть последние сохранённые настройки','Restore last saved settings')
    b.onclick=restore
    $('state').append(b)
  }
@@ -375,7 +464,7 @@ function offerFinish(){
  setupPending=false
  if(!caseKnown)askFinish(rememberFinish)
 }
-const context={dirty,editing,offerFinish,connect:connection,validate,saved:()=>copy(original()),reset:n=>choose(n,false),setFinish:i=>{pickedCase=i;edit(()=>{data.caseIndex=i})},entries:()=>factory.concat(user),current:()=>id,choose,history:()=>past,replace:p=>edit(()=>{data=copy(p)}),get:()=>data,selection:()=>[...selected],change:(fn,drag=false)=>edit(()=>fn(data.studio),drag),end:()=>adjusting=false,pick:ids=>{selected=new Set(ids);render()},boot,render}
+const context={dirty,editing,offerFinish,connect:connection,validate,saved:()=>copy(original()),reset:n=>choose(n,false),setFinish:i=>{pickedCase=i;edit(()=>{data.caseIndex=i})},entries,current:()=>id,choose,history:()=>past,replace:p=>edit(()=>{data=copy(p)}),get:()=>data,selection:()=>[...selected],change:(fn,drag=false)=>edit(()=>fn(data.studio),drag),end:()=>adjusting=false,pick:ids=>{selected=new Set(ids);render()},boot,render}
 initEditor(context);initSession(context);initPreview(context)
 // Let ISO layout selection and recovery take priority over the first color prompt.
 document.addEventListener('studio-device',()=>{setupPending=true;offerFinish()})
@@ -402,8 +491,8 @@ $('help').onclick=()=>show('Как пользоваться студией','hel
  '<p><strong>1. Выберите профиль.</strong> Модель можно выбрать вверху. При подключении по USB раскладка меняется по ответу устройства. Для A75 ISO уточните страну. Студия открывает локальный профиль. Текущие пороги из памяти клавиатуры не считываются.</p>'+
  '<p><strong>2. Настройте клавиши.</strong> Щёлкните клавишу, выберите группу или удерживайте Ctrl, Shift или ⌘ для добавления и удаления отдельных клавиш. На сенсорном экране касание меняет выделение одной клавиши. «Значения» покажут пороги на схеме. Диапазон или прочерк означает разные значения в группе. Ползунок меняет параметр сразу на всех выделенных клавишах.</p>'+
  '<p><strong>3. Пройдите тест.</strong> Для проверки привычного усилия выберите до 16 клавиш и откройте «Умную настройку». Без USB доступна оценка по времени удержания и ошибкам.</p>'+
- '<p><strong>4. Сохраните результат.</strong> Нажмите «Сохранить». Изменённый шаблон сохраняется как новая копия. Без сохранения правки сбросятся при смене профиля или закрытии окна. Экспортируйте важные профили в JSON.</p>'+
- '<p><strong>5. Подключите клавиатуру.</strong> Используйте Chrome или Edge на компьютере с клавиатурой. Сохраните прежние настройки в Antler. Включите «Живой режим» и выберите разделы. Настройки этих разделов изменяются сразу на всей клавиатуре. Перед закрытием нажмите «Сохранить» или «Сбросить».</p>'+
+ '<p><strong>4. Сохраните результат.</strong> «Сохранить» обновляет открытый профиль. «Сбросить изменения» отменяет несохранённые правки. В меню «⋯» встроенного профиля можно создать копию, экспортировать JSON или восстановить исходные настройки.</p>'+
+ '<p><strong>5. Подключите клавиатуру.</strong> Используйте Chrome или Edge на компьютере с клавиатурой. Сохраните прежние настройки в Antler. Включите «Живой режим» и выберите разделы. Настройки этих разделов изменяются сразу на всей клавиатуре. Перед закрытием нажмите «Сохранить» или «Сбросить изменения».</p>'+
  '<p class="note">Независимый локальный редактор. Команды проверены на имитации USB. Ссылка на сайт Antler есть в настройках.</p>'+
  '<div class="modalfoot"><button class="btn dark" data-close>Понятно</button></div>')
 document.querySelector('[data-tip=ap]').onclick=()=>message('Точка срабатывания','Это глубина нажатия, при которой клавиатура отправляет сигнал. Чем меньше порог, тем легче активировать клавишу. Студия использует шаг 0,1 мм в диапазоне от 0,2 до 2 мм. При увеличении порога запас для повторного нажатия сокращается. На отметке 2 мм параметры Rapid Trigger обнуляются.')

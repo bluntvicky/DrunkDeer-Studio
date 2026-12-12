@@ -1,15 +1,13 @@
-DrunkDeer Studio 3.2.0 · Windows x64
+DrunkDeer Studio 3.2.1 · Windows x64
 
-- В «Подсветке» появились 12 стилей, включая «Японский закат», «Северное сияние», «Магму» и «Графит». Оттенки подстраиваются под семь цветов корпуса.
-- Выберите клавиши или группу и откройте «Цвет кисти · RGB». При перемещении указателя с зажатой кнопкой цвет меняется сразу. Для предпросмотра на устройстве заранее включите «Живой режим» с отмеченным пунктом «Подсветка». Esc или «Отмена» вернут прежние цвета.
-- Настраивайте оттенок, насыщенность и яркость, вводите HEX и RGB, берите цвет с клавиши и сохраняйте избранное. «Применить цвет» переносит результат в черновик. Затем нажмите «Сохранить» в профиле.
-- Создавайте градиенты из 2–5 цветов, меняйте направление или используйте «Подобрать цвета». Сохранённые сцены доступны в других профилях этой модели через «Мои сцены».
-- Старые профили сохраняют свою подсветку. G65 Lite поддерживает только встроенные эффекты.
+- Все шесть встроенных профилей можно настроить под себя. Нажмите «Сохранить», и изменения останутся в выбранном профиле. Указывать новое имя не нужно. Точка рядом с названием отмечает ваши настройки.
+- «Сбросить изменения» отменяет только несохранённые правки. Чтобы вернуть исходный шаблон Studio, откройте «⋯ → Восстановить исходные настройки» и подтвердите сброс. Другие профили, сохранённые сцены и привязки игр останутся на месте.
+- В меню «⋯» можно сохранить отдельную копию или экспортировать JSON. Автопереключение по игре использует сохранённые настройки профиля.
 
-[Палитра на A75](https://github.com/bluntvicky/DrunkDeer-Studio/blob/v3.2.0/docs/rgb-picker-ru.png) · [Установщик](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v3.2.0/DrunkDeer-Studio-Setup-x64.exe) · [Portable ZIP](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v3.2.0/DrunkDeer-Studio-Portable-x64.zip)
+[Меню профиля](https://github.com/bluntvicky/DrunkDeer-Studio/blob/v3.2.1/docs/profile-menu-ru.png) · [Установщик](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v3.2.1/DrunkDeer-Studio-Setup-x64.exe) · [Portable ZIP](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v3.2.1/DrunkDeer-Studio-Portable-x64.zip)
 
 ---
 
-Choose from 12 styles adapted to 7 case finishes, or generate a gradient with 2–5 stops. Select keys, open **Brush color · RGB** and drag to preview. Enable **Live preview** with Lighting selected for USB updates. Sample colors from keys, use HEX or RGB and star favorites. Escape cancels. Apply the color, then save the profile. Reuse lighting across profiles with **My scenes**. Existing profiles keep their lighting. G65 Lite supports firmware effects only.
+**Save** now updates any of the six built-in profiles in place. A dot marks customized presets. Game switching uses your saved settings. **Discard changes** cancels unsaved edits. Choose **⋯ → Restore original settings** and confirm to reset only that preset. The same menu lets you save a separate copy or export JSON.
 
 USB tests used simulated devices. Update metadata is signed with Ed25519. Windows executables do not have an Authenticode certificate.

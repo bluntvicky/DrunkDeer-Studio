@@ -18,6 +18,15 @@ export function close(){
  if(cleanup){cleanup();cleanup=null}
  if(modal.open)modal.close()
 }
+// Keep a confirmed operation modal while it finishes writing to the device.
+export async function finishDialog(action){
+ const heading=$('modalHeading')
+ locked=true
+ modal.querySelectorAll('button').forEach(button=>button.disabled=true)
+ try{await action()}finally{
+   if(heading===$('modalHeading')){locked=false;close()}
+ }
+}
 export function show(title,art,markup,onClose,lock=false){
  if(cleanup)cleanup()
  cleanup=onClose
