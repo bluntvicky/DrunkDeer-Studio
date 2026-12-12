@@ -1,3 +1,4 @@
+import {t} from './language.js'
 import {finish,finishes,zones,sceneSet} from './themes.js'
 import {statsPanel,depthPanel} from './session.js'
 import {$,show,close,footer,message,toast,modal,safeSave,clamp} from './ui.js'
@@ -323,14 +324,35 @@ function advanced(p){
     item.append(b,x);$('pairs').append(item)
  }
 }
+export function askFinish(remember){
+ const title=t('Какого цвета корпус ','What color is your ')+model.name+'?'
+ const why=customAllowed()
+   ?t('Studio подберёт палитры подсветки для сцен, групп клавиш и кисти в тон корпусу. Цвета, заданные вручную, сохранятся.','Studio will match scenes, key groups and brush colors to your case. Manually picked colors stay unchanged.')
+   :t('Studio покажет выбранный цвет корпуса на схеме. Цвета встроенных эффектов задаёт прошивка.','Studio will show this case color on the layout. The firmware determines the built-in effect colors.')
+ show(title,'sun','<div id="firstFinish"><p>'+why+'</p><div id="finishes"></div>'+
+   '<p class="hint">'+t('Выбор сохранится в браузере отдельно для каждой модели. Изменить цвет можно в разделе «Подсветка → Корпус».','Studio will remember your choice for this model in this browser. You can change it under Lighting → Case.')+'</p>'+
+   '<p class="warn" id="finishError" role="alert" hidden></p>'+
+   '<button class="textLink" data-close>'+t('Спросить позже','Ask me later')+'</button></div>')
+ finishButtons(null,i=>{
+   if(remember(i)){
+     close()
+     toast(t('Цвет корпуса сохранён','Case color saved')+' · '+model.name)
+   }else{
+     $('finishError').hidden=false
+     $('finishError').textContent=t('Не удалось сохранить выбор. Проверьте подключение и доступ к хранилищу браузера.','Could not save your choice. Check the connection and browser storage.')
+   }
+ })
+}
 function appearance(){
- const current=finish()
  show('Цвет клавиатуры','sun','<p>Выберите цвет корпуса. Сцены и группы клавиш подстроятся сразу. Вручную выбранные цвета сохранятся.</p><div id="finishes"></div><p class="hint">Нажмите «Сохранить», чтобы запомнить цвет корпуса для этой модели.</p>')
+ finishButtons(finish(),i=>{close();app.setFinish(i)})
+}
+function finishButtons(current,select){
  finishes.forEach((f,i)=>{
    const b=document.createElement('button');b.className='finish'
-   b.setAttribute('aria-pressed',f===current)
+   if(current)b.setAttribute('aria-pressed',f===current)
    b.innerHTML='<i style="background:'+f[1]+'"></i><strong>'+f[0]+'</strong><span>'+f[2]+'</span><div>'+f[3].map(c=>'<i style="background:'+c+'"></i>').join('')+'</div>'
-   b.onclick=()=>{close();app.setFinish(i)}
+   b.onclick=()=>select(i)
    $('finishes').append(b)
  })
 }

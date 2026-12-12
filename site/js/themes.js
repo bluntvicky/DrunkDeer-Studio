@@ -9,6 +9,13 @@ export const finishes=[
  ['Синий','#506897','Лагуна',['#14234c','#5dded9','#69aeff','#ebc1ff','#ffd289','#fb909e']],
  ['Зелёный','#799d85','Чайный сад',['#192f27','#99efab','#f4e486','#70dfcf','#ffab82','#ffc3d5']]
 ]
+// Older versions also stored caseIndex=0 when just browsing profiles.
+// A separate finish.<model> value distinguishes a saved cream finish.
+export function storedFinish(value,caseIndex){
+ const saved=Number(value)
+ if(typeof value==='string'&&String(saved)===value&&Number.isInteger(saved)&&finishes[saved])return saved
+ return Number.isInteger(caseIndex)&&caseIndex>0&&finishes[caseIndex]?caseIndex:null
+}
 let active=0
 export const finishIndex=()=>active
 export const finish=(n=active)=>finishes[n]||finishes[0]

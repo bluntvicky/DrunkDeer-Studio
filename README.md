@@ -11,7 +11,8 @@ An independent, local keyboard profile editor for Windows x64, with a Rust deskt
 1. Download the installer or unpack the portable ZIP from Releases. Both use the same Rust executable. No administrator access is required. The executable has no Windows Authenticode certificate.
 2. Run DrunkDeer-Studio.exe. The app opens its own window in Chrome or Edge. You can also use [the local server](http://127.0.0.1:17876/) while it is running.
 3. Pick a layout to explore offline. For USB use **Connect**, choose the keyboard, and check the detected model. On A75 ISO confirm the country.
-4. Save your existing keyboard configuration in [Antler](https://drunkdeer-antler.com/drunk/index.html) before writing. Close other configurators. Try writing lighting alone first.
+4. On first connection, pick a case color to match the lighting palettes. Studio remembers it immediately for this model in this browser. **Ask me later** defers the prompt to the next connection. To change it later, use **Lighting → Case** and **Save**.
+5. Save your existing keyboard configuration in [Antler](https://drunkdeer-antler.com/drunk/index.html) before writing. Close other configurators. Try writing lighting alone first.
 
 **Hardware support is experimental.** Protocol tests use simulated devices. Studio opens a local profile. It does not import current onboard settings. Writing a section replaces that section across the entire keyboard. An interrupted write may leave partial changes. Keep the cable connected and check results on the keyboard. Always check individual game rules before enabling RT Plus.
 

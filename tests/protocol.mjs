@@ -87,3 +87,17 @@ test('each of the six scenes uses distinct colors across seven cases',async()=>{
    }
  }finally{delete globalThis.localStorage}
 })
+
+test('only saved finish preferences skip first connection, including explicit cream',async()=>{
+ globalThis.localStorage={getItem:()=>null}
+ try{
+   const {storedFinish,finishes}=await import('../site/js/themes.js')
+   assert.equal(storedFinish(null,undefined),null)
+   assert.equal(storedFinish(null,0),null) // Browsing a profile writes the default index.
+   for(const i of finishes.keys())assert.equal(storedFinish(String(i),0),i)
+   assert.equal(storedFinish('0',4),0)
+   assert.equal(storedFinish(null,3),3)
+   for(const invalid of ['', ' ', '-1', '7', '1.2', 'NaN','null','false'])
+     assert.equal(storedFinish(invalid,0),null)
+ }finally{delete globalThis.localStorage}
+})

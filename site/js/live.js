@@ -136,7 +136,7 @@ function recover(){
          localStorage.removeItem(recoveryKey())
          toast('Сохранённые настройки восстановлены')
        }catch(e){message('Не удалось восстановить настройки',e.message)}
-       finally{recovering=false;syncStatus()}
+       finally{recovering=false;syncStatus();app.offerFinish()}
     }
  }catch(e){message('Не удалось восстановить настройки',e.message)}
 }
@@ -150,6 +150,7 @@ async function configure(){
  }
  if(!device.info){
    await app.connect()
+   if(modal.open&&$('firstFinish'))await new Promise(resolve=>modal.addEventListener('close',resolve,{once:true}))
    if(!device.info||modal.open)return
    if(pendingRecovery())return recover()
  }

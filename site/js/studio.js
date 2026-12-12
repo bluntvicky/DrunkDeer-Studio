@@ -1,11 +1,11 @@
 import './language.js'
 import {initSettings,snapshot} from './settings.js'
-import {tuneTemplates,zones,useFinish,finishIndex} from './themes.js'
+import {tuneTemplates,zones,useFinish,storedFinish} from './themes.js'
 import {initSession,isMeasuring,endStats} from './session.js'
 import {icon,switchArt} from './art.js'
 import {configure,factory,model,fullName} from './keyboard.js'
 import {optionsFor,tones,readOptions,keyForStore,importedMappings} from './profile.js'
-import {initEditor,refresh,resetEditor,chooseModel} from './editor.js'
+import {initEditor,refresh,resetEditor,chooseModel,askFinish} from './editor.js'
 import {physical,groups,label,indices,letters,buildBoard} from './keyboard.js'
 import {$,mm,copy,clamp,round,toast,show,modal,close,footer,message,safeSave} from './ui.js'
 import {device,connect,autoConnect} from './usb.js'
@@ -30,6 +30,7 @@ function validate(p){
  out.studio=readOptions(p.studio)
  return out
 }
+let caseKnown=false,pickedCase=null,setupPending=false
 let saved={},user=[],savedCase=0,id='b2',data,selected=new Set(),past=[],future=[],adjusting=false
 function boot(n){
  if(data&&model.id!==+n&&editing())return false
@@ -37,13 +38,15 @@ function boot(n){
  configure(n);tuneTemplates()
  storeKey=keyForStore()
  safeSave('studio.model',model.id)
+ saved={};user=[];id='b2'
+ try{saved=JSON.parse(localStorage.getItem(storeKey)||'{}')||{}}catch{toast('Не удалось восстановить часть локальных профилей. Проверьте сохранённые копии.')}
+ const preference=storedFinish(localStorage.getItem('finish.'+model.id),saved.caseIndex)
+ caseKnown=preference!==null
+ savedCase=preference??0
+ useFinish(savedCase)
  factory.forEach(v=>v.profile.studio=optionsFor(+v.id[1]))
  base=factory.find(p=>p.id==='b0').profile
- saved={};user=[];id='b2'
- useFinish(Number(localStorage.getItem('finish.'+model.id)));savedCase=finishIndex()
  try{
- saved=JSON.parse(localStorage.getItem(storeKey)||'{}')
- if(saved.caseIndex!=null){useFinish(saved.caseIndex);savedCase=finishIndex()}
  for(const v of saved.user||[])if(/^u[0-9a-f-]+$/.test(v.id))user.push({id:v.id,profile:validate(v.profile),art:'folder'})
  for(const entry of factory.concat(user)){
    if(saved.drafts?.[entry.id]){
@@ -88,6 +91,7 @@ function swap(src,dst){
  dst.push(data);data=src.pop();adjusting=false;changed()
 }
 function choose(next,remember=true){
+ pickedCase=null
  id=next
  useFinish(savedCase)
  data=copy(original())
@@ -137,9 +141,10 @@ async function readyToSave(){
  if(!await flushPreview()||chosen!==id||revision!==JSON.stringify(data))return false
  return true
 }
-function savedSuccessfully(){
+function savedSuccessfully(saveColor=pickedCase===data.caseIndex||savedCase!==data.caseIndex){
  savedCase=data.caseIndex
- safeSave('finish.'+model.id,savedCase)
+ if(saveColor&&safeSave('finish.'+model.id,savedCase))caseKnown=true
+ pickedCase=null
  commitPreview()
  render()
  toast('Изменения сохранены в профиле')
@@ -149,10 +154,11 @@ function add(profile,imported){
  const v={id:'u'+crypto.randomUUID(),profile:p,art:'folder'}
  user.push(v)
  const next=imported?savedCase:data.caseIndex
+ const saveColor=pickedCase===next||next!==savedCase
  if(!persist(imported&&previewing()?previewBase():v.id,next)){user.pop();return}
  savedCase=next
  choose(v.id,false)
- if(!imported)savedSuccessfully()
+ if(!imported)savedSuccessfully(saveColor)
  else toast('Профиль сохранён в этом браузере')
 }
 function saveAs(manage=false,imported=null){
@@ -352,8 +358,31 @@ async function connection(){
  if(device.info)endStats()
  return connect(boot)
 }
-const context={dirty,editing,connect:connection,validate,saved:()=>copy(original()),reset:n=>choose(n,false),setFinish:i=>edit(()=>{data.caseIndex=i}),entries:()=>factory.concat(user),current:()=>id,choose,history:()=>past,replace:p=>edit(()=>{data=copy(p)}),get:()=>data,selection:()=>[...selected],change:(fn,drag=false)=>edit(()=>fn(data.studio),drag),end:()=>adjusting=false,pick:ids=>{selected=new Set(ids);render()},boot,render}
+// The first choice is a device preference. Do not commit unrelated edits,
+// create a profile copy or send USB reports when the user chooses a case.
+function rememberFinish(i){
+ if(!device.info||model.id!==device.info.model||!safeSave('finish.'+model.id,i))return false
+ caseKnown=true;pickedCase=null
+ savedCase=data.caseIndex=i
+ for(const step of [...past,...future])step.caseIndex=i
+ useFinish(i);render()
+ return true
+}
+function offerFinish(){
+ if(!setupPending||!device.info||modal.open||pendingRecovery()||savingHardware())return
+ if(device.info.iso&&Number(localStorage.getItem('current_iso'))!==model.id)return
+ setupPending=false
+ if(!caseKnown)askFinish(rememberFinish)
+}
+const context={dirty,editing,offerFinish,connect:connection,validate,saved:()=>copy(original()),reset:n=>choose(n,false),setFinish:i=>{pickedCase=i;edit(()=>{data.caseIndex=i})},entries:()=>factory.concat(user),current:()=>id,choose,history:()=>past,replace:p=>edit(()=>{data=copy(p)}),get:()=>data,selection:()=>[...selected],change:(fn,drag=false)=>edit(()=>fn(data.studio),drag),end:()=>adjusting=false,pick:ids=>{selected=new Set(ids);render()},boot,render}
 initEditor(context);initSession(context);initPreview(context)
+// Let ISO layout selection and recovery take priority over the first color prompt.
+document.addEventListener('studio-device',()=>{setupPending=true;offerFinish()})
+modal.addEventListener('close',offerFinish)
+document.addEventListener('studio-disconnect',()=>{
+ setupPending=false
+ if(modal.open&&$('firstFinish'))close()
+})
 boot(model.id)
 initSettings(context)
 if(localStorage.getItem("studio.reconnect")!=="off")autoConnect(boot)
