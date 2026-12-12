@@ -16,6 +16,15 @@ An independent, local keyboard profile editor for Windows x64, with a Rust deskt
 
 **Hardware support is experimental.** Protocol tests use simulated devices. Studio opens a local profile. It does not import current onboard settings. Writing a section replaces that section across the entire keyboard. An interrupted write may leave partial changes. Keep the cable connected and check results on the keyboard. Always check individual game rules before enabling RT Plus.
 
+## Help and modes
+
+Hover over a **?** or focus it with Tab. Click, tap or press Enter to pin the card. Press Escape, click outside or use the close button to dismiss it.
+
+- Open the [Rapid Trigger example](docs/trigger-help-ru.png) to see a press, release and repeat press. Replay with the circular arrow. Reduced motion uses a still illustration.
+- Use the **RT Plus** help card in **Modes** to compare Last Win and RDT. Examples use sample values only. They leave the profile, USB and sensors untouched.
+- Choose a mode in the actual **RT Plus** selector, then Ctrl-click two keys and click **Add**. Turning RT Plus off hides the panel and keeps up to five pairs. Separate RDT thresholds depend on the model.
+- On the standard A75, writing RT Plus requires **Modes** and **Remap**. Review the primary layer and check the rules of your game first. Turbo turns off RT Plus, limits lighting and disables sensor monitoring.
+
 ## Built-in profiles
 
 Edit any of the six presets and choose **Save**. Studio keeps actuation, Rapid Trigger, lighting, groups, remaps and modes in the same profile. A dot marks customized presets. Game switching uses the saved version. Each layout has its own settings in this browser.
@@ -81,6 +90,6 @@ cargo build --release --locked
 python server.py
 ```
 
-Run only one server at a time. To test embedded assets after stopping the server, run `python tools/smoke.py target/release/DrunkDeer-Studio.exe` on Windows. The JavaScript tests use Node 22+ and have no external dependencies.
+Run only one server at a time. To test embedded assets after stopping the server, run `python tools/smoke.py target/release/DrunkDeer-Studio.exe` on Windows. The JavaScript tests use Node 22+ and have no external dependencies. To check the help cards against a running local server, install Python Playwright and its Chromium browser, then run `python tests/help.py`.
 
 See [publishing instructions](PUBLISH.md) and [security notes](SECURITY.md). Original Studio code is distributed under [MIT](LICENSE). See [third-party notices](site/NOTICES.txt) and the [Onest license](site/fonts/Onest-LICENSE.txt). Manufacturer firmware, the Antler application and its artwork are excluded.

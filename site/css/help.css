@@ -1,0 +1,116 @@
+/* Help triggers stay separate from the controls they explain. */
+.tipLabel,.title .include.tipLabel{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;flex-shrink:0}
+.tipBtn{width:24px;height:24px;color:var(--muted);border-radius:50%;flex:none}
+.tipBtn svg{width:16px;height:16px;stroke-width:1.75;pointer-events:none}
+.title>.tipBtn{margin-left:-5px}
+.title .include.tipLabel{margin-right:-5px;gap:0}
+.tipBtn:hover,.tipBtn[aria-expanded=true]{color:var(--active);background:var(--peach)}
+.tipBtn[aria-expanded=true]{box-shadow:0 0 0 2px var(--panel),0 0 0 3px var(--stroke)}
+.rtbody .tipLabel{width:131px}
+.rtbody .tipLabel label{width:auto}
+.rtbody.off{opacity:1}
+.rtbody.off :is(label,.track,.value){opacity:.52}
+.lightPanel .lightRange{grid-template-columns:125px minmax(36px,1fr) 37px}
+dialog .tipLabel label{margin:0}
+dialog .lightRange{grid-template-columns:106px 1fr 22px}
+.threshold{margin:17px 0}
+.threshold select{margin-top:5px}
+
+/* A single card when no key pairs are in use. */
+.modeLayout{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space)}
+.modeLayout.paired{grid-template-columns:1fr 1.08fr;align-items:start}
+.modeControls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:22px;margin-top:16px;border-top:1px solid var(--line);padding-top:15px}
+.modeSetting+.modeSetting{border-left:1px solid var(--line);padding-left:22px}
+.modeControls .formline{margin:0;min-height:35px;font-size:14px;font-weight:600}
+.modeControls select{border-radius:10px}
+.modeSetting p,.pairHint,.modeNotice{color:var(--muted);font-size:13px;font-weight:450;line-height:1.5;margin:5px 0 0}
+.modeNotice{background:var(--peach);color:var(--active);padding:10px 12px;border-radius:12px;display:flex;align-items:start;gap:9px;margin-top:13px}
+.modeNotice svg{width:17px;height:17px;margin-top:1px}
+.paired .modeControls{grid-template-columns:1fr;gap:6px;padding-top:7px;margin-top:8px}
+.paired .modeNotice{font-size:12px;margin-top:9px;padding:8px 11px}
+.paired .modeSetting+.modeSetting{padding:0;border-left:0}
+.paired .modeSetting p{display:none}
+.pairCount{color:var(--muted);font-size:12px;white-space:nowrap}
+.pairHint{margin-top:13px}
+#pairs .formline{border-top:1px solid var(--line);padding-top:9px;margin-top:9px}
+#pairs button{color:var(--muted);height:34px;border-radius:9px;min-width:32px}
+#pairs button:hover{background:var(--soft);color:var(--active)}
+#pairs .pairKeys{padding:2px 6px;gap:10px}
+#pairs svg{height:16px;width:16px}
+#pairs kbd{padding:4px 9px;min-width:32px;text-align:center;font:650 13px Onest,sans-serif;background:var(--soft);border:1px solid var(--line);border-bottom-width:3px;border-radius:7px;color:var(--text)}
+#pairs button:hover kbd{background:var(--panel)}
+
+/* The same non-blocking help card works in the editor and in a native dialog. */
+#settingHelp{
+ position:fixed;inset:auto;z-index:90;margin:0;width:min(346px,100vw - 20px);
+ padding:16px 18px 17px;border-radius:19px;border:1px solid var(--stroke);
+ background:var(--panel);color:var(--text);box-shadow:0 9px 35px var(--shade),0 2px 7px var(--shade);
+ overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+ font:450 13px/1.53 Onest,sans-serif;letter-spacing:-.006em;text-align:left;white-space:normal
+}
+#settingHelp.pinned{border-color:color-mix(in srgb,var(--accent) 54%,var(--line))}
+.tipTitle,.exampleHead{display:flex;gap:10px;justify-content:space-between;align-items:center}
+.tipTitle strong{font-size:16px;line-height:1.3;letter-spacing:-.025em}
+#settingHelp button{border-radius:8px;font-size:13px;color:var(--muted)}
+#settingHelp button:is(:hover,:focus-visible){background:var(--peach);color:var(--active)}
+.tipClose,.tipReplay{width:27px;height:27px;flex-shrink:0;margin-right:-5px}
+.tipClose svg{width:18px;height:18px}
+#settingHelp p{margin:8px 0 0;color:var(--text);font:inherit}
+#settingHelp .tipNote{margin-top:11px;color:var(--muted);font-size:12px}
+.tipTabs+#tipSummary{min-height:4.59em}
+.tipTabs{display:grid;grid-template-columns:1.35fr 1fr;gap:3px;padding:3px;border-radius:11px;background:var(--soft);margin-top:10px}
+#settingHelp .tipTabs button{padding:6px 5px}
+#settingHelp .tipTabs [aria-pressed=true]{color:var(--active);background:var(--panel);box-shadow:0 1px 5px var(--shade);font-weight:650}
+.exampleBox{margin-top:12px;background:var(--soft);border-radius:13px;padding:6px 13px 12px}
+.exampleHead{font-size:11px;letter-spacing:.07em;color:var(--muted);font-weight:620;text-transform:uppercase}
+.tipReplay svg{width:16px;height:16px}
+.example{display:flex;align-items:center;justify-content:center;gap:22px;font-variant-numeric:tabular-nums}
+.switchDemo{height:86px;width:105px}
+.readingDemo{display:grid;gap:3px;min-width:114px}
+.readingDemo span{color:var(--muted);font-size:12px}
+.readingDemo b{font-size:21px;letter-spacing:-.03em}
+.example small{font-size:12px;font-weight:560}
+.readingDemo small{display:flex;align-items:center;gap:6px;color:var(--muted)}
+.readingDemo small:before{content:'';width:8px;height:8px;border-radius:50%;background:var(--stroke)}
+.readingDemo small.lit{color:var(--active)}
+.readingDemo small.lit:before{background:var(--accent);box-shadow:0 0 7px var(--accent)}
+.pairExample{flex-direction:column;gap:12px;padding-top:7px}
+.pairDemo{display:flex;align-items:center;justify-content:center;gap:10px}
+.pairDemo svg{color:var(--muted);margin:0 7px}
+.demoKey{width:43px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--panel);border:1px solid var(--stroke);box-shadow:0 4px var(--stroke);font-weight:680;font-size:16px;transition:box-shadow .16s,transform .16s,background .16s}
+.demoKey.held{background:var(--peach);color:var(--active);transform:translateY(3px);box-shadow:0 1px var(--stroke);border-color:var(--accent)}
+.demoKey:last-child{background:var(--strong);border-color:var(--strong);color:var(--on)}
+@media(max-width:1210px){
+ .rtbody .tipLabel{width:115px;gap:1px}
+ .lightPanel .lightRange{gap:6px;grid-template-columns:121px minmax(30px,1fr) 35px}
+}
+@media(min-width:816px) and (max-width:1300px){
+ .modeControls{gap:14px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+ .modeSetting+.modeSetting{padding-left:14px}
+ .modeLayout:not(.paired) .modeControls select{max-width:61%;font-size:12px}
+}
+@media(max-width:815px){
+ .modeLayout.paired,.modeControls{grid-template-columns:1fr}
+ .modeControls{gap:13px}
+ .modeSetting+.modeSetting{padding:11px 0 0;border:none;border-top:1px solid var(--line)}
+}
+@media(max-width:420px){
+ .rtbody .tipLabel{width:114px}
+ .rtbody .tipLabel label{font-size:12px}
+ .rtbody .control{gap:4px}
+ .rtbody .track{min-width:28px}
+ .modeControls .formline{gap:5px}
+ .modeControls select{font-size:12px;padding:7px 5px}
+ .pairPanel .title{flex-wrap:wrap}
+ .pairPanel .mini{padding:7px 10px}
+ #settingHelp{padding:13px 14px}
+ .example{gap:12px}
+ .readingDemo{min-width:96px}
+}
+@media(max-width:360px){
+ .rtbody label svg,.pairPanel .title>svg{display:none}
+ .rtbody .tipLabel{width:97px}
+ .title .include.tipLabel{font-size:11px}
+ .title:has(#include){gap:4px}
+ .title:has(#include) h2{font-size:15px}
+}

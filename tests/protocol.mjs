@@ -339,3 +339,17 @@ test('new defaults never overwrite an edited profile and corrupt entries are iso
  assert(profiles.write('b4',null,()=>true))
  assert.equal(profiles.entries()[0].profile.studio.light.brightness,8)
 })
+
+test('the help example simulates two distinct activations without reading a device',async()=>{
+ globalThis.localStorage={getItem:()=>null}
+ try{
+   const {sampleStroke}=await import('../site/js/examples.js')
+   const moments=[0,850,870,1430,2500,3610,4900]
+   assert.deepEqual(moments.map(ms=>sampleStroke(ms).active),[false,false,true,true,false,true,false])
+   assert.deepEqual(moments.map(ms=>sampleStroke(ms,false).active),[false,false,true,true,true,true,false])
+   assert.equal(sampleStroke(1430).depth,1.6)
+   assert.equal(sampleStroke(2500).depth,1.1)
+   assert.equal(sampleStroke(2500).limit.toFixed(1),'1.4')
+   assert.equal(sampleStroke(5000).depth,0)
+ }finally{delete globalThis.localStorage}
+})

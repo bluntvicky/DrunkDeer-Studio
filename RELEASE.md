@@ -1,13 +1,14 @@
-DrunkDeer Studio 3.2.1 · Windows x64
+DrunkDeer Studio 3.3.0 · Windows x64
 
-- Все шесть встроенных профилей можно настроить под себя. Нажмите «Сохранить», и изменения останутся в выбранном профиле. Указывать новое имя не нужно. Точка рядом с названием отмечает ваши настройки.
-- «Сбросить изменения» отменяет только несохранённые правки. Чтобы вернуть исходный шаблон Studio, откройте «⋯ → Восстановить исходные настройки» и подтвердите сброс. Другие профили, сохранённые сцены и привязки игр останутся на месте.
-- В меню «⋯» можно сохранить отдельную копию или экспортировать JSON. Автопереключение по игре использует сохранённые настройки профиля.
+- Подсказки теперь рядом с настройками. Наведите курсор на «?», нажмите для закрепления или коснитесь значка. Esc закрывает подсказку.
+- В «Чувствительности» можно увидеть, когда клавиша срабатывает, отпускается и срабатывает повторно. В «Режимах» откройте «?» рядом с RT Plus и сравните Last Win и RDT. Примеры не меняют профиль, не запускают датчики и не отправляют команды клавиатуре.
+- Панель «Пары клавиш» появляется при выборе режима RT Plus. При выключении пары сохраняются. Дополнительные параметры зависят от модели и прошивки. Для Turbo и RT Plus добавлены предупреждения.
+- Исправлено сохранение порогов RDT при редактировании той же пары в режиме Last Win на поддерживаемых моделях.
 
-[Меню профиля](https://github.com/bluntvicky/DrunkDeer-Studio/blob/v3.2.1/docs/profile-menu-ru.png) · [Установщик](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v3.2.1/DrunkDeer-Studio-Setup-x64.exe) · [Portable ZIP](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v3.2.1/DrunkDeer-Studio-Portable-x64.zip)
+[Подсказка RT Plus](https://github.com/bluntvicky/DrunkDeer-Studio/blob/v3.3.0/docs/modes-help-ru.png) · [Установщик](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v3.3.0/DrunkDeer-Studio-Setup-x64.exe) · [Portable ZIP](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v3.3.0/DrunkDeer-Studio-Portable-x64.zip)
 
 ---
 
-**Save** now updates any of the six built-in profiles in place. A dot marks customized presets. Game switching uses your saved settings. **Discard changes** cancels unsaved edits. Choose **⋯ → Restore original settings** and confirm to reset only that preset. The same menu lets you save a separate copy or export JSON.
+Hover or focus **?** for contextual help. Click or tap to pin it and press Escape to close. Replay a Rapid Trigger example or compare Last Win and RDT without changing a profile, reading sensors or sending USB commands. Key pairs appear when RT Plus is enabled. Disabling it preserves the pairs. Editing a pair in Last Win now keeps its RDT thresholds on supported models.
 
 USB tests used simulated devices. Update metadata is signed with Ed25519. Windows executables do not have an Authenticode certificate.

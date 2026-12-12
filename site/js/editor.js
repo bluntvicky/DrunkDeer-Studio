@@ -1,3 +1,4 @@
+import {tip,fieldLabel,dismissTip} from './help.js'
 import {stylesPanel,paintTools,wireStyles} from './lighting.js'
 import {t,translatedLabel} from './language.js'
 import {finish,finishes,visibleGroups,builtInGroups,setGroupEdit,resetBuiltInGroups} from './themes.js'
@@ -15,13 +16,13 @@ const edit=(section,fn,drag=false)=>app.change(o=>{fn(o[section]);o[section].ena
 const on=(id,fn)=>{if($(id))$(id).onclick=fn}
 const switcher=(id,active,text)=>'<button role="switch" class="toggle" aria-checked="'+!!active+'" id="'+id+'" aria-label="'+text+'"></button>'
 function heading(section,text,art){
- return '<div class="title">'+icon(art)+'<h2>'+text+'</h2><div class="spacer"></div><span class="include">Для игр</span>'+switcher('include',get()[section].enabled,'Учитывать при автопереключении в играх')+'</div>'
+ return '<div class="title">'+icon(art)+'<h2>'+text+'</h2><div class="spacer"></div><span class="include tipLabel">Для игр'+tip('include')+'</span>'+switcher('include',get()[section].enabled,'Учитывать при автопереключении в играх')+'</div>'
 }
 function options(items,current){
  return items.map(([i,s])=>'<option value="'+i+'" '+(String(i)===String(current)?'selected':'')+'>'+s+'</option>').join('')
 }
 function slider(id,title,val){
- return '<label class="lightRange" for="'+id+'">'+title+'<input type="range" min="0" max="9" value="'+val+'" id="'+id+'" style="--pct:'+val/9*100+'%"><output>'+val+'</output></label>'
+ return '<div class="lightRange">'+fieldLabel(id,title,({stripB:'brightness',stripS:'speed'})[id]||id)+'<input type="range" min="0" max="9" value="'+val+'" id="'+id+'" style="--pct:'+val/9*100+'%"><output>'+val+'</output></div>'
 }
 function drag(id,fn){
  const input=$(id)
@@ -80,7 +81,7 @@ export function refresh(data,selection){
  $('numbers').hidden=!sense
  document.querySelector('.panels').hidden=!sense
  $('editor').hidden=sense
- $('aux').hidden=sense
+ $('aux').hidden=sense||tab==='extra'
  $('keyboard').classList.toggle('values',sense&&$('numbers').getAttribute('aria-pressed')==='true')
  $('keyboard').classList.toggle('glow',light)
  $('keyboard').classList.toggle('mapping',mapping&&layer!==3)
@@ -95,6 +96,7 @@ export function refresh(data,selection){
    }
  }
  if(dragging)return
+ dismissTip()
  $('userGroups').innerHTML='<button id="groupPickerBtn">'+icon('layers')+'<span>Группы</span></button>'
  on('groupPickerBtn',groupPicker)
  $('keyboard').style.setProperty('--case',finish()[1])
@@ -181,7 +183,7 @@ const extraCodes={0:'Escape',14:'Delete',21:'Backquote',32:'Minus',33:'Equal',34
  85:'IntlBackslash',93:'Comma',94:'Period',95:'Slash',97:'ShiftRight',98:'ArrowUp',99:'End',106:'MetaLeft',115:'AltRight',
  117:'ContextMenu',119:'ArrowLeft',120:'ArrowDown',121:'ArrowRight'}
 window.addEventListener('keydown',e=>{
- if(tab!=='light'||modal.open||e.repeat||e.target.matches?.('input,select,textarea')||!reactive(get().light.mode))return
+ if(tab!=='light'||modal.open||e.repeat||e.target.matches?.('input,select,textarea,.tipBtn,#settingHelp *')||!reactive(get().light.mode))return
  pulse(physical.find(i=>(eventCode(i)||extraCodes[i]||(i>=2&&i<=13?'F'+(i-1):null))===e.code))
 })
 function lights(l){
@@ -254,41 +256,74 @@ function mappingPanel(m){
 function advanced(p){
  const modern=model.modern
  const available=!device.info||device.info.fw>=model.rtp
- $('aux').innerHTML=icon('info')+'О режимах'
- on('aux',()=>message('Режимы клавиатуры','Turbo ограничивает подсветку и отключает датчики. Last Win отдаёт приоритет последней клавише из пары. RDT связывает нажатие и отпускание с разными действиями. RT Plus может быть запрещён правилами игры, в том числе в CS2. По умолчанию функции выключены.'))
+ const pairing=available&&p.kind!=='off',rdt=p.kind==='rdt'
+ const match=modern&&(!device.info||model.id===603||device.info.fw>=37)
  const modeOpts=[['off','Выключен'],['lw','Last Win · SOCD'],['rdt','Двойное действие · RDT']]
- $('editor').innerHTML='<div class="twocol"><section class="card panel">'+heading('plus','Режимы','zap')+
- '<div class="formline"><span>Турборежим</span>'+switcher('turbo',p.turbo,'Турборежим')+'</div>'+
- (available?'<label class="formline">RT Plus<select id="kind">'+options(modeOpts,p.kind)+'</select></label>':'<p class="hint">RT Plus недоступен с этой прошивкой.</p>')+
- (modern&&(!device.info||model.id===603||device.info.fw>=37)?'<label class="formline">RT Match<select id="match">'+options([[255,'Вручную'],[0,'Стандартный'],[1,'Соревновательный'],[2,'Хардкор']],p.match)+'</select></label>':'')+
- (p.turbo?'<p class="hint">Turbo отключает монитор датчиков и ограничивает подсветку.</p>':'')+'</section>'+
- '<section class="card panel"><div class="title">'+icon('layers')+'<h2>Пары клавиш</h2><div class="spacer"></div><button class="mini" id="pair">Добавить</button></div>'+
- '<div id="pairs"></div><p class="hint">'+(p.kind==='off'?'Для назначения пар выберите режим RT Plus.':'Выделите две клавиши с Ctrl. Некоторые игры запрещают RT Plus.')+'</p>'+
- (modern&&p.kind==='lw'?'<div class="formline">Замена Last Win'+switcher('replace',p.replace,'Замена Last Win')+'</div>':'')+'</section></div>'
+ const matchOpts=[[255,'Вручную'],[0,'Стандартный'],[1,'Соревновательный'],[2,'Хардкор']]
+ const row=(label,control,description='')=>'<div class="modeSetting"><div class="formline">'+label+control+'</div>'+
+    (description?'<p>'+description+'</p>':'')+'</div>'
+ const toggleRow=(id,text,active,description)=>row('<span class="tipLabel">'+text+tip(id)+'</span>',switcher(id,active,text),description)
+ const selectRow=(id,text,key,items,val,description)=>row(fieldLabel(id,text,key),'<select id="'+id+'">'+options(items,val)+'</select>',description)
+ const summary=!pairing?t('Объединяет две клавиши в пару.','Links two keys as a pair.'):
+   rdt?t('Два действия на одной клавише.','Two actions on one key.'):t('Приоритет последней нажатой клавиши.','The last key pressed takes priority.')
+ const turboLight=customAllowed()?t('Для подсветки доступна только статическая карта RGB.','Only a static RGB map is available for lighting.'):t('Перед записью выключите подсветку.','Turn off lighting before writing.')
+ const warning=p.turbo?t('Turbo отключает монитор хода и сбор данных датчиков. ','Turbo disables travel monitoring and sensor collection. ')+turboLight:
+    pairing?t('Некоторые игры, включая CS2, ограничивают автоматизацию ввода. Проверьте правила игры.','Some games, including CS2, restrict input automation. Check the game rules.'):''
+ $('editor').innerHTML='<div class="modeLayout'+(pairing?' paired':'')+'"><section class="card panel modePanel">'+heading('plus','Режимы','zap')+
+    '<div class="modeControls">'+
+    toggleRow('turbo',t('Турборежим','Turbo mode'),p.turbo,t('Ограничивает подсветку и отключает RT Plus.','Limits lighting and disables RT Plus.'))+
+    (available?selectRow('kind','RT Plus','plus',modeOpts,p.kind,summary):'<p class="hint">RT Plus недоступен с этой прошивкой.</p>')+
+    (match?selectRow('match','RT Match','match',matchOpts,p.match,t('Настройки Rapid Trigger из прошивки.','Rapid Trigger presets from the firmware.')):'')+
+    (modern&&pairing&&!rdt?toggleRow('replace',t('Замена Last Win','Last Win override'),p.replace):'')+'</div>'+
+    (warning?'<p class="modeNotice">'+icon('info')+warning+'</p>':'')+'</section>'+
+    (pairing?'<section class="card panel pairPanel"><div class="title">'+icon('layers')+'<h2>Пары клавиш</h2><span class="pairCount">'+p.pairs.length+' / 5</span><div class="spacer"></div><button class="mini" id="pair">Добавить</button></div>'+
+    '<p class="hint">'+(rdt?t('Первая клавиша запускает своё действие при нажатии и действие второй при отпускании.','The first key sends its own action on press and the second action on release.'):
+    t('При одновременном удержании двух клавиш сработает та, которую нажали последней.','When both keys are held, the last one pressed wins.'))+'</p>'+
+    '<div id="pairs"></div><p class="pairHint">'+(p.pairs.length>=5?t('Достигнут лимит в пять пар.','Five-pair limit reached.'):
+    t('Выберите две клавиши с Ctrl и нажмите «Добавить».','Hold Ctrl to select two keys, then click Add.'))+'</p></section>':'')+'</div>'
  on('turbo',()=>edit('plus',v=>{v.turbo=!p.turbo;if(v.turbo){v.kind='off';v.match=255}}))
  if($('kind'))$('kind').onchange=e=>edit('plus',v=>{v.kind=e.target.value;if(v.kind!=='off')v.turbo=false})
  if($('match'))$('match').onchange=e=>edit('plus',v=>{v.match=+e.target.value;if(v.match!==255)v.turbo=false})
+ if(!pairing)return
  on('replace',()=>edit('plus',v=>v.replace=!v.replace))
  function pair(j){
     const old=p.pairs[j],picked=app.selection()
     const ids=physical.filter(i=>!p.pairs.some((g,n)=>j!==n&&(g.a===i||g.b===i)))
     const opts=ids.map(i=>[i,label(i)+' · '+i])
-    show(old?'Изменить пару':'Добавить пару','plus','<label>Первая клавиша<select id="first">'+options(opts,old?.a??picked[0])+'</select></label><label>Вторая клавиша<select id="second">'+options(opts,old?.b??picked[1])+'</select></label>'+
-      (modern&&p.kind==='rdt'?'<label>Нажатие, мм<select id="press">'+options(Array.from({length:21},(_,i)=>[i+5,((i+5)/100).toFixed(2)]),old?.press??5)+'</select></label><label>Отпускание, мм<select id="release">'+options(Array.from({length:21},(_,i)=>[150+i*5,((150+5*i)/100).toFixed(2)]),old?.release??150)+'</select></label>':'')+'<p class="warn" id="pairError"></p>'+footer('Применить'))
+    const chosen=picked.filter(i=>ids.includes(i))
+    const first=old?.a??chosen[0]??ids[0]
+    const second=old?.b??chosen[1]??ids.find(i=>i!==first)
+    const threshold=(id,title,values,current)=>'<div class="threshold">'+fieldLabel(id,title)+'<select id="'+id+'">'+
+       options(values.map(n=>[n,(n/100).toFixed(2).replace('.',t(',','.'))]),current)+'</select></div>'
+    show(old?'Изменить пару':'Добавить пару','plus','<label>'+t(rdt?'Клавиша для нажатия':'Первая клавиша',rdt?'Key on press':'First key')+'<select id="first">'+options(opts,first)+'</select></label>'+
+      '<label>'+t(rdt?'Действие при отпускании':'Вторая клавиша',rdt?'Action on release':'Second key')+'<select id="second">'+options(opts,second)+'</select></label>'+
+      (modern&&rdt?threshold('press',t('Нажатие, мм','Press, mm'),Array.from({length:21},(_,i)=>i+5),old?.press??5)+
+       threshold('release',t('Отпускание, мм','Release, mm'),Array.from({length:21},(_,i)=>150+i*5),old?.release??150):'')+
+      '<p class="warn" id="pairError"></p>'+footer('Применить'))
     on('accept',()=>{
        const a=+$('first').value,b=+$('second').value
        if(a===b){$('pairError').textContent='Выберите две разные клавиши.';return}
-       edit('plus',v=>v.pairs[j]={a,b,press:+$('press')?.value||5,release:+$('release')?.value||150})
+       edit('plus',v=>v.pairs[j]={a,b,press:+$('press')?.value||old?.press||5,release:+$('release')?.value||old?.release||150})
        close()
     })
  }
- $('pair').disabled=p.pairs.length>=5||p.kind==='off'
+ $('pair').disabled=p.pairs.length>=5
  on('pair',()=>pair(p.pairs.length))
- for(const [i,t] of p.pairs.entries()){
+ for(const [i,pairData] of p.pairs.entries()){
     const item=document.createElement('div')
     item.className='formline'
-    const b=document.createElement('button');b.textContent=label(t.a)+' → '+label(t.b);b.onclick=()=>pair(i)
-    const x=document.createElement('button');x.innerHTML=icon('x');x.title='Удалить';x.onclick=()=>edit('plus',v=>v.pairs.splice(i,1))
+    const b=document.createElement('button')
+    b.className='pairKeys'
+    for(const id of [pairData.a,pairData.b]){
+       const cap=document.createElement('kbd')
+       cap.textContent=label(id)
+       if(b.children.length)b.insertAdjacentHTML('beforeend',icon(rdt?'right':'plus'))
+       b.append(cap)
+    }
+    b.insertAdjacentHTML('beforeend',icon('edit'))
+    b.setAttribute('aria-label',translatedLabel('Изменить пару')+' '+label(pairData.a)+' / '+label(pairData.b))
+    b.onclick=()=>pair(i)
+    const x=document.createElement('button');x.innerHTML=icon('x');x.title='Удалить';x.setAttribute('aria-label',translatedLabel('Удалить')+' '+label(pairData.a)+' / '+label(pairData.b));x.onclick=()=>edit('plus',v=>v.pairs.splice(i,1))
     item.append(b,x);$('pairs').append(item)
  }
 }

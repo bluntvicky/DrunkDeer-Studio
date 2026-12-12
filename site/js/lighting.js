@@ -1,6 +1,7 @@
 import {$,copy,show,close,footer,safeSave,toast} from './ui.js'
 import {t,translatedLabel} from './language.js'
 import {model,physical,indices,groups as shortcuts} from './keyboard.js'
+import {fieldLabel} from './help.js'
 import {icon} from './art.js'
 import {finish,finishIndex,visibleGroups,builtInGroups} from './themes.js'
 import {customColor,colorStops,optionsFor,readOptions,tones} from './profile.js'
@@ -64,8 +65,8 @@ export function stylesPanel(l,custom){
 }
 export function paintTools(l,count){
  const title=t('Цвет кисти','Brush color')
- return '<label class="lightRange" for="saturation" title="'+t('Ручные цвета клавиш сохраняются','Keeps hand-painted colors intact')+'">'+t('Насыщенность','Saturation')+
-   '<input type="range" min="0" max="150" value="'+l.saturation+'" id="saturation" style="--pct:'+l.saturation/1.5+'%"><output>'+l.saturation+'%</output></label>'+
+ return '<div class="lightRange">'+fieldLabel('saturation',t('Насыщенность','Saturation'))+
+   '<input type="range" min="0" max="150" value="'+l.saturation+'" id="saturation" style="--pct:'+l.saturation/1.5+'%"><output>'+l.saturation+'%</output></div>'+
    '<div class="caseTones"><span>'+paletteTitle()+'</span><div class="swatches">'+swatches[finishIndex()].map(c=>'<button data-ink="'+c+'" title="'+c+'" style="--paint:'+c+'" aria-pressed="'+(l.brush===c)+'"></button>').join('')+'</div></div>'+
    '<label class="formline">'+t('Клавиши','Keys')+'<select id="paintTarget"></select></label>'+
    '<div class="brushTools"><button id="brush" title="'+title+'" aria-label="'+title+'"><i style="background:'+l.brush+'"></i>'+title+' · RGB</button>'+

@@ -1,3 +1,4 @@
+import {initHelp,tip} from './help.js'
 import {t,translatedLabel} from './language.js'
 import {builtInProfiles} from './builtins.js'
 import {initSettings,snapshot} from './settings.js'
@@ -363,6 +364,7 @@ window.addEventListener('keydown',e=>{
     e.preventDefault();$(e.code==='KeyZ'&&!e.shiftKey?'undo':'redo').click()
  }
 })
+initHelp()
 $('switchArt').innerHTML=switchArt()
 function applyField(f,value,combine){
  edit(keys=>{
@@ -381,11 +383,11 @@ const labels=['Точка срабатывания','Нажатие','Отпус
 for(const [j,key] of boxes.entries()){
  const s='<div class="track"><input type="range" id="'+key+'Range" step="0.1" aria-label="'+labels[j]+'"></div>'
  const v='<div class="value"><button aria-label="Уменьшить — '+labels[j]+'">'+icon('minus')+'</button><output></output><button aria-label="Увеличить — '+labels[j]+'">'+icon('plus')+'</button></div>'
- $(key).innerHTML=j?'<div class="control"><label for="'+key+'Range">'+icon(key)+labels[j]+'</label>'+s+v+'</div>':v+s+'<div class="ticks"><span>0,2 мм</span><span>2,0 мм</span></div>'
+ $(key).innerHTML=j?'<div class="control"><span class="tipLabel"><label for="'+key+'Range">'+icon(key)+labels[j]+'</label>'+tip(key)+'</span>'+s+v+'</div>':v+s+'<div class="ticks"><span>0,2 мм</span><span>2,0 мм</span></div>'
  const slider=$(key+'Range')
  slider.oninput=()=>applyField(fields[j],Number(slider.value),true)
  slider.onchange=slider.onpointerup=slider.onblur=()=>adjusting=false
- $(key).querySelectorAll('button').forEach((btn,idx)=>btn.onclick=()=>applyField(fields[j],clamp(round(+slider.value+(idx?.1:-.1)),+slider.min,+slider.max),false))
+ $(key).querySelectorAll('.value button').forEach((btn,idx)=>btn.onclick=()=>applyField(fields[j],clamp(round(+slider.value+(idx?.1:-.1)),+slider.min,+slider.max),false))
 }
 $('rapid').onclick=()=>{
  const enable=$('rapid').getAttribute('aria-checked')!=='true'
@@ -430,7 +432,7 @@ function render(){
    out.classList.toggle('range',!!range)
    out.innerHTML=(range?mm(Math.min(...values))+'–'+mm(Math.max(...values)):same&&count?mm(val):'—')+' <small>мм</small>'
    out.title=range?'Диапазон выделенных клавиш. Ползунок задаст всем одинаковое значение.':''
-   $(key).querySelectorAll('button').forEach((btn,i)=>btn.disabled=disabled||same&&(i?val>=+slider.max:val<=+slider.min))
+   $(key).querySelectorAll('.value button').forEach((btn,i)=>btn.disabled=disabled||same&&(i?val>=+slider.max:val<=+slider.min))
  })
  $('mark').setAttribute('transform','translate(0 '+(36+27*Number($('actRange').value))+')')
  $('state').innerHTML=icon(dirty()?'edit':builtIn()?'layers':'ok')+'<span></span>'
@@ -495,5 +497,3 @@ $('help').onclick=()=>show('Как пользоваться студией','hel
  '<p><strong>5. Подключите клавиатуру.</strong> Используйте Chrome или Edge на компьютере с клавиатурой. Сохраните прежние настройки в Antler. Включите «Живой режим» и выберите разделы. Настройки этих разделов изменяются сразу на всей клавиатуре. Перед закрытием нажмите «Сохранить» или «Сбросить изменения».</p>'+
  '<p class="note">Независимый локальный редактор. Команды проверены на имитации USB. Ссылка на сайт Antler есть в настройках.</p>'+
  '<div class="modalfoot"><button class="btn dark" data-close>Понятно</button></div>')
-document.querySelector('[data-tip=ap]').onclick=()=>message('Точка срабатывания','Это глубина нажатия, при которой клавиатура отправляет сигнал. Чем меньше порог, тем легче активировать клавишу. Студия использует шаг 0,1 мм в диапазоне от 0,2 до 2 мм. При увеличении порога запас для повторного нажатия сокращается. На отметке 2 мм параметры Rapid Trigger обнуляются.')
-document.querySelector('[data-tip=rt]').onclick=()=>message('Rapid Trigger','Чувствительность повторного нажатия и отпускания задаётся отдельно. Чем меньше значение, тем меньше нужно переместить клавишу. Для включения требуется запас хода, поэтому порог 2 мм снизится до 1,9 мм. Общий режим RT включается при записи, если хотя бы одна клавиша использует RT. В режиме высокой точности кодировщик Antler передаёт 0 как 0,01 мм.')
