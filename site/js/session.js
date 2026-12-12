@@ -384,7 +384,7 @@ function diff(p,a){
  const n=physical.filter(i=>JSON.stringify(p.keys_array[i])!==JSON.stringify(a.keys_array[i])).length
  const changed=k=>JSON.stringify(p.studio[k])!==JSON.stringify(a.studio[k])
  const d=['light','map','plus'].map((k,j)=>changed(k)?['подсветка','назначения','режимы'][j]:null).filter(Boolean)
- if(changed('groups')||changed('hiddenGroups'))d.push('группы')
+ if(changed('groups')||changed('hiddenGroups')||changed('groupEdits'))d.push('группы')
  if(n)d.unshift(n+' клав.')
  return d.join(', ')||'Различий нет'
 }

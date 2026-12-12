@@ -60,12 +60,37 @@ export function builtInGroups(role){
  for(const zone of zones(role))if(!items.some(g=>g.id===zone.id))items.push(zone)
  return items
 }
+// Only store differences from a model's original selection groups. A null title
+// keeps the built-in label translatable when only the keys were edited.
+export function setGroupEdit(studio,id,title,keys){
+ const source=builtInGroups(studio.light.role).find(g=>g.id===id)
+ if(!source||!Array.isArray(keys)||!keys.length||keys.length>physical.length||
+    !keys.every(k=>physical.includes(k))||new Set(keys).size!==keys.length||
+    title!==null&&(typeof title!=='string'||!title.trim()||title.length>28))return false
+ const edits=studio.groupEdits.filter(e=>e.id!==id)
+ const unchanged=keys.length===source.keys.length&&source.keys.every(k=>keys.includes(k))
+ if(title!==null||!unchanged){
+   edits.push({id,title:title?.trim()??null,keys:unchanged?source.keys.slice():physical.filter(k=>keys.includes(k))})
+ }
+ studio.groupEdits=edits.sort((a,b)=>a.id.localeCompare(b.id))
+ return true
+}
+export function resetBuiltInGroups(studio){
+ studio.hiddenGroups=[]
+ studio.groupEdits=[]
+}
 export function visibleGroups(studio){
- return builtInGroups(studio.light.role).filter(g=>!studio.hiddenGroups.includes(g.id))
+ return builtInGroups(studio.light.role).filter(g=>!studio.hiddenGroups.includes(g.id)).map(g=>{
+   const edit=studio.groupEdits?.find(e=>e.id===g.id)
+   if(!edit)return g
+   return {...g,keys:edit.keys,edited:true,renamed:edit.title!==null,
+     title:edit.title??g.title,quick:g.quick?(edit.title??g.quick):undefined}
+ })
 }
 export function initialSelection(studio){
- const role=studio.light.role
- return zones(role).slice(0,role===4?4:1).filter(g=>!studio.hiddenGroups.includes(g.id)).flatMap(g=>g.keys)
+ const role=studio.light.role,items=visibleGroups(studio)
+ const initial=zones(role).slice(0,role===4?4:1)
+ return [...new Set(initial.flatMap(g=>items.find(item=>item.id===g.id)?.keys||[]))]
 }
 export function tuneTemplates(){
  for(const {id,profile:p} of factory){

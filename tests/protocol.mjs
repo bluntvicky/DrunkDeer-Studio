@@ -149,3 +149,55 @@ test('MOBA group visibility excludes hidden keys from initial selection',async()
    assert([111,...kb.indices('ZXC')].every(i=>!selected.includes(i)))
  }finally{delete globalThis.localStorage}
 })
+
+test('group edits stay local to each profile and reset independently on every layout',async()=>{
+ globalThis.localStorage={getItem:()=>null}
+ try{
+   const kb=await import('../site/js/keyboard.js')
+   const {builtInGroups,visibleGroups,initialSelection,zones,setGroupEdit,resetBuiltInGroups}=await import('../site/js/themes.js')
+   for(const model of catalog){
+     kb.configure(model.id)
+     for(let role=0;role<6;role++){
+       const custom=[{title:'Custom',keys:[111]}]
+       const studio={light:{role},hiddenGroups:[],groupEdits:[],groups:structuredClone(custom)}
+       const original=builtInGroups(role),tuning=zones(role)
+       const target=tuning[0].id
+       const group=()=>visibleGroups(studio).find(g=>g.id===target)
+       const source=group()
+       assert(setGroupEdit(studio,target,'Jump',[111]))
+       assert.equal(group().title,'Jump')
+       if(source.quick)assert.equal(group().quick,'Jump')
+       assert.deepEqual(group().keys,[111])
+       assert(initialSelection(studio).includes(111))
+       assert.equal(initialSelection(studio).filter(k=>k===111).length,1)
+       assert.deepEqual(zones(role),tuning)
+       assert.deepEqual(builtInGroups(role),original)
+       const second=original.find(g=>g.id!==target)
+       assert(setGroupEdit(studio,second.id,'Other',second.keys))
+       assert(setGroupEdit(studio,target,null,source.keys.slice().reverse()))
+       assert.deepEqual(group(),source)
+       assert.deepEqual(studio.groupEdits.map(g=>g.id),[second.id])
+       studio.hiddenGroups=[target]
+       resetBuiltInGroups(studio)
+       assert.deepEqual(visibleGroups(studio),original)
+       assert.deepEqual(studio.groups,custom)
+     }
+   }
+ }finally{delete globalThis.localStorage}
+})
+test('invalid edits cannot replace an existing group',async()=>{
+ globalThis.localStorage={getItem:()=>null}
+ try{
+   const kb=await import('../site/js/keyboard.js')
+   const {setGroupEdit,visibleGroups}=await import('../site/js/themes.js')
+   kb.configure(75)
+   const studio={light:{role:4},hiddenGroups:[],groupEdits:[]}
+   assert(setGroupEdit(studio,'qwer',null,[111]))
+   const before=structuredClone(studio)
+   assert.equal(visibleGroups(studio).find(g=>g.id==='qwer').quick,'QWER')
+   for(const keys of [[],[-1],[111,111],['111'],null])assert(!setGroupEdit(studio,'qwer','New',keys))
+   for(const title of [' ','x'.repeat(29),{},42])assert(!setGroupEdit(studio,'qwer',title,[44]))
+   assert(!setGroupEdit(studio,'wasd','New',[44]))
+   assert.deepEqual(studio,before)
+ }finally{delete globalThis.localStorage}
+})

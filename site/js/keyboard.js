@@ -43,8 +43,8 @@ export function identify(signature){
  const sig=({'11.1.1':'11.4.1','15.1.1':'11.2.1'})[signature]||signature
  return catalog.filter(m=>m.sig===sig)
 }
-export function buildBoard(select){
- const board=document.getElementById('keyboard'),buttons=new Map()
+export function buildBoard(select,board=document.getElementById('keyboard')){
+ const buttons=new Map()
  board.replaceChildren()
  const rows=model.rows,iso=model.layout.startsWith('ISO'),jp=model.id===755,knob=rows.length===6&&model.name.startsWith('A')
  const wide=rows.length===6,mini=model.id===603,compact=rows.length===5&&rows[0].length===14
@@ -81,7 +81,7 @@ export function buildBoard(select){
      key.className='key';key.dataset.id=id
      key.style.setProperty('--u',u*zoom)
      if(gap)key.style.setProperty('--gap',gap*zoom)
-     coords[id]=[(position+(gap+u/2)*zoom)/unit,j/(rows.length-1)]
+     if(board.id==='keyboard')coords[id]=[(position+(gap+u/2)*zoom)/unit,j/(rows.length-1)]
      position+=(gap+u)*zoom
      if(c==='enter'||id===0)key.classList.add('espresso')
      else if((fn&&['F5','F6','F7','F8'].includes(label(id)))||(!fn&&c&&c!=='Spacer'&&c!=='key_line'&&c!=='key-line2')||label(id).length>2&&id!==111&&!/^F\d+$/.test(label(id)))key.classList.add('sand')
@@ -101,8 +101,13 @@ export function buildBoard(select){
  }
  return (selected,profile)=>{
    for(const [id,key] of buttons){
-     const ap=profile.keys_array[id].action_point.toFixed(1).replace('.',',')
      key.setAttribute('aria-pressed',selected.has(id))
+     if(!profile){
+       key.setAttribute('aria-label',label(id))
+       key.title=label(id)
+       continue
+     }
+     const ap=profile.keys_array[id].action_point.toFixed(1).replace('.',',')
      key.setAttribute('aria-label',label(id)+', '+ap+' мм')
      key.title=label(id)+' · '+ap+' мм'
      key.querySelector('em').textContent=ap

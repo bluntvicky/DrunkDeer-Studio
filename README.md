@@ -28,7 +28,11 @@ Under Sensitivity, select keys and start **Travel monitor**. With consent, it sh
 
 ## Key groups
 
-Hold **Ctrl** and click keys on the layout to add or remove them from a selection. On touchscreens, tap keys one by one. Open **Groups** above the keyboard and click a trash icon to remove a group from the current profile. This leaves actuation, remaps and lighting unchanged. **Reset groups** restores the built-in groups while keeping custom ones. Close the dialog and choose **Save** to keep changes. Editing a built-in template creates a copy when saved.
+Hold **Ctrl** and click keys on the layout to add or remove them from a selection. On touchscreens, tap keys one by one. Open **Groups** above the keyboard and click the pencil next to a custom or built-in group.
+
+In the group editor, change the name and click keys to add or remove them without holding Ctrl. For example, click V to extend Space + ZXC to Space + ZXCV. **Cancel** returns to the list without changing the group. **Apply** updates the current profile. Choose **Save** to keep your changes. Saving a built-in template creates a copy.
+
+Use the trash icon to remove a group from the current profile. **Restore original group** in the editor restores a single built-in group. **Reset groups** in the list restores all built-in names and keys, including deleted groups, and keeps your custom groups. Editing groups leaves actuation, remaps and lighting unchanged.
 
 ## Features
 

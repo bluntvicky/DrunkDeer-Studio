@@ -1,6 +1,7 @@
 import translations from './english.js'
 export const en=localStorage.getItem('dd31.lang')==='en'
 export const t=(ru,eng)=>en?eng:ru
+export const translatedLabel=s=>en?translations[s]??s:s
 // Translate visible strings without changing stored names, input values or API data.
 if(en){
  document.documentElement.lang='en'
@@ -12,10 +13,11 @@ if(en){
  }
  function visit(node){
    if(node.nodeType===3){
-      if(node.parentElement?.closest('#changeNotes,#custom,script,style,input,textarea'))return
+      if(node.parentElement?.closest('#changeNotes,#custom,[translate=no],script,style,input,textarea'))return
       const next=render(node.data)
       if(next!==node.data)node.data=next
    }else if(node.nodeType===1){
+      if(node.closest('[translate=no]'))return
       for(const name of ['title','placeholder','aria-label']){
         const old=node.getAttribute(name)
         if(old&&render(old)!==old)node.setAttribute(name,render(old))

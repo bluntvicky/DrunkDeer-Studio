@@ -1,14 +1,14 @@
-import {t} from './language.js'
-import {finish,finishes,visibleGroups,sceneSet} from './themes.js'
+import {t,translatedLabel} from './language.js'
+import {finish,finishes,visibleGroups,builtInGroups,setGroupEdit,resetBuiltInGroups,sceneSet} from './themes.js'
 import {statsPanel,depthPanel} from './session.js'
 import {$,show,close,footer,message,toast,modal,safeSave,clamp} from './ui.js'
 import {icon} from './art.js'
 import {device} from './usb.js'
 import {catalog,actions} from './catalog.js'
-import {model,fullName,physical,coords,label,eventCode,letters} from './keyboard.js'
+import {model,fullName,physical,coords,label,eventCode,letters,buildBoard} from './keyboard.js'
 import {palette,tones,customColor,mix,command,groupsNames,knobLabels,protectedKey,titleFor,effect,modes,customAllowed,hasKnob,optionsFor} from './profile.js'
 let app,tab='sense',layer=0,knob=0,category=1,query='',preview=true,frameId,lastTick=0,dragging=null,buttons=[]
-const keys=()=>[...document.querySelectorAll('.key')]
+const keys=()=>[...$('keyboard').querySelectorAll('.key')]
 const get=()=>app.get().studio
 const edit=(section,fn,drag=false)=>app.change(o=>{fn(o[section]);o[section].enabled=true},drag)
 const on=(id,fn)=>{if($(id))$(id).onclick=fn}
@@ -356,17 +356,86 @@ function finishButtons(current,select){
    $('finishes').append(b)
  })
 }
+const groupTitle=g=>!g.id||g.renamed?g.title:translatedLabel(g.quick||g.title)
+function editGroup(group,index,back){
+ const source=group.id?builtInGroups(get().light.role).find(g=>g.id===group.id):null
+ const selected=new Set(group.keys)
+ const matches=g=>g.keys.length===selected.size&&g.keys.every(id=>selected.has(id))
+ show(t('Редактировать группу','Edit group'),'edit',
+   '<div id="groupEditor">'+
+   '<div class="groupFields"><label>'+t('Название группы','Group name')+'<input type="text" maxlength="28" id="editGroupName" autocomplete="off"></label>'+
+   (source?'<button class="textLink" id="originalGroup">'+icon('undo')+t('Вернуть исходную группу','Restore original group')+'</button>':'')+'</div>'+
+   '<p id="editGroupHint">'+t('Нажмите клавишу на схеме, чтобы добавить или убрать её. Удерживать Ctrl не нужно.','Click a key to add or remove it. You can do this without holding Ctrl.')+'</p>'+
+   '<div class="groupViewport"><div id="groupBoard" class="keyboard personal" role="group" aria-describedby="editGroupHint"></div></div>'+
+   '<div class="groupSelection"><strong id="groupCount" aria-live="polite"></strong><button class="textLink" id="groupAll">'+t('Выбрать все','Select all')+'</button>'+
+   '<button class="textLink" id="groupClear">'+t('Снять выделение','Clear selection')+'</button></div>'+
+   '<p id="editGroupError" class="warn" role="alert" hidden></p>'+
+   '<div class="modalfoot"><span class="saveHint">'+t('После применения нажмите «Сохранить» в профиле.','After applying, choose Save in the profile.')+'</span>'+
+   '<button class="btn secondary" id="cancelGroup">'+t('Отмена','Cancel')+'</button><button class="btn primary" id="applyGroup">'+t('Применить','Apply')+'</button></div></div>',
+   ()=>$('groupEditor')?.remove())
+ const name=$('editGroupName'),board=$('groupBoard')
+ name.value=groupTitle(group)
+ board.style.setProperty('--case',finish()[1])
+ board.setAttribute('aria-label',fullName(model))
+ const paint=buildBoard(id=>{
+   if(selected.has(id))selected.delete(id)
+   else selected.add(id)
+   refreshGroup()
+ },board)
+ function validate(){
+   const title=name.value.trim()
+   const warn=!title?t('Введите название группы.','Enter a group name.'):
+      !selected.size?t('Выберите хотя бы одну клавишу.','Select at least one key.'):''
+   $('editGroupError').textContent=warn
+   $('editGroupError').hidden=!warn
+   $('applyGroup').disabled=!!warn||title===groupTitle(group)&&matches(group)
+   if(source)$('originalGroup').disabled=name.value===groupTitle(source)&&matches(source)
+ }
+ function refreshGroup(){
+   paint(selected)
+   $('groupCount').textContent=t('Выбрано ','Selected ')+selected.size+t(' из ',' of ')+physical.length
+   $('groupAll').disabled=selected.size===physical.length
+   $('groupClear').disabled=!selected.size
+   validate()
+ }
+ on('groupAll',()=>{physical.forEach(id=>selected.add(id));refreshGroup()})
+ on('groupClear',()=>{selected.clear();refreshGroup()})
+ on('originalGroup',()=>{
+   name.value=groupTitle(source)
+   selected.clear()
+   source.keys.forEach(id=>selected.add(id))
+   refreshGroup()
+ })
+ on('cancelGroup',back)
+ on('applyGroup',()=>{
+   validate()
+   if($('applyGroup').disabled)return
+   const title=name.value.trim(),members=matches(group)?group.keys.slice():physical.filter(id=>selected.has(id))
+   close()
+   app.change(s=>{
+     if(source)setGroupEdit(s,group.id,title===groupTitle(source)?null:title,members)
+     else s.groups[index]={title,keys:members}
+   })
+   app.pick(members)
+   toast(t('Группа изменена. Нажмите «Сохранить» в профиле.','Group updated. Choose Save in the profile.'))
+ })
+ name.oninput=validate
+ name.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('applyGroup').click()}
+ refreshGroup()
+ if(matchMedia('(pointer:fine)').matches){name.focus({preventScroll:true});name.select()}
+}
 function groupPicker(){
  show('Группы клавиш','layers',
-   '<p>'+t('Чтобы выбрать несколько клавиш, удерживайте Ctrl и нажимайте их на схеме. Удаление группы не меняет настройки клавиш и подсветку.','Hold Ctrl and click keys on the layout to select more than one. Removing a group keeps key settings and lighting intact.')+'</p>'+
+   '<p>'+t('Нажмите на карандаш, чтобы изменить название и состав группы. ','Use the pencil to change a group’s name and keys. ')+
+   (matchMedia('(pointer:coarse)').matches?t('Для новой группы касайтесь клавиш на основной схеме по очереди.','To create a group, tap keys on the main layout one by one.'):t('Для новой группы выделите клавиши на основной схеме с зажатым Ctrl.','To create a group, hold Ctrl and click keys on the main layout.'))+'</p>'+
    '<div class="groupHeading"><strong>Встроенные</strong><button class="textLink" id="resetGroups">'+icon('undo')+t('Сбросить группы','Reset groups')+'</button></div>'+
    '<div id="groupPicker"></div><label>Название новой группы<input id="groupName" type="text" maxlength="28" placeholder="Например, инвентарь"></label><p class="warn" id="groupError"></p>'+footer('Создать из выделения'))
  const list=$('groupPicker')
  function drawGroups(){
    const studio=get(),defaults=visibleGroups(studio)
    list.replaceChildren()
-   $('resetGroups').disabled=!studio.hiddenGroups.length
-   $('resetGroups').title=t('Вернуть все встроенные группы. Ваши группы останутся.','Restore built-in groups and keep your custom groups.')
+   $('resetGroups').disabled=!studio.hiddenGroups.length&&!studio.groupEdits.length
+   $('resetGroups').title=t('Вернуть встроенные группы, их исходные названия и клавиши. Ваши группы останутся.','Restore all built-in groups, names and keys. Keep your custom groups.')
    if(!defaults.length){
      const empty=document.createElement('p')
      empty.className='hint'
@@ -377,29 +446,48 @@ function groupPicker(){
      const builtIn=index===undefined
      const row=document.createElement('div');row.className='row'
      const b=document.createElement('button');b.className='pickGroup'
-     const title=document.createElement('strong');title.textContent=g.quick||g.title
+     const title=document.createElement('strong');title.textContent=groupTitle(g)
+     title.translate=false
      const detail=document.createElement('span')
      detail.textContent=g.keys.slice(0,8).map(label).join('  ')+(g.keys.length>8?' …':'')
-     if(g.quick&&g.quick!==g.title&&['actions','gear','adjacent'].includes(g.id))detail.textContent=g.title
+     if(!g.edited&&g.quick&&g.quick!==g.title&&['actions','gear','adjacent'].includes(g.id))detail.textContent=g.title
      b.title=g.keys.map(label).join(' · ')
      b.append(title,detail)
      b.onclick=()=>{close();app.pick(g.keys)}
+     const pencil=document.createElement('button')
+     pencil.className='icon';pencil.innerHTML=icon('edit')
+     pencil.title=t('Редактировать группу','Edit group')+' «'+title.textContent+'»'
+     pencil.setAttribute('aria-label',pencil.title)
+     pencil.translate=false
+     pencil.dataset.editGroup=builtIn?g.id:'custom-'+index
+     pencil.onclick=()=>{
+       const draft=$('groupName').value,scroll=modal.scrollTop
+       editGroup(g,index,()=>{
+         groupPicker()
+         $('groupName').value=draft
+         modal.scrollTop=scroll
+         document.querySelector('[data-edit-group="'+pencil.dataset.editGroup+'"]')?.focus({preventScroll:true})
+       })
+     }
      const x=document.createElement('button');x.className='icon';x.innerHTML=icon('trash')
+     x.translate=false
      x.title=t('Удалить группу','Delete group')+' «'+title.textContent+'»'
      x.setAttribute('aria-label',x.title)
      if(builtIn)x.dataset.removeGroup=g.id
      x.onclick=()=>{
        const pos=[...list.querySelectorAll('.pickGroup')].indexOf(b)
        app.change(s=>{
-         if(builtIn)s.hiddenGroups=[...s.hiddenGroups,g.id].sort()
-         else s.groups.splice(index,1)
+         if(builtIn){
+            s.hiddenGroups=[...s.hiddenGroups,g.id].sort()
+            s.groupEdits=s.groupEdits.filter(edit=>edit.id!==g.id)
+         }else s.groups.splice(index,1)
        })
        drawGroups()
        const remaining=list.querySelectorAll('.pickGroup')
        const next=remaining[pos]||remaining[pos-1]||$('resetGroups')
        next.focus({preventScroll:true})
      }
-     row.append(b,x)
+     row.append(b,pencil,x)
      list.append(row)
    }
    for(const g of defaults)addRow(g)
@@ -412,7 +500,7 @@ function groupPicker(){
    }
  }
  on('resetGroups',()=>{
-   app.change(s=>s.hiddenGroups=[])
+   app.change(resetBuiltInGroups)
    drawGroups()
    list.querySelector('.pickGroup')?.focus({preventScroll:true})
  })

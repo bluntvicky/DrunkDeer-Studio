@@ -1,4 +1,5 @@
 export default {
+  "Tab и Alt": "Tab and Alt",
   "Удерживайте ": "Hold ",
   " для выбора нескольких клавиш": " to select multiple keys",
   "Чтобы выбрать несколько клавиш, касайтесь их по очереди": "Tap keys one by one to select multiple keys",

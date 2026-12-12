@@ -247,16 +247,17 @@ paint=buildBoard((key,e)=>{
 })
 }
 function quickGroups(){
- const {light,hiddenGroups}=data.studio,root=$('groups')
- const sig=[model.id,light.role,...hiddenGroups].join(':')
+ const {light,hiddenGroups,groupEdits}=data.studio,root=$('groups')
+ const sig=JSON.stringify([model.id,light.role,hiddenGroups,groupEdits])
  if(root.dataset.role===sig)return
  root.dataset.role=sig
  root.replaceChildren()
- for(const {quick:name,keys:arr,id} of visibleGroups(data.studio)){
+ for(const {quick:name,keys:arr,id,renamed} of visibleGroups(data.studio)){
    if(!name)continue
    const b=document.createElement('button');b.textContent=name;b.keys=arr
    b.dataset.group=id
-   b.title=arr.length<=10?arr.map(label).join(' · '):name
+   if(renamed)b.translate=false
+   b.title=arr.length<=10?name+' · '+arr.map(label).join(' · '):name
    b.onclick=()=>{selected=new Set(arr);render()}
    root.append(b)
  }
