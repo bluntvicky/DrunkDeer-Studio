@@ -7,7 +7,7 @@ import {en,t} from './language.js'
 
 const repo='https://github.com/bluntvicky/DrunkDeer-Studio'
 let editsPending=()=>false
-const current='3.1.2',read=k=>localStorage.getItem('dd31.'+k),save=(k,v)=>safeSave('dd31.'+k,v)
+const current='3.1.3',read=k=>localStorage.getItem('dd31.'+k),save=(k,v)=>safeSave('dd31.'+k,v)
 const enabled=k=>read(k)==='1',channel=()=>read('channel')==='beta'?'beta':'stable'
 const when=ms=>new Date(+ms).toLocaleString(en?'en-GB':'ru-RU',{dateStyle:'short',timeStyle:'short'})
 const on=(key,fn)=>{if($(key))$(key).onclick=fn}

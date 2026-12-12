@@ -143,10 +143,45 @@ body[data-view=stats] #keyboard .key[aria-pressed=true]:after{outline:2px solid 
 #depthFill{height:100%;border-radius:inherit;background:var(--signal)}
 .depthScale i{background:var(--text);height:17px;width:3px;border-radius:3px;position:absolute;top:-4px;transform:translateX(-1px)}
 #rtMark{background:var(--accent);height:7px;top:-7px}
-@media(max-width:900px){.boardfoot{flex-wrap:wrap}#watch{font-size:12px;padding:6px 8px}#syncArea{font-size:12px}}
-@media(max-width:600px){.boardfoot #selection{max-width:calc(100% - 35px)}.boardfoot .spacer{flex:1 0 7%}.boardfoot #watch{margin-left:auto}.depthRead{font-size:11px;gap:6px}#travel{padding:10px}.actions #state span{max-width:55vw}}
+@media(max-width:900px){#watch{font-size:12px;padding:6px 8px}#syncArea{font-size:12px}}
+@media(max-width:600px){.boardfoot #selection{flex-wrap:wrap}.boardfoot #selection b{white-space:nowrap}.depthRead{font-size:11px;gap:6px}#travel{padding:10px}.actions #state span{max-width:55vw}}
 
 .caseTones{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;margin-top:18px}
 .caseTones .swatches{margin:0;gap:11px}
 .caseTones .swatches button{width:23px;height:23px}
 @media(min-width:950px){.actions{position:sticky;bottom:0;padding:9px 0;background:var(--bg);z-index:2;border-radius:12px}#toast{bottom:76px}}
+
+/* Selection instructions stay in view when the user changes tools. */
+.boardfoot{flex-wrap:wrap;container-type:inline-size}
+.selectedKeys,.boardTools{display:flex;align-items:center;gap:5px;max-width:100%}
+.boardTools{margin-left:auto}
+#multiHint{flex:1 1 270px;text-wrap:balance;color:var(--muted);font-size:13px;text-align:center;line-height:1.55;padding:4px 7px}
+#multiHint kbd{display:inline-block;color:var(--active);background:var(--peach);border:1px solid color-mix(in srgb,var(--accent) 25%,transparent);padding:3px 7px;line-height:1.15;box-shadow:0 1px 0 var(--stroke)}
+#multiHint span+span{display:none}
+@media (hover:none) and (pointer:coarse){
+ #multiHint span:first-child{display:none}
+ #multiHint span+span{display:inline}
+}
+@container(max-width:890px){
+ #multiHint{order:5;flex-basis:100%;font-size:12px}
+}
+@container(max-width:425px){
+ .selectedKeys,.boardTools{gap:2px}
+}
+#groupPicker .row{padding:3px 0;gap:8px}
+#groupPicker .pickGroup{padding:8px 0;gap:8px;font-size:14px}
+#groupPicker .pickGroup strong{font-weight:550;min-width:0}
+#groupPicker .pickGroup span{font-size:12px;max-width:57%;text-align:right}
+#groupPicker .icon svg{width:17px}
+#groupPicker .icon:hover{color:var(--active)}
+.groupHeading{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:14px;margin:12px 0 4px;min-height:32px}
+#resetGroups{color:var(--active)}
+#resetGroups:disabled{color:var(--muted);opacity:.55}
+#resetGroups:enabled:hover{background:var(--peach)}
+#groupPicker .hint{font-size:13px;margin:9px 0 14px}
+@media(max-width:440px){
+ #groupPicker .pickGroup{flex-direction:column;align-items:flex-start;gap:3px}
+ #groupPicker .pickGroup span{max-width:100%;text-align:left}
+ .groupHeading{font-size:13px}
+ #resetGroups{font-size:12px;padding:5px}
+}

@@ -1,5 +1,5 @@
 import {t} from './language.js'
-import {finish,finishes,zones,sceneSet} from './themes.js'
+import {finish,finishes,visibleGroups,sceneSet} from './themes.js'
 import {statsPanel,depthPanel} from './session.js'
 import {$,show,close,footer,message,toast,modal,safeSave,clamp} from './ui.js'
 import {icon} from './art.js'
@@ -357,26 +357,69 @@ function finishButtons(current,select){
  })
 }
 function groupPicker(){
- const gs=get().groups,role=get().light.role
- show('Группы клавиш','layers','<p>Выбор группы выделит её на схеме. Чтобы создать свою, сначала выделите нужные клавиши с Ctrl или Shift.</p><div id="groupPicker"></div><label>Название новой группы<input id="groupName" type="text" maxlength="28" placeholder="Например, инвентарь"></label><p class="warn" id="groupError"></p>'+footer('Создать из выделения'))
- const defaults=zones(role)
- for(const [i,g] of [...defaults,...gs].entries()){
-   const row=document.createElement('div');row.className='row'
-   const b=document.createElement('button');b.className='pickGroup'
-   const title=document.createElement('strong');title.textContent=g.title
-   const detail=document.createElement('span');detail.textContent=g.keys.slice(0,8).map(label).join('  ')+(g.keys.length>8?' …':'')
-   b.append(title,detail)
-   b.onclick=()=>{close();app.pick(g.keys)}
-   row.append(b)
-   if(i>=defaults.length){
-     const x=document.createElement('button');x.className='icon';x.innerHTML=icon('trash');x.onclick=()=>{app.change(o=>o.groups.splice(i-defaults.length,1));groupPicker()}
-     row.append(x)
+ show('Группы клавиш','layers',
+   '<p>'+t('Чтобы выбрать несколько клавиш, удерживайте Ctrl и нажимайте их на схеме. Удаление группы не меняет настройки клавиш и подсветку.','Hold Ctrl and click keys on the layout to select more than one. Removing a group keeps key settings and lighting intact.')+'</p>'+
+   '<div class="groupHeading"><strong>Встроенные</strong><button class="textLink" id="resetGroups">'+icon('undo')+t('Сбросить группы','Reset groups')+'</button></div>'+
+   '<div id="groupPicker"></div><label>Название новой группы<input id="groupName" type="text" maxlength="28" placeholder="Например, инвентарь"></label><p class="warn" id="groupError"></p>'+footer('Создать из выделения'))
+ const list=$('groupPicker')
+ function drawGroups(){
+   const studio=get(),defaults=visibleGroups(studio)
+   list.replaceChildren()
+   $('resetGroups').disabled=!studio.hiddenGroups.length
+   $('resetGroups').title=t('Вернуть все встроенные группы. Ваши группы останутся.','Restore built-in groups and keep your custom groups.')
+   if(!defaults.length){
+     const empty=document.createElement('p')
+     empty.className='hint'
+     empty.textContent=t('Все встроенные группы удалены. Вернуть их можно кнопкой «Сбросить группы».','All built-in groups have been removed. Use Reset groups to restore them.')
+     list.append(empty)
    }
-   $('groupPicker').append(row)
+   function addRow(g,index){
+     const builtIn=index===undefined
+     const row=document.createElement('div');row.className='row'
+     const b=document.createElement('button');b.className='pickGroup'
+     const title=document.createElement('strong');title.textContent=g.quick||g.title
+     const detail=document.createElement('span')
+     detail.textContent=g.keys.slice(0,8).map(label).join('  ')+(g.keys.length>8?' …':'')
+     if(g.quick&&g.quick!==g.title&&['actions','gear','adjacent'].includes(g.id))detail.textContent=g.title
+     b.title=g.keys.map(label).join(' · ')
+     b.append(title,detail)
+     b.onclick=()=>{close();app.pick(g.keys)}
+     const x=document.createElement('button');x.className='icon';x.innerHTML=icon('trash')
+     x.title=t('Удалить группу','Delete group')+' «'+title.textContent+'»'
+     x.setAttribute('aria-label',x.title)
+     if(builtIn)x.dataset.removeGroup=g.id
+     x.onclick=()=>{
+       const pos=[...list.querySelectorAll('.pickGroup')].indexOf(b)
+       app.change(s=>{
+         if(builtIn)s.hiddenGroups=[...s.hiddenGroups,g.id].sort()
+         else s.groups.splice(index,1)
+       })
+       drawGroups()
+       const remaining=list.querySelectorAll('.pickGroup')
+       const next=remaining[pos]||remaining[pos-1]||$('resetGroups')
+       next.focus({preventScroll:true})
+     }
+     row.append(b,x)
+     list.append(row)
+   }
+   for(const g of defaults)addRow(g)
+   if(studio.groups.length){
+     const head=document.createElement('strong')
+     head.className='groupHeading'
+     head.textContent=t('Мои группы','My groups')
+     list.append(head)
+     studio.groups.forEach(addRow)
+   }
  }
+ on('resetGroups',()=>{
+   app.change(s=>s.hiddenGroups=[])
+   drawGroups()
+   list.querySelector('.pickGroup')?.focus({preventScroll:true})
+ })
+ drawGroups()
  on('accept',()=>{
     const title=$('groupName').value.trim(),keys=app.selection()
-    if(!title||!keys.length||gs.length>=20){$('groupError').textContent='Нужно название, выделение и свободное место. Лимит — 20 групп.';return}
+    if(!title||!keys.length||get().groups.length>=20){$('groupError').textContent='Нужно название, выделение и свободное место. Лимит — 20 групп.';return}
     app.change(s=>s.groups.push({title,keys}));close();toast('Группа добавлена в профиль')
  })
 }

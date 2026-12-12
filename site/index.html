@@ -48,7 +48,7 @@
  <div class="footNav">
    <button id="settings"><i data-i="sliders"></i>Настройки</button>
    <button id="support"><i data-i="heart"></i>Поддержать проект</button>
-   <button id="version"><i data-i="refresh"></i><span id="versionText">Studio 3.1.2</span><i data-i="chevron"></i></button>
+   <button id="version"><i data-i="refresh"></i><span id="versionText">Studio 3.1.3</span><i data-i="chevron"></i></button>
  </div>
 </aside>
 <main>
@@ -69,13 +69,20 @@
       <div class="pills" id="groups"></div>
       <div id="userGroups"></div><div id="tool"></div><button id="numbers" aria-pressed="false" title="Показать пороги в миллиметрах"><i data-i="eye"></i><span>Значения</span></button>
     </div>
-    <div class="viewport"><div class="keyboard" id="keyboard" role="group" aria-label="Клавиши DrunkDeer A75"></div></div>
+    <div class="viewport"><div class="keyboard" id="keyboard" role="group" aria-describedby="multiHint" aria-label="Клавиши DrunkDeer A75"></div></div>
     <div class="boardfoot">
-     <div id="selection" aria-live="polite"></div><button id="deselect" title="Снять выделение" aria-label="Снять выделение" class="icon" data-i="x"></button>
-     <div class="spacer"></div>
-     <button id="watch" role="switch" aria-checked="false"><i data-i="sound"></i>Монитор хода</button>
-     <button id="undo" class="icon" data-i="undo" aria-label="Отменить" title="Отменить (Ctrl+Z)"></button>
-     <button id="redo" class="icon" data-i="redo" aria-label="Вернуть" title="Вернуть (Ctrl+Y)"></button>
+     <div class="selectedKeys">
+      <div id="selection" aria-live="polite"></div><button id="deselect" title="Снять выделение" aria-label="Снять выделение" class="icon" data-i="x"></button>
+     </div>
+     <div id="multiHint">
+      <span>Удерживайте <kbd>Ctrl</kbd> для выбора нескольких клавиш</span>
+      <span>Чтобы выбрать несколько клавиш, касайтесь их по очереди</span>
+     </div>
+     <div class="boardTools">
+      <button id="watch" role="switch" aria-checked="false"><i data-i="sound"></i>Монитор хода</button>
+      <button id="undo" class="icon" data-i="undo" aria-label="Отменить" title="Отменить (Ctrl+Z)"></button>
+      <button id="redo" class="icon" data-i="redo" aria-label="Вернуть" title="Вернуть (Ctrl+Y)"></button>
+     </div>
     </div>
     <div id="travel" hidden>
       <div class="depthRead"><b id="depthKey"></b><output id="depthNow"></output><span id="depthState"></span></div>

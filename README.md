@@ -26,6 +26,10 @@ Save makes the current Studio settings the new baseline. Reset, turning off live
 
 Under Sensitivity, select keys and start **Travel monitor**. With consent, it shows USB depth, peak depth, actuation point and estimated Rapid Trigger transitions for five minutes. It displays the deepest currently pressed key in the selection. Actual device behavior may differ. The monitor pauses on blur and stops on a tab change.
 
+## Key groups
+
+Hold **Ctrl** and click keys on the layout to add or remove them from a selection. On touchscreens, tap keys one by one. Open **Groups** above the keyboard and click a trash icon to remove a group from the current profile. This leaves actuation, remaps and lighting unchanged. **Reset groups** restores the built-in groups while keeping custom ones. Close the dialog and choose **Save** to keep changes. Editing a built-in template creates a copy when saved.
+
 ## Features
 
 - Six starting profiles with per-key actuation, Rapid Trigger, three mapping layers, game groups and JSON import/export.

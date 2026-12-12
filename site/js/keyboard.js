@@ -25,9 +25,14 @@ export function configure(id){
  }
  physical=model.rows.flat().map(k=>k[0])
  letters=physical.filter(i=>/^[A-Z]$/.test(label(i))&&((i>=43&&i<=52)||(i>=64&&i<=73)||(i>=86&&i<=92)))
- groups={'Все':physical,'Буквы':letters,'Цифры':physical.filter(i=>i>=22&&i<=31),WASD:indices('WASD')}
+ groups=[
+   {id:'all',title:'Все',keys:physical},
+   {id:'letters',title:'Буквы',keys:letters},
+   {id:'digits',title:'Цифры',keys:physical.filter(i=>i>=22&&i<=31)},
+   {id:'wasd',title:'WASD',keys:indices('WASD')}
+ ]
  const arrowIds=model.rows.flat().filter(k=>arrows[k[2]]).map(k=>k[0])
- if(arrowIds.length)groups['Стрелки']=arrowIds
+ if(arrowIds.length)groups.push({id:'arrows',title:'Стрелки',keys:arrowIds})
  factory=[2,3,1,4,5,0].map(n=>{
     const profile={storagename:model.prefix+'1',showname:names[n],
       keys_array:model.keys.map(keyname=>({keyname,action_point:2,downstroke:0,upstroke:0}))}

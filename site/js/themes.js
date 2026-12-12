@@ -1,4 +1,4 @@
-import {model,physical,letters,indices,factory} from './keyboard.js'
+import {model,physical,letters,indices,factory,groups} from './keyboard.js'
 // Each palette has a soft background, a main group and four quieter accents.
 export const finishes=[
  ['Кремовый','#e8d5b9','Карамель',['#50332a','#ff8754','#ffcb86','#9edcba','#aaadff','#ff997b']],
@@ -40,14 +40,32 @@ export function zones(n){
  const nums=[22,23,24,25,26,27]
  const mods=[84,105,107]
  const definitions=[
-  [['Все',physical,2,0]],
-  [['Буквы',letters,1.8,0],['Пробел',[111],1.7,0],['Модификаторы',mods,1.8,0]],
-  [['WASD',alpha('WASD'),1.2,.3],['Действия',alpha('QERF'),1.5,0],['Shift',[84],1.5,0],['Пробел',[111],1.8,0]],
-  [['WASD',alpha('WASD'),.8,.2],['Движение',[111,84,105],1,.3],['Действия',alpha('QEF'),.9,.2],['Снаряжение',alpha('RGZXCVB'),1.1,0],['1–5',nums.slice(0,5),1.2,0],['Tab и Alt',[42,107],1.4,0]],
-  [['QWER',alpha('QWER'),.8,.3],['Пробел и ZXC',[111,...alpha('ZXC')],.8,.3],['D и F',alpha('DF'),.8,.2],['1–6',nums,.9,0],['Команды',alpha('ASVBGHT'),1,0],['Shift, Ctrl, Alt',mods,1,0],['Tab',[42],1.3,0]],
-  [['DFJK',alpha('DFJK'),.8,.2],['Пробел',[111],1,.2],['Соседние',alpha('ASL'),1.1,0]]
+  [['all','Все',physical,2,0]],
+  [['letters','Буквы',letters,1.8,0],['space','Пробел',[111],1.7,0],['mods','Модификаторы',mods,1.8,0]],
+  [['wasd','WASD',alpha('WASD'),1.2,.3],['actions','Действия',alpha('QERF'),1.5,0],['shift','Shift',[84],1.5,0],['space','Пробел',[111],1.8,0]],
+  [['wasd','WASD',alpha('WASD'),.8,.2,'WASD'],['movement','Движение',[111,84,105],1,.3,'Движение'],
+   ['actions','Действия',alpha('QEF'),.9,.2,'QEF'],['gear','Снаряжение',alpha('RGZXCVB'),1.1,0,'RGZXCVB'],
+   ['numbers','1–5',nums.slice(0,5),1.2,0,'1–5'],['tab-alt','Tab и Alt',[42,107],1.4,0]],
+  [['qwer','QWER',alpha('QWER'),.8,.3,'QWER'],['space-zxc','Пробел и ZXC',[111,...alpha('ZXC')],.8,.3,'Пробел + ZXC'],
+   ['df','D и F',alpha('DF'),.8,.2,'D/F'],['numbers','1–6',nums,.9,0,'1–6'],
+   ['commands','Команды',alpha('ASVBGHT'),1,0],['mods','Shift, Ctrl, Alt',mods,1,0],['tab','Tab',[42],1.3,0]],
+  [['dfjk','DFJK',alpha('DFJK'),.8,.2,'DFJK'],['space','Пробел',[111],1,.2,'Пробел'],['adjacent','Соседние',alpha('ASL'),1.1,0,'ASL']]
  ]
- return (definitions[n]||definitions[0]).map(([title,keys,ap,rt])=>({title,keys:valid(keys),ap,rt}))
+ return (definitions[n]||definitions[0]).map(([id,title,keys,ap,rt,quick])=>({id,title,keys:valid(keys),ap,rt,quick}))
+}
+// Visibility affects selection shortcuts only. Tuning and RGB always use the full zones.
+export function builtInGroups(role){
+ const common=role<3?groups:groups.filter(g=>g.id==='all')
+ const items=common.map(g=>({...g,quick:g.title}))
+ for(const zone of zones(role))if(!items.some(g=>g.id===zone.id))items.push(zone)
+ return items
+}
+export function visibleGroups(studio){
+ return builtInGroups(studio.light.role).filter(g=>!studio.hiddenGroups.includes(g.id))
+}
+export function initialSelection(studio){
+ const role=studio.light.role
+ return zones(role).slice(0,role===4?4:1).filter(g=>!studio.hiddenGroups.includes(g.id)).flatMap(g=>g.keys)
 }
 export function tuneTemplates(){
  for(const {id,profile:p} of factory){

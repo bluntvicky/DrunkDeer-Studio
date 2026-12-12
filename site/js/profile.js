@@ -1,5 +1,5 @@
 import {model,physical,coords,indices,label} from './keyboard.js'
-import {zoneColor,sceneSet,finishIndex} from './themes.js'
+import {zoneColor,sceneSet,finishIndex,builtInGroups} from './themes.js'
 import {actions} from './catalog.js'
 import {copy,clamp} from './ui.js'
 
@@ -37,7 +37,7 @@ export function optionsFor(n=0){
  const scenes=sceneSet()
  const theme=[0,3,0,1,4,2][n]||0
  const mode=[1,21,21,21,21,21][n]||1
- return {v:3,model:model.id,groups:[],light:{role:n,enabled:n!==0,mode:mode===21&&!customAllowed()?3:mode,brightness:7,speed:5,color:n===1?7:0,scene:theme,pattern:'roles',fixed:[],a:scenes[theme][1],b:scenes[theme][2],accent:scenes[theme][3],brush:scenes[theme][3],paint:{},strip:null},
+ return {v:3,model:model.id,groups:[],hiddenGroups:[],light:{role:n,enabled:n!==0,mode:mode===21&&!customAllowed()?3:mode,brightness:7,speed:5,color:n===1?7:0,scene:theme,pattern:'roles',fixed:[],a:scenes[theme][1],b:scenes[theme][2],accent:scenes[theme][3],brush:scenes[theme][3],paint:{},strip:null},
    map:{enabled:false,layers:[{},{},{}],knobs:Array(6).fill(null),knobEnabled:false},
    plus:{enabled:false,turbo:false,kind:'off',pairs:[],match:255,replace:false}}
 }
@@ -55,6 +55,11 @@ export function readOptions(raw){
  out.light.fixed=slots.filter((s,i)=>Array.isArray(l.fixed)?l.fixed.includes(s):l[s]!==legacyScenes[l.scene][1+Math.min(i,2)])
  out.light.enabled=l.enabled===true
  out.light.role=integer(l.role,0,5)?l.role:0
+ if(raw.hiddenGroups!=null){
+    const ids=builtInGroups(out.light.role).map(g=>g.id)
+    if(!Array.isArray(raw.hiddenGroups)||raw.hiddenGroups.length>ids.length||!raw.hiddenGroups.every(id=>ids.includes(id)))fail()
+    out.hiddenGroups=ids.filter(id=>raw.hiddenGroups.includes(id)).sort()
+ }
  if(raw.groups!=null){
     if(!Array.isArray(raw.groups)||raw.groups.length>20)fail()
     out.groups=raw.groups.map(g=>{

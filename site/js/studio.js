@@ -1,12 +1,12 @@
 import './language.js'
 import {initSettings,snapshot} from './settings.js'
-import {tuneTemplates,zones,useFinish,storedFinish} from './themes.js'
+import {tuneTemplates,visibleGroups,initialSelection,useFinish,storedFinish} from './themes.js'
 import {initSession,isMeasuring,endStats} from './session.js'
 import {icon,switchArt} from './art.js'
 import {configure,factory,model,fullName} from './keyboard.js'
 import {optionsFor,tones,readOptions,keyForStore,importedMappings} from './profile.js'
 import {initEditor,refresh,resetEditor,chooseModel,askFinish} from './editor.js'
-import {physical,groups,label,indices,letters,buildBoard} from './keyboard.js'
+import {label,buildBoard} from './keyboard.js'
 import {$,mm,copy,clamp,round,toast,show,modal,close,footer,message,safeSave} from './ui.js'
 import {device,connect,autoConnect} from './usb.js'
 import {initPreview,queuePreview,previewBase,previewing,pendingRecovery,savingHardware,commitPreview,flushPreview,restore,leavePreview,syncStatus} from './live.js'
@@ -95,8 +95,7 @@ function choose(next,remember=true){
  id=next
  useFinish(savedCase)
  data=copy(original())
- const role=data.studio.light.role,parts=zones(role)
- selected=new Set(role===4?parts.slice(0,4).flatMap(g=>g.keys):parts[0]?.keys||physical)
+ selected=new Set(initialSelection(data.studio))
  past=[];future=[];adjusting=false
  if(remember)persist()
  document.body.classList.remove('drawer')
@@ -238,7 +237,7 @@ $('theme').onclick=()=>{document.documentElement.classList.toggle('dark');theme(
 $('menu').onclick=$('mobileProfile').onclick=()=>document.body.classList.add('drawer')
 $('shade').onclick=()=>document.body.classList.remove('drawer')
 function initBoard(){
-$('groups').replaceChildren()
+delete $('groups').dataset.role
 paint=buildBoard((key,e)=>{
  if(e.ctrlKey||e.metaKey||e.shiftKey||e.pointerType==='touch'){
     if(selected.has(key))selected.delete(key);else selected.add(key)
@@ -248,19 +247,20 @@ paint=buildBoard((key,e)=>{
 })
 }
 function quickGroups(){
- const role=data.studio.light.role,root=$('groups')
- const sig=model.id+'-'+role
- if(root.children.length&&root.dataset.role===sig)return
- root.replaceChildren()
+ const {light,hiddenGroups}=data.studio,root=$('groups')
+ const sig=[model.id,light.role,...hiddenGroups].join(':')
+ if(root.dataset.role===sig)return
  root.dataset.role=sig
- const labels={3:['WASD','Движение','QEF','RGZXCVB','1–5'],4:['QWER','Пробел + ZXC','D/F','1–6'],5:['DFJK','Пробел','ASL']}
- const items=labels[role]?[['Все',physical],...zones(role).slice(0,labels[role].length).map((g,j)=>[labels[role][j],g.keys])]:Object.entries(groups)
- for(const [name,arr] of items){
+ root.replaceChildren()
+ for(const {quick:name,keys:arr,id} of visibleGroups(data.studio)){
+   if(!name)continue
    const b=document.createElement('button');b.textContent=name;b.keys=arr
+   b.dataset.group=id
    b.title=arr.length<=10?arr.map(label).join(' · '):name
    b.onclick=()=>{selected=new Set(arr);render()}
    root.append(b)
  }
+ root.hidden=!root.children.length
 }
 $('numbers').onclick=()=>{$('numbers').setAttribute('aria-pressed',$('keyboard').classList.toggle('values'))}
 $('deselect').onclick=()=>{selected.clear();render()}

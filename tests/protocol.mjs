@@ -101,3 +101,51 @@ test('only saved finish preferences skip first connection, including explicit cr
      assert.equal(storedFinish(invalid,0),null)
  }finally{delete globalThis.localStorage}
 })
+
+test('removing built-in groups only changes shortcuts, across layouts and templates',async()=>{
+ globalThis.localStorage={getItem:()=>null}
+ try{
+   const kb=await import('../site/js/keyboard.js')
+   const {builtInGroups,visibleGroups,initialSelection,zones,zoneColor}=await import('../site/js/themes.js')
+   for(const model of catalog){
+     kb.configure(model.id)
+     for(let role=0;role<6;role++){
+       const studio={light:{role},groups:[{title:'Custom',keys:[111]}],hiddenGroups:[]}
+       const groups=builtInGroups(role)
+       const ids=groups.map(g=>g.id)
+       assert.equal(new Set(ids).size,ids.length)
+       assert(groups.every(g=>g.keys.length>0&&g.keys.every(key=>kb.physical.includes(key))))
+       assert(groups.some(g=>g.quick&&g.id==='all'))
+       const initial=initialSelection(studio)
+       assert(initial.length>0)
+       const tuning=zones(role),space=zoneColor(studio.light,111)
+       for(const id of ids){
+         studio.hiddenGroups=[id]
+         assert.deepEqual(visibleGroups(studio).map(g=>g.id),ids.filter(k=>k!==id))
+       }
+       studio.hiddenGroups=ids
+       assert.deepEqual(visibleGroups(studio),[])
+       assert.deepEqual(initialSelection(studio),[])
+       assert.deepEqual(zones(role),tuning)
+       assert.equal(zoneColor(studio.light,111),space)
+       studio.hiddenGroups=[]
+       assert.deepEqual(visibleGroups(studio),groups)
+       assert.deepEqual(initialSelection(studio),initial)
+       assert.deepEqual(studio.groups,[{title:'Custom',keys:[111]}])
+     }
+   }
+ }finally{delete globalThis.localStorage}
+})
+test('MOBA group visibility excludes hidden keys from initial selection',async()=>{
+ globalThis.localStorage={getItem:()=>null}
+ try{
+   const kb=await import('../site/js/keyboard.js')
+   const {visibleGroups,initialSelection}=await import('../site/js/themes.js')
+   kb.configure(75)
+   const profile={light:{role:4},hiddenGroups:['space-zxc']}
+   assert.deepEqual(visibleGroups(profile).filter(g=>g.quick).map(g=>g.quick),['Все','QWER','D/F','1–6'])
+   const selected=initialSelection(profile)
+   assert(kb.indices('QWERDF').every(i=>selected.includes(i)))
+   assert([111,...kb.indices('ZXC')].every(i=>!selected.includes(i)))
+ }finally{delete globalThis.localStorage}
+})

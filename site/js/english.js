@@ -1,4 +1,7 @@
 export default {
+  "Удерживайте ": "Hold ",
+  " для выбора нескольких клавиш": " to select multiple keys",
+  "Чтобы выбрать несколько клавиш, касайтесь их по очереди": "Tap keys one by one to select multiple keys",
   "Монитор хода": "Travel monitor",
   "Сохранить": "Save",
   "Разделы живого предпросмотра": "Live preview sections",
