@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {codec,legacyPairs} from '../site/js/protocol.js'
 import {catalog} from '../site/js/catalog.js'
+import {trigger} from '../site/js/trigger.js'
 
 test('all supported matrices have unique physical keys and three layers',()=>{
  assert.equal(catalog.length,19)
@@ -46,4 +47,43 @@ test('per-key color and legacy pair slots',()=>{
  assert.equal(map[40].keyType,1)
  assert.deepEqual([...c.sendRTPAuthorityDownloadData(1,12).slice(37,44)],[2,12,1,0,109,3,12])
  assert.equal(c.sendRemapKeyData(map,14,2)[60],165)
+})
+
+
+test('actuation follows AP and Rapid Trigger reversal distances',()=>{
+ const k={action_point:.8,downstroke:.2,upstroke:.3}
+ let sample
+ for(const [depth,expected] of [[0,false],[.7,false],[.8,true],[1.6,true],[1.4,true],[1.3,false],[1.1,false],[1.2,false],[1.3,true],[.7,false],[.8,true]]){
+   sample=trigger(sample,depth,k)
+   assert.equal(sample.active,expected,'travel '+depth)
+ }
+ assert.equal(sample.peak,1.6)
+ const changed=trigger(sample,1,{...k,action_point:1.2})
+ assert.equal(changed.active,false)
+ assert.equal(changed.peak,1)
+})
+
+test('normal actuation releases below AP and has no RT marker',()=>{
+ const k={action_point:1.2,downstroke:0,upstroke:0}
+ const down=trigger(null,1.2,k)
+ assert.equal(down.active,true)
+ assert.equal(down.limit,null)
+ assert.equal(trigger(down,1.199,k).active,false)
+})
+
+test('each of the six scenes uses distinct colors across seven cases',async()=>{
+ globalThis.localStorage={getItem:()=>null}
+ try{
+   const {finishes,sceneSet}=await import('../site/js/themes.js')
+   assert.equal(finishes.length,7)
+   for(let j=0;j<6;j++){
+     const combinations=finishes.map((f,i)=>{
+       const scene=sceneSet(i)[j].slice(1)
+       assert.equal(scene.length,3)
+       assert(scene.every(c=>f[3].includes(c)))
+       return scene.join()
+     })
+     assert.equal(new Set(combinations).size,7)
+   }
+ }finally{delete globalThis.localStorage}
 })

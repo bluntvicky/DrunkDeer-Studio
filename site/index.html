@@ -48,7 +48,7 @@
  <div class="footNav">
    <button id="settings"><i data-i="sliders"></i>Настройки</button>
    <button id="support"><i data-i="heart"></i>Поддержать проект</button>
-   <button id="version"><i data-i="refresh"></i><span id="versionText">Studio 3.1.0</span><i data-i="chevron"></i></button>
+   <button id="version"><i data-i="refresh"></i><span id="versionText">Studio 3.1.1</span><i data-i="chevron"></i></button>
  </div>
 </aside>
 <main>
@@ -73,8 +73,14 @@
     <div class="boardfoot">
      <div id="selection" aria-live="polite"></div><button id="deselect" title="Снять выделение" aria-label="Снять выделение" class="icon" data-i="x"></button>
      <div class="spacer"></div>
+     <button id="watch" role="switch" aria-checked="false"><i data-i="sound"></i>Монитор хода</button>
      <button id="undo" class="icon" data-i="undo" aria-label="Отменить" title="Отменить (Ctrl+Z)"></button>
      <button id="redo" class="icon" data-i="redo" aria-label="Вернуть" title="Вернуть (Ctrl+Y)"></button>
+    </div>
+    <div id="travel" hidden>
+      <div class="depthRead"><b id="depthKey"></b><output id="depthNow"></output><span id="depthState"></span></div>
+      <div class="depthScale"><div id="depthFill"></div><i id="depthMark"></i><i id="rtMark" hidden></i></div>
+      <div class="depthRead"><span id="depthPoint"></span><span id="depthRT"></span><span id="depthPeak"></span></div>
     </div>
   </section>
   <div class="panels">
@@ -95,8 +101,11 @@
   <div id="editor"></div>
   <section class="actions">
     <div id="state"></div>
-    <button class="btn secondary" id="save"><i data-i="save"></i>Сохранить профиль</button>
-    <button class="btn dark" id="apply"><i data-i="keyboard"></i><span>Записать в A75</span></button>
+    <div id="syncArea">
+     <button id="syncText" title="Разделы живого предпросмотра"></button>
+     <button role="switch" aria-label="На клавиатуре" aria-checked="false" class="toggle" id="sync"></button>
+    </div>
+    <button class="btn dark" id="save"><i data-i="save"></i>Сохранить</button>
   </section>
  </div>
 </main>

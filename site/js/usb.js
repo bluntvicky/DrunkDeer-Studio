@@ -1,7 +1,7 @@
-import {$,toast,show,message,footer,close,modal,safeSave} from './ui.js'
+import {$,toast,message,modal} from './ui.js'
 import {codec,filters,legacyPairs} from './protocol.js'
 import {model,identify as matchModel,physical,fullName} from './keyboard.js'
-import {useRT,customColor,defaultsForLayer,effect,hasKnob,readOptions,command} from './profile.js'
+import {useRT,tones,customColor,defaultsForLayer,effect,hasKnob,readOptions,command} from './profile.js'
 let hid=null,request=null,writing=false,choosing=false,tracking=null,stopping=null
 export const device={info:null,track,stop}
 const send=(d,packet)=>d.sendReport(4,packet)
@@ -44,8 +44,7 @@ function display(){
  $('connect').querySelector('span').textContent=online?'Отключить':'Подключить'
  $('connect').title=online?'Отключить клавиатуру':'Подключить клавиатуру по USB'
  $('connect').disabled=choosing||writing
- $('apply').disabled=writing||choosing
- $('apply').title=online?'Подтвердить запись всего профиля':'Для записи подключите клавиатуру'
+
 }
 async function disconnect(){
  const d=hid
@@ -53,6 +52,7 @@ async function disconnect(){
  if(tracking)tracking.fail('Связь с клавиатурой прервана.')
  await stop()
  hid=null;device.info=null;display()
+ document.dispatchEvent(new Event('studio-disconnect'))
  if(d){d.removeEventListener('inputreport',receive);if(d.opened)await d.close().catch(()=>{})}
  releaseLock()
 }
@@ -85,7 +85,7 @@ export async function connect(boot,auto){
    hid.addEventListener('inputreport',receive)
    const info=await identify()
    device.info=info
-   if(info.model!==model.id)boot(info.model)
+   if(info.model!==model.id&&boot(info.model)===false)throw Error('Сначала сохраните или сбросьте текущие изменения.')
    document.dispatchEvent(new CustomEvent('studio-device',{detail:info}))
    toast(fullName(model)+' подключена. Открыт локальный профиль.',4600)
  }catch(e){
@@ -144,11 +144,12 @@ function stop(){
  return stopping
 }
 
-// All settings are staged. Only the sections explicitly checked in the confirmation are transmitted.
+// Scope is limited to the sections explicitly authorised in this session.
 export function plan(profile,info,sections){
  if(info.model!==model.id||!matchModel(info.sig).includes(model)||profile.storagename!==model.prefix+'1')throw Error('Профиль и подключённая модель не совпадают.')
  if(info.iso&&Number(localStorage.getItem('current_iso'))!==model.id)throw Error('Подтвердите вариант ISO в списке моделей перед записью.')
- const {map,plus:p,light:l}=readOptions(profile.studio)
+ const {map,plus:p,light}=readOptions(profile.studio)
+ const l=tones(light,profile.caseIndex)
  const applyPlus=sections.plus
  const special=applyPlus?p.kind!=='off':info.rdt||info.lw
  const turbo=applyPlus?p.turbo:info.turbo
@@ -198,7 +199,7 @@ export function plan(profile,info,sections){
  if(sections.light){
     const mode=effect(l.mode)
     if(l.mode===21){
-       const pixels=physical.flatMap(i=>[128+i,...customColor(l,i).slice(1).match(/../g)])
+       const pixels=physical.flatMap(i=>[128+i,...customColor(l,i,profile.caseIndex).slice(1).match(/../g)])
        for(let j=0;j<(model.rows.length===5&&model.id!==603?6:7);j++)
          packets.push(enc.sendTurboLedModeData(+turbo,info.modern?19:model.effects.length-2,pixels.slice(j*52,j*52+52),l.brightness))
     }else packets.push(enc.sendLedModeData(0,mode.code,mode.speed?l.speed:0,l.mode===1?0:l.brightness,mode.color?l.color:0))
@@ -209,61 +210,6 @@ export function plan(profile,info,sections){
  }
  if(!packets.length)throw Error('Выберите хотя бы один раздел.')
  return {packets,flags}
-}
-export function write(profile,boot){
- if(!device.info){
-   show('Подключите клавиатуру','plug','<p>Для записи нужен доступ к клавиатуре по USB. Studio определит её модель и откроет соответствующие профили. После подключения проверьте выбранный профиль и снова откройте запись.</p>'+footer('Подключить'))
-   $('accept').onclick=()=>{close();connect(boot)}
-   return
- }
- const info=device.info,{map,light,plus}=profile.studio
- const sections=[['sense','Чувствительность и Rapid Trigger',true],['light','Подсветка · '+effect(light.mode).name,light.enabled],
- ['map','Назначения всех трёх слоёв',map.enabled],['plus','Режимы, Turbo и RT Plus',plus.enabled]]
- if(hasKnob()&&info.fw>=63)sections.push(['knobs','Регулятор',map.knobEnabled])
- show('Запись в '+model.name,'keyboard',
-   '<p>Профиль <strong id="wName"></strong> · '+model.layout+'. Каждый выбранный раздел заменит настройки всей клавиатуры. Сохраните прежние настройки в Antler.</p>'+
-   '<div class="note">'+sections.map(([key,title,checked])=>'<label class="sectionCheck"><input data-section="'+key+'" type="checkbox" '+(checked?'checked':'')+'>'+title+'</label>').join('')+'</div>'+
-   '<p id="wSummary" class="smallnote"></p><p class="warn" id="wError"></p><p class="smallnote">Закройте другие конфигураторы. Не отключайте кабель. Обмен проверен только на имитации USB.</p>'+footer('Записать профиль'))
- $('wName').textContent='«'+profile.showname+'»'
- const checks=[...document.querySelectorAll('[data-section]')]
- const get=()=>Object.fromEntries(checks.map(c=>[c.dataset.section,c.checked]))
- function review(){
-   const selected=get()
-   try{
-     const {flags}=plan(profile,info,selected)
-     $('wSummary').textContent=(selected.sense||selected.plus?'Общий Rapid Trigger будет '+(flags.rapidTriggerMode?'включён. ':'выключен. '):'')+
-     (info.high&&flags.rapidTriggerMode&&selected.sense?'В режиме высокой точности Antler кодирует нулевой ход RT как 0,01 мм. ':'')+
-     (selected.map?'Неназначенные клавиши получат штатные действия. ':'')+
-     (selected.plus?'Проверьте правила вашей игры перед включением RT Plus.':'')
-     $('wError').textContent='';$('accept').disabled=false
-   }catch(e){$('wSummary').textContent='';$('wError').textContent=e.message;$('accept').disabled=true}
- }
- checks.forEach(c=>c.onchange=review);review()
- $('accept').onclick=async()=>{
-   if(writing)return
-   const selected=get()
-   writing=true;display()
-   show('Отправка профиля','keyboard','<p>Не отсоединяйте клавиатуру.</p><div class="progress"><div id="bar" style="width:0%"></div></div>',null,true)
-   let started=false
-   try{
-     await stop()
-     const fresh=await identify()
-     if(fresh.fw!==info.fw||fresh.model!==info.model||fresh.sig!==info.sig)throw Error('Сведения об устройстве изменились. Подключитесь заново.')
-     const {packets,flags}=plan(profile,fresh,selected)
-     for(const [i,p] of packets.entries()){
-       started=true
-       const ack=await exchange(p)
-       if(ack.length<3||p[0]===160&&(ack[1]!==2||ack[2]!==4)||p[0]===181&&(ack.length<11||!!ack[8]!==flags.rapidTriggerMode))throw Error('Неожиданный ответ на команду.')
-       $('bar').style.width=((i+1)/packets.length*100)+'%'
-     }
-     device.info=await identify()
-     if((selected.sense||selected.plus)&&device.info.rt!==flags.rapidTriggerMode)throw Error('Клавиатура не подтвердила состояние Rapid Trigger.')
-     message('Команды отправлены','Получены ответы на команды. Studio не проверяет каждый параметр в памяти клавиатуры. Проверьте результат на устройстве.')
-   }catch(e){
-     await disconnect()
-     message('Запись прервана',(started?'Настройки могли измениться частично. ':'')+e.message)
-   }finally{writing=false;display()}
- }
 }
 window.addEventListener('pagehide',()=>{stop();releaseLock()})
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
@@ -286,7 +232,7 @@ export async function automaticWrite(profile,parts){
        if(ack.length<3||p[0]===160&&(ack[1]!==2||ack[2]!==4)||p[0]===181&&(ack.length<11||!!ack[8]!==flags.rapidTriggerMode))throw Error('Неожиданный ответ на команду.')
     }
     device.info=await identify()
-    if(parts.sense&&device.info.rt!==flags.rapidTriggerMode)throw Error('Не подтверждён режим Rapid Trigger.')
+    if((parts.sense||parts.plus)&&device.info.rt!==flags.rapidTriggerMode)throw Error('Не подтверждён режим Rapid Trigger.')
  }catch(err){
     if(started)await disconnect()
     throw Error((started?'Возможна частичная запись. ':'')+err.message)

@@ -2,11 +2,12 @@ import {$,mm,copy,show,close,footer,toast,modal,safeSave,message,round,clamp} fr
 import {icon} from './art.js'
 import {model,physical,label} from './keyboard.js'
 import {device,inUse,automaticWrite} from './usb.js'
+import {trigger} from './trigger.js'
 import {zones} from './themes.js'
 
 let app,windows=false,desktop=false,paused=false,game=-1,stage=-1,since=0,applied=-1,prior=null
 let busy=false,engine=false,live=null,result=null,refreshId,autoKey,config,lastTick=0
-let cards=[],liveView=false
+let cards=[],liveView=false,suspended=false
 const switcher=(id,active,text)=>'<button role="switch" class="toggle" aria-checked="'+!!active+'" id="'+id+'" aria-label="'+text+'"></button>'
 const btn=(id,fn)=>{if($(id))$(id).onclick=fn}
 const ruleName=/^[a-zA-Z0-9._ ()+\-]{1,104}\.exe$/i
@@ -36,10 +37,13 @@ async function check(names){
 }
 export function initSession(api){
  app=api
+ btn('watch',()=>live?.quick?endStats():startDepth())
+ window.addEventListener('focus',()=>{if(live?.quick)monitor()})
+ document.addEventListener('visibilitychange',()=>{if(live?.quick)monitor()})
  window.addEventListener('storage',e=>{
     if(e.key===autoKey){autoKey=null;loadRules()}
  })
- btn('games',gameDialog);btn('meter',()=>document.querySelector('[data-tab=stats]').click());btn('library',toolsPanel)
+ btn('games',gameDialog);btn('meter',()=>live?.quick?endStats():document.querySelector('[data-tab=stats]').click());btn('library',toolsPanel)
  setTimeout(async()=>{
     loadRules()
     try{const state=await check([]);desktop=true;windows=state.windows;paused=state.paused}catch{}
@@ -73,7 +77,7 @@ async function tick(){
     }
     paused=state.paused;game=state.index;lastTick=Date.now();indicator()
     if(paused){if(live)endStats();return}
-    if(windows&&config.enabled){
+    if(windows&&config.enabled&&!app.editing()&&!live?.quick){
        if(stage!==game){stage=game;since=Date.now()}
        if(stage!==applied&&Date.now()-since>=(stage<0?4500:1400)&&!modal.open){
           const id=stage<0?(config.restore?prior:null):config.rules[stage]?.profile
@@ -157,7 +161,69 @@ function gameDialog(){
 
 export const activeGame=()=>!!(busy||game>=0&&Date.now()-lastTick<3000)
 export const isMeasuring=()=>!!live
+export async function pauseSensors(){
+ suspended=true
+ if(live){live.tracking=false;live.samples={};live.held={};live.ready={}}
+ await device.stop()
+}
+export function resumeSensors(){suspended=false;monitor()}
+export function depthPanel(visible){
+ $('watch').hidden=!visible
+ if(!visible&&live?.quick)endStats()
+}
+function startDepth(){
+ if(live)return toast('Сначала завершите замер на вкладке «Диагностика».')
+ if(!device.info)return message('Нужно USB-подключение','Подключите клавиатуру для просмотра глубины нажатий.')
+ if(device.info.turbo||inUse())return message('Датчики недоступны','Выключите Turbo и дождитесь завершения других операций.')
+ if(paused&&desktop)return message('Пауза','Снимите паузу в меню значка Studio.')
+ show('Монитор хода','sound','<p>Показывать глубину нажатий по USB в активном окне Studio в течение пяти минут? Показания остаются в памяти окна до остановки.</p>'+
+ '<p class="note">Выделите одну клавишу для наблюдения или несколько для сравнения. Момент срабатывания рассчитывается по порогам профиля. При смене вкладки монитор остановится.</p>'+
+ '<label><input id="consent" type="checkbox">Разрешаю чтение датчиков на время теста</label>'+footer('Включить монитор'))
+ $('accept').disabled=true
+ $('consent').onchange=e=>$('accept').disabled=!e.target.checked
+ btn('accept',()=>{
+   if(!$('consent').checked||!device.info||live)return
+   close()
+   const duration=300000
+   live={quick:true,scope:'window',end:Date.now()+duration,samples:{},timer:setTimeout(()=>endStats(),duration)}
+   $('watch').setAttribute('aria-checked','true')
+   $('travel').hidden=false
+   $('meter').hidden=false
+   live.draw=setInterval(()=>{if(live?.quick){monitor();draw()}},250)
+   monitor();draw()
+ })
+}
+function drawDepth(s,values){
+ const keys=app.selection(),ids=keys.length?keys:physical
+ let id=ids.includes(s.key)?s.key:ids[0]
+ if(values){
+   for(const i of ids)if(values[i]>values[id])id=i
+   s.key=id
+   for(const i of ids)s.samples[i]=trigger(s.samples[i],values[i],app.get().keys_array[i])
+ }
+ const r=s.tracking?s.samples[id]:null,ap=app.get().keys_array[id].action_point
+ const set=(key,txt)=>{if($(key).textContent!==txt)$(key).textContent=txt}
+ set('depthKey',label(id))
+ set('depthNow',r?mm(r.depth)+' мм':'—')
+ set('depthState',!r?'Пауза':r.active?'Сработала':r.depth>0&&r.depth<ap?'До порога':'Отпущена')
+ set('depthPoint','Порог '+mm(ap)+' мм')
+ set('depthPeak',r?'Пик '+mm(r.peak)+' мм':'')
+ set('depthRT',r?.limit!=null?'RT '+(r.active?'↑ ':'↓ ')+mm(r.limit)+' мм':'')
+ const pct=v=>clamp(v*50,0,100)+'%'
+ $('travel').classList.toggle('fired',!!r?.active)
+ $('depthMark').style.left=pct(ap)
+ $('rtMark').hidden=r?.limit==null
+ if(r?.limit!=null)$('rtMark').style.left=pct(r.limit)
+ $('depthFill').style.width=pct(r?.depth||0)
+}
+
 export function endStats(reset=false){
+ if(live?.quick){
+    $('watch').setAttribute('aria-checked','false')
+    $('travel').hidden=true
+    for(const node of $('travel').querySelectorAll('b,output,span'))node.textContent=''
+    $('depthFill').style.width='0%'
+ }
  if(live){clearTimeout(live.timer);clearInterval(live.draw);if(live.tracking)device.stop();live=null}
  if(reset===true)result=null
  $('meter').hidden=true
@@ -198,13 +264,14 @@ function monitor(){
  const s=live
  if(!s)return
  if(!device.info||Date.now()>=s.end||device.info.turbo||paused&&desktop){endStats();return}
- const allowed=!busy&&(s.scope==='all'||s.scope==='window'&&document.hasFocus()&&!document.hidden||s.scope==='games'&&game>=0&&Date.now()-lastTick<2400)
- if(!allowed&&s.tracking){s.tracking=false;device.stop();s.depth={};s.held={};s.ready={}}
+ const allowed=!busy&&!suspended&&(s.scope==='all'||s.scope==='window'&&document.hasFocus()&&!document.hidden||s.scope==='games'&&game>=0&&Date.now()-lastTick<2400)
+ if(!allowed&&s.tracking){s.tracking=false;device.stop();s.depth={};s.held={};s.ready={};s.samples={};if(s.quick)drawDepth(s)}
  if(!allowed||s.tracking||inUse())return
  s.tracking=true
  device.track(values=>{
    if(!live||s!==live||!s.tracking)return
    if(Date.now()>s.end||s.scope==='games'&&(game<0||Date.now()-lastTick>2400)||s.scope==='window'&&!document.hasFocus()){monitor();return}
+   if(s.quick){drawDepth(s,values);return}
    for(const i of physical){
       const v=values[i]
       s.depth[i]=v
@@ -224,6 +291,7 @@ function monitor(){
 window.addEventListener('blur',()=>{if(live?.scope==='window')monitor()})
 function draw(){
  if(live)$('meter').textContent=(live.tracking?'● Замер ':'Пауза ')+elapsed()
+ if(live?.quick){drawDepth(live);return}
  if(document.body.dataset.view!=='stats'||!$('sumCount'))return
  let total=0,peak=0,shallow=0,max=1
  if(result)for(const r of Object.values(result)){total+=r.n;peak=Math.max(peak,r.max);shallow+=r.shallow;max=Math.max(max,r.n)}
@@ -253,7 +321,7 @@ export function statsPanel(buttons){
 function toolsPanel(){
  show('Инструменты профиля','layers','<div class="toolList">'+
     [['compare','Сравнить с сохранённым профилем'],['cloneGroup','Копировать параметры клавиши'],['cloneLight','Перенести подсветку из профиля'],['quick','Общая чувствительность группы'],['history','История текущего редактирования']].map(([id,t])=>'<button id="'+id+'">'+t+icon('right')+'</button>').join('')+
-    '</div><p class="smallnote">Alt + Shift + 1…6 открывают встроенные профили в окне Studio. Черновики сохраняются автоматически.</p>')
+    '</div><p class="smallnote">Alt + Shift + 1…6 открывают встроенные профили в окне Studio. При смене профиля несохранённые изменения сбросятся.</p>')
  btn('history',()=>{
     const history=app.history()
     show('История изменений','undo','<p>До 60 шагов текущего редактирования. При переключении профиля или перезагрузке список очищается.</p><div id="versions"></div>')

@@ -1,10 +1,10 @@
 import {model,physical,coords,indices,label} from './keyboard.js'
-import {zoneColor} from './themes.js'
+import {zoneColor,sceneSet,finishIndex} from './themes.js'
 import {actions} from './catalog.js'
 import {copy,clamp} from './ui.js'
 
 export const palette=['#ff0000','#00ff00','#0000ff','#ffff00','#ff00ff','#00ffff','#ffffff']
-export const scenes=[
+const legacyScenes=[
  ['Янтарь','#ff6d21','#ffd991','#fc4b13'],
  ['Полярная ночь','#4649f4','#1df3ce','#69cafa'],
  ['Закат','#ff395d','#ffb621','#bc42e6'],
@@ -12,6 +12,14 @@ export const scenes=[
  ['Матча','#55c67b','#ebf986','#14bbb2'],
  ['Ледник','#1373eb','#b6fbff','#4173ff']
 ]
+const slots=['a','b','accent','brush']
+// Migrated RGB values edited by hand stay fixed. Other fields follow the case.
+export function tones(l,n=finishIndex()){
+ const scene=sceneSet(n)[l.scene]
+ const o={...l}
+ slots.forEach((s,i)=>{if(!l.fixed?.includes(s))o[s]=scene[1+Math.min(i,2)]})
+ return o
+}
 export const groupsNames=['Подсветка и режимы','Буквы и знаки','Цифры','Цифровой блок','Служебные и F1–F12','Модификаторы','Мультимедиа','Мышь']
 export const knobLabels=['Вправо','Влево','Нажатие','Отпускание','С нажатием вправо','С нажатием влево']
 export const command=code=>{
@@ -26,9 +34,10 @@ export const protectedKey=(i,layer)=>model.id===603&&(layer===0&&i===116||layer=
 export const modes=()=>model.effects.filter(e=>e.num!==20&&(e.num!==21||customAllowed()))
 export const keyForStore=()=>model.id===75?'studio.a75.ansi.v1':'studio.profile.'+model.id
 export function optionsFor(n=0){
+ const scenes=sceneSet()
  const theme=[0,3,0,1,4,2][n]||0
  const mode=[1,21,21,21,21,21][n]||1
- return {v:3,model:model.id,groups:[],light:{role:n,enabled:n!==0,mode:mode===21&&!customAllowed()?3:mode,brightness:7,speed:5,color:n===1?7:0,scene:theme,pattern:'roles',a:scenes[theme][1],b:scenes[theme][2],accent:scenes[theme][3],brush:scenes[theme][3],paint:{},strip:null},
+ return {v:3,model:model.id,groups:[],light:{role:n,enabled:n!==0,mode:mode===21&&!customAllowed()?3:mode,brightness:7,speed:5,color:n===1?7:0,scene:theme,pattern:'roles',fixed:[],a:scenes[theme][1],b:scenes[theme][2],accent:scenes[theme][3],brush:scenes[theme][3],paint:{},strip:null},
    map:{enabled:false,layers:[{},{},{}],knobs:Array(6).fill(null),knobEnabled:false},
    plus:{enabled:false,turbo:false,kind:'off',pairs:[],match:255,replace:false}}
 }
@@ -43,6 +52,7 @@ export function readOptions(raw){
  const out=optionsFor(),l=raw.light,m=raw.map,p=raw.plus
  if(!isObj(l)||!isObj(m)||!isObj(p)||!modes().some(e=>e.num===l.mode)||!integer(l.brightness,0,9)||!integer(l.speed,0,9)||!integer(l.color,0,7)||!integer(l.scene,0,5)||!['roles','wave','split','zone','radial','solid'].includes(l.pattern)||![l.a,l.b,l.accent,l.brush].every(hex)||!isObj(l.paint))fail()
  for(const k of ['mode','brightness','speed','color','scene','pattern','a','b','accent','brush'])out.light[k]=l[k]
+ out.light.fixed=slots.filter((s,i)=>Array.isArray(l.fixed)?l.fixed.includes(s):l[s]!==legacyScenes[l.scene][1+Math.min(i,2)])
  out.light.enabled=l.enabled===true
  out.light.role=integer(l.role,0,5)?l.role:0
  if(raw.groups!=null){
@@ -98,9 +108,9 @@ export function mix(a,b,t){
  t=clamp(t,0,1)
  return '#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('')
 }
-export function customColor(l,id){
+export function customColor(l,id,n){
  if(l.paint[id])return l.paint[id]
- if(l.pattern==='roles')return zoneColor(l,id)
+ if(l.pattern==='roles')return zoneColor(l,id,n)
  const [x,y]=coords[id]
  if(l.pattern==='zone'&&indices('WASD').includes(id))return l.accent
  if(l.pattern==='solid')return l.a

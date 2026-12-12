@@ -6,7 +6,8 @@ import {model,fullName} from './keyboard.js'
 import {en,t} from './language.js'
 
 const repo='https://github.com/bluntvicky/DrunkDeer-Studio'
-const current='3.1.0',read=k=>localStorage.getItem('dd31.'+k),save=(k,v)=>safeSave('dd31.'+k,v)
+let editsPending=()=>false
+const current='3.1.1',read=k=>localStorage.getItem('dd31.'+k),save=(k,v)=>safeSave('dd31.'+k,v)
 const enabled=k=>read(k)==='1',channel=()=>read('channel')==='beta'?'beta':'stable'
 const when=ms=>new Date(+ms).toLocaleString(en?'en-GB':'ru-RU',{dateStyle:'short',timeStyle:'short'})
 const on=(key,fn)=>{if($(key))$(key).onclick=fn}
@@ -43,7 +44,7 @@ function copies(){
    b.textContent=(reasons[copy.reason]||'Studio')+' · '+when(copy.ms)
    b.insertAdjacentHTML('beforeend',icon('undo'))
    b.onclick=()=>{
-     if(inUse()||isMeasuring()||activeGame())return toast(t('Завершите тест, игру или запись.','Finish testing, playing or writing first.'))
+     if(editsPending()||inUse()||isMeasuring()||activeGame())return toast(t('Завершите редактирование, тест или игру.','Finish testing, playing or writing first.'))
      show(t('Восстановить копию?','Restore backup?'),'undo',note(t('Профили всех моделей будут заменены. Автопереключение отключится. Studio перезагрузится.','Profiles for all devices will be replaced. Game switching will be turned off and Studio will reload.'))+footer(t('Восстановить','Restore')))
      on('accept',()=>{
        if(!snapshot('restore'))return
@@ -87,7 +88,7 @@ function settings(){
  item('about',t('О приложении','About'),'info'))
  $('lang').value=en?'en':'ru'
  $('lang').onchange=()=>{
-   if(inUse()||isMeasuring()){$('lang').value=en?'en':'ru';toast(t('Сначала завершите замер или запись.','Finish recording or writing first.'));return}
+   if(editsPending()||inUse()||isMeasuring()){$('lang').value=en?'en':'ru';toast(t('Сначала завершите замер и редактирование.','Finish recording or writing first.'));return}
    save('lang',$('lang').value);location.reload()
  }
  on('appearance',()=>{$('theme').click();settings()})
@@ -179,7 +180,7 @@ function confirmInstall(action){
  const title=action==='rollback'?t('Вернуть предыдущую версию?','Restore previous version?'):t('Установить обновление?','Install update?')
  show(title,'refresh',note(t('Закрой игру и другие окна Studio. Мы сохраним копию профилей. После проверки файлов Windows запросит подтверждение перезапуска.','Close your game and other Studio windows. Profiles will be backed up. After verification, confirm the restart in Windows.'))+footer(t('Продолжить','Continue')))
  on('accept',async()=>{
-    if(updating||checking||inUse()||isMeasuring()||activeGame())return toast(t('Сначала завершите игру, диагностику или запись.','Finish playing, diagnostics or writing first.'))
+    if(updating||checking||editsPending()||inUse()||isMeasuring()||activeGame())return toast(t('Сначала завершите игру, диагностику и редактирование.','Finish playing, diagnostics or writing first.'))
     if(!device.info && navigator.locks?.query){
        const locks=await navigator.locks.query()
        if(locks.held.some(lock=>lock.name==='drunkdeer-studio-device'))return toast(t('Сначала отключи клавиатуру в другом окне Studio.','Disconnect the device in the other Studio window first.'))
@@ -204,7 +205,8 @@ function scheduled(){
     save('attempt',Date.now());check(false)
  }
 }
-export function initSettings(){
+export function initSettings(app){
+ editsPending=app.editing
  document.body.classList.toggle('still',enabled('motion'))
  on('settings',settings);on('support',support);on('version',updates)
  document.addEventListener('click',e=>{

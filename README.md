@@ -15,10 +15,20 @@ An independent, local keyboard profile editor for Windows x64, with a Rust deskt
 
 **Hardware support is experimental.** Protocol tests use simulated devices. Studio opens a local profile. It does not import current onboard settings. Writing a section replaces that section across the entire keyboard. An interrupted write may leave partial changes. Keep the cable connected and check results on the keyboard. Always check individual game rules before enabling RT Plus.
 
+## Live editing
+
+Connect the keyboard and turn on **Live preview** next to **Save**. Choose the sections carefully. Confirming immediately replaces those sections across the keyboard. Further edits and profile previews apply automatically. Game switching pauses during live editing. **For games** controls inclusion in automatic game profiles.
+
+Save makes the current Studio settings the new baseline. Reset, turning off live preview or disconnecting using the Studio button restores the saved Studio baseline. Switching profiles discards unsaved edits. Drafts from 3.1.0 migrate to separate profiles.
+
+**Save or reset before closing.** Firmware may persist writes immediately. Closing the window or unplugging the cable can leave a preview on the keyboard. Reconnect the same keyboard in the same browser and choose **Restore settings**. Model and firmware matching cannot identify individual units. Resetting an X60 strip preview turns the strip off if the baseline did not specify a strip setting.
+
+Under Sensitivity, select keys and start **Travel monitor**. With consent, it shows USB depth, peak depth, actuation point and estimated Rapid Trigger transitions for five minutes. It displays the deepest currently pressed key in the selection. Actual device behavior may differ. The monitor pauses on blur and stops on a tab change.
+
 ## Features
 
 - Six starting profiles with per-key actuation, Rapid Trigger, three mapping layers, game groups and JSON import/export.
-- Seven case finishes, group-based colors, six scenes and firmware-specific effects.
+- Seven case finishes, each with a matching brush palette and six scenes. Manually picked colors stay fixed. Ripple and Laser react to key presses on the layout. Built-in effects use firmware colors.
 - Optional Windows game switching by foreground executable. Auto-write is a separate opt-in and uses saved profiles only.
 - Guided tuning, heatmap and live sensor depth. Recording requires consent for each timed session. Browser throttling can cause missed presses.
 - Local backup history with up to ten entries, release notifications, Stable and Beta channels, and signed Windows updates.

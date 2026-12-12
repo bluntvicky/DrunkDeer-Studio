@@ -1,0 +1,198 @@
+import {$,copy,show,close,footer,toast,message,modal,safeSave} from './ui.js'
+import {device,automaticWrite,plan} from './usb.js'
+import {pauseSensors,resumeSensors,activeGame} from './session.js'
+import {model} from './keyboard.js'
+import {hasKnob,tones} from './profile.js'
+import {t} from './language.js'
+
+let app,session=null,timer,running=null,error='',recovering=false
+const recoveryKey=()=> 'studio.rollback.'+model.id
+const hasRecovery=()=>!!localStorage.getItem(recoveryKey())
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
+const sectionNames={sense:'Чувствительность и Rapid Trigger',light:'Подсветка',map:'Назначения всех трёх слоёв',plus:'Режимы, Turbo и RT Plus',knobs:'Регулятор'}
+const sectionList=parts=>Object.keys(sectionNames).filter(k=>parts[k]).map(k=>sectionNames[k]).join(' · ')
+export const previewing=()=>!!session
+export const pendingRecovery=()=>!!device.info&&!session&&hasRecovery()
+export const previewBase=()=>session?.id
+export const savingHardware=()=>!!running||recovering
+export function syncStatus(){
+ const online=!!device.info
+ $('sync').setAttribute('aria-checked',String(!!session))
+ $('sync').disabled=recovering
+ const current={sense:'sense',light:'light',map:$('layer')?.value==='3'?'knobs':'map',extra:'plus'}[document.body.dataset.view]
+ const excluded=current&&session&&!session.parts[current]
+ $('syncText').textContent=recovering?t('Возврат…','Restoring…'):pendingRecovery()?t('Вернуть настройки','Restore settings'):
+   error?t('Ошибка USB','USB error'):session?(running||timer?t('Применяю…','Applying…'):excluded?t('Раздел только на экране','Section on screen only'):t('На клавиатуре','Live on device')):
+   online?t('Живой режим','Live preview'):t('Только на экране','Screen only')
+ $('syncText').title=error||(session?sectionList(session.parts):t('Изменения в реальном времени по USB','Real-time changes over USB'))
+ $('syncArea').classList.toggle('warn',!!error||pendingRecovery())
+}
+function changes(a,b,allowed){
+ if(!a)return {...allowed}
+ const parts={}
+ const x=a.studio,y=b.studio
+ const rgb=p=>{
+   const l=tones(p.studio.light,p.caseIndex)
+   return [l.mode,l.brightness,l.speed,l.color,l.strip,l.mode===21?[p.caseIndex,l.role,l.pattern,l.a,l.b,l.accent,l.paint]:null]
+ }
+ if(allowed.sense&&!same(a.keys_array,b.keys_array))parts.sense=true
+ if(allowed.light&&!same(rgb(a),rgb(b)))parts.light=true
+ if(allowed.map&&!same(x.map.layers,y.map.layers))parts.map=true
+ if(allowed.knobs&&!same(x.map.knobs,y.map.knobs))parts.knobs=true
+ if(allowed.plus&&(!same(x.plus,y.plus)||(parts.sense||parts.map)&&y.plus.kind!=='off'))parts.plus=true
+ if(parts.plus){
+    if(allowed.map&&!model.modern)parts.map=true
+    if(allowed.sense)parts.sense=true
+    if(allowed.light&&x.plus.turbo!==y.plus.turbo)parts.light=true
+ }
+ return parts
+}
+async function send(profile,parts){
+ await pauseSensors()
+ try{await automaticWrite(profile,parts)}finally{resumeSensors()}
+}
+// A single writer drains the newest snapshot. No trailing write may outrun a reset.
+async function drain(s){
+ while(session===s){
+   const next=copy(app.get()),parts=changes(s.last,next,s.parts)
+   if(!Object.keys(parts).length){s.last=next;break}
+   plan(next,device.info,parts)
+   const dirty=Object.keys(changes(s.base,next,s.parts)).length>0
+   if(!safeSave(recoveryKey(),JSON.stringify({sig:s.sig,fw:s.fw,base:s.base,parts:s.parts,stripChanged:!!(next.studio.light.strip||s.last?.studio.light.strip)})))throw Error('Недостаточно места для данных возврата.')
+   // If the X60 strip had no profile setting, explicitly turn off a previewed strip on reset.
+   const target=copy(next)
+   if(parts.light&&model.id===603&&!target.studio.light.strip&&s.last?.studio.light.strip)
+      target.studio.light.strip={mode:0,brightness:9,speed:5,color:0}
+   await send(target,parts)
+   if(s!==session)return false
+   s.last=next
+   if(!dirty)localStorage.removeItem(recoveryKey())
+   if(!same(app.get(),next))await new Promise(r=>setTimeout(r,110))
+ }
+ return s===session
+}
+export function queuePreview(){
+ if(!session)return
+ error=''
+ if(!timer&&!running)timer=setTimeout(flushPreview,125)
+ syncStatus()
+}
+export function flushPreview(){
+ clearTimeout(timer);timer=null
+ if(running)return running
+ if(!session)return Promise.resolve(!recovering)
+ error=''
+ running=drain(session).catch(e=>{
+    error=e.message
+    toast(error,6500)
+    return false
+ }).finally(()=>{running=null;syncStatus()})
+ syncStatus()
+ return running
+}
+export function commitPreview(){
+ if(!session)return
+ session.base=copy(app.get());session.id=app.current()
+ localStorage.removeItem(recoveryKey())
+ syncStatus()
+}
+function disconnected(){
+ clearTimeout(timer);timer=null;session=null;error=''
+ syncStatus()
+}
+export async function leavePreview(){
+ const s=session
+ if(!s)return !recovering
+ if(running)await running
+ if(s!==session)return false
+ if(!await restore()||s!==session)return false
+ disconnected()
+ return true
+}
+export async function restore(){
+ if(session)app.reset(session.id)
+ else app.reset(app.current())
+ return flushPreview()
+}
+function recover(){
+ if(!pendingRecovery()||recovering)return
+ try{
+    const r=JSON.parse(localStorage.getItem(recoveryKey()))
+    if(r.sig!==device.info.sig||r.fw!==device.info.fw)throw Error('Проверьте модель и версию прошивки перед возвратом настроек.')
+    const parts=Object.fromEntries(Object.keys(sectionNames).filter(k=>r.parts[k]===true).map(k=>[k,true]))
+    const base=app.validate(r.base)
+    base.caseIndex=r.base.caseIndex
+    if(!Number.isInteger(base.caseIndex)||base.caseIndex<0||base.caseIndex>6)throw Error('Проверьте данные возврата.')
+    if(parts.light&&model.id===603&&!base.studio.light.strip&&r.stripChanged)
+       base.studio.light.strip={mode:0,brightness:9,speed:5,color:0}
+    plan(base,device.info,parts)
+    show('Вернуть сохранённые настройки?','undo','<p>Предпросмотр прервался. Убедитесь, что подключена та же клавиатура. Studio может повторно применить профиль <b id="recoverName"></b>.</p><p class="note">'+sectionList(parts)+'</p><div class="modalfoot"><button id="forget" class="btn secondary">Оставить как есть</button><button id="accept" class="btn primary">Вернуть настройки</button></div>')
+    $('recoverName').textContent=base.showname
+    $('forget').onclick=()=>{localStorage.removeItem(recoveryKey());close();syncStatus()}
+    $('accept').onclick=async()=>{
+       close();recovering=true;syncStatus()
+       try{
+         await send(base,parts)
+         localStorage.removeItem(recoveryKey())
+         toast('Сохранённые настройки восстановлены')
+       }catch(e){message('Не удалось восстановить настройки',e.message)}
+       finally{recovering=false;syncStatus()}
+    }
+ }catch(e){message('Не удалось восстановить настройки',e.message)}
+}
+async function configure(){
+ if(recovering||running)return
+ if(pendingRecovery())return recover()
+ if(session){
+   show('Живой режим','keyboard','<p class="note">'+sectionList(session.parts)+'</p><p>Чтобы сменить разделы, выключите живой режим и включите его снова. Несохранённые изменения будут сброшены.</p>'+footer('Выключить и сбросить'))
+   $('accept').onclick=()=>{close();leavePreview()}
+   return
+ }
+ if(!device.info){
+   await app.connect()
+   if(!device.info||modal.open)return
+   if(pendingRecovery())return recover()
+ }
+ if(activeGame())return toast('Сначала завершите игру.')
+ const base=app.saved(),info=device.info
+ const fields=Object.entries(sectionNames).filter(([k])=>k!=='knobs'||hasKnob()&&info.fw>=63)
+ show('Живой режим · '+model.name,'keyboard',
+   '<p>После включения Studio сразу применит выбранные разделы ко всей клавиатуре. Затем изменения будут видны при каждом действии.</p>'+
+   '<div class="note">'+fields.map(([k,label])=>'<label class="sectionCheck"><input data-section="'+k+'" type="checkbox" '+(['sense','light'].includes(k)?'checked':'')+'>'+label+'</label>').join('')+'</div>'+
+   '<p>«Сбросить» вернёт профиль Studio <b id="baseName"></b>. Настройки из памяти устройства не считываются. Сначала сделайте копию в Antler.</p>'+
+   '<p class="smallnote">Прошивка может сохранить изменения сразу. Перед закрытием окна используйте «Сохранить» или «Сбросить». При обрыве связи возврат доступен после повторного подключения. Автопереключение игр на время правок приостановлено.</p>'+
+   '<p class="warn" id="wError"></p>'+footer('Включить живой режим'))
+ $('baseName').textContent=base.showname
+ const checks=[...document.querySelectorAll('[data-section]')]
+ const get=()=>Object.fromEntries(checks.map(c=>[c.dataset.section,c.checked]))
+ function review(){
+    try{
+       if(device.info!==info)throw Error('Сведения об устройстве изменились. Подключитесь заново.')
+       plan(base,info,get());plan(app.get(),info,get())
+       $('wError').textContent='';$('accept').disabled=false
+    }catch(e){$('wError').textContent=e.message;$('accept').disabled=true}
+ }
+ checks.forEach(c=>c.onchange=review);review()
+ $('accept').onclick=()=>{
+   review()
+   if($('accept').disabled)return
+   session={id:app.current(),base,parts:get(),last:null,sig:info.sig,fw:info.fw}
+   close();flushPreview()
+ }
+}
+export function initPreview(api){
+ app=api
+ $('syncText').onclick=configure
+ $('sync').onclick=()=>session?leavePreview():configure()
+ document.addEventListener('studio-device',()=>{
+   syncStatus()
+   if(pendingRecovery()&&!modal.open)recover()
+ })
+ document.addEventListener('studio-disconnect',disconnected)
+ window.addEventListener('beforeunload',event=>{
+    if(running||recovering||session&&(hasRecovery()||app.dirty())){
+      event.preventDefault();event.returnValue=true
+    }
+ })
+ syncStatus()
+}

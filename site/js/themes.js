@@ -9,7 +9,24 @@ export const finishes=[
  ['Синий','#506897','Лагуна',['#14234c','#5dded9','#69aeff','#ebc1ff','#ffd289','#fb909e']],
  ['Зелёный','#799d85','Чайный сад',['#192f27','#99efab','#f4e486','#70dfcf','#ffab82','#ffc3d5']]
 ]
-export function finish(){return finishes[+localStorage.getItem('finish.'+model.id)]||finishes[0]}
+let active=0
+export const finishIndex=()=>active
+export const finish=(n=active)=>finishes[n]||finishes[0]
+export function useFinish(n){active=Number.isInteger(n)&&finishes[n]?n:0}
+// Each case has a distinct family of gradients. Indexes match the six scene patterns.
+const names=[
+ ['Карамель','Кофе','Персик','Мёд','Фисташка','Сирень'],
+ ['Перламутр','Облако','Нектар','Зефир','Мята','Опал'],
+ ['Аврора','Космос','Магма','Неон','Полюс','Сумерки'],
+ ['Туман','Графит','Искра','Пудра','Роса','Сталь'],
+ ['Пион','Черника','Коралл','Сакура','Лотос','Орхидея'],
+ ['Лагуна','Глубина','Дюны','Лаванда','Прибой','Риф'],
+ ['Чайный сад','Хвоя','Манго','Яблоня','Бамбук','Озеро']
+]
+export function sceneSet(n=active){
+ const c=finish(n)[3]
+ return [[1,2,3],[0,1,4],[5,2,1],[4,5,2],[0,3,2],[3,4,1]].map(([a,b,d],j)=>[names[n][j],c[a],c[b],c[d]])
+}
 export function zones(n){
  const alpha=indices
  const valid=arr=>[...new Set(arr.filter(i=>physical.includes(i)))]
@@ -31,8 +48,8 @@ export function tuneTemplates(){
     for(const g of zones(+id[1]))for(const i of g.keys)Object.assign(p.keys_array[i],{action_point:g.ap,downstroke:g.rt,upstroke:g.rt})
  }
 }
-export function zoneColor(l,id){
- const palette=finish()[3]
+export function zoneColor(l,id,n){
+ const palette=finish(n)[3]
  const index=zones(l.role).findIndex(g=>g.keys.includes(id))
  if(index<0||!l.role)return l.role===0?palette[2]:palette[0]
  if(l.role===1)return palette[[2,1,4][index]]

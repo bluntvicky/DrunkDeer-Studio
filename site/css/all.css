@@ -119,3 +119,34 @@ body[data-view=stats] #keyboard .key[aria-pressed=true]:after{outline:2px solid 
 .ap .value output.range{font-size:21px;white-space:nowrap}
 @media(max-width:1180px){#groups button{padding-inline:9px}.ap .value output.range{font-size:18px}}
 @media(max-width:495px){#groups button{padding-inline:6px}#groups{gap:4px}}
+
+/* Live device and depth controls */
+#syncArea,#watch,.depthRead{display:flex;align-items:center;gap:8px}
+#syncArea{color:var(--muted);font-size:13px}
+#syncArea:has([aria-checked=true]),#syncArea.warn{color:var(--active)}
+#syncText{color:inherit;font:inherit}
+#syncText:hover{text-decoration:underline;text-underline-offset:3px}
+#watch{padding:7px 12px;color:var(--muted);border-radius:10px;font-size:13px}
+#watch svg{width:17px;height:17px}
+#watch:hover{background:var(--soft)}
+#watch[aria-checked=true],.reaction{background:var(--peach);color:var(--active)}
+.reaction{padding:8px 11px;font-size:13px;border-radius:10px;line-height:1.45;margin:10px 0 0}
+#travel{margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:12px 16px;background:var(--soft);--signal:var(--accent)}
+#travel.fired{--signal:#408661}
+.dark #travel.fired{--signal:#83d6a5}
+.depthRead{font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted);gap:14px}
+#depthKey{padding:3px 9px;border-radius:7px;border:1px solid var(--stroke);background:var(--panel);color:var(--text)}
+#depthNow,#depthState{color:var(--signal);font-weight:650}
+#depthNow{font-size:16px}
+#depthPeak,#depthState{margin-left:auto}
+.depthScale{height:9px;position:relative;background:var(--rail);border-radius:20px;margin:12px 0 10px}
+#depthFill{height:100%;border-radius:inherit;background:var(--signal)}
+.depthScale i{background:var(--text);height:17px;width:3px;border-radius:3px;position:absolute;top:-4px;transform:translateX(-1px)}
+#rtMark{background:var(--accent);height:7px;top:-7px}
+@media(max-width:900px){.boardfoot{flex-wrap:wrap}#watch{font-size:12px;padding:6px 8px}#syncArea{font-size:12px}}
+@media(max-width:600px){.boardfoot #selection{max-width:calc(100% - 35px)}.boardfoot .spacer{flex:1 0 7%}.boardfoot #watch{margin-left:auto}.depthRead{font-size:11px;gap:6px}#travel{padding:10px}.actions #state span{max-width:55vw}}
+
+.caseTones{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;margin-top:18px}
+.caseTones .swatches{margin:0;gap:11px}
+.caseTones .swatches button{width:23px;height:23px}
+@media(min-width:950px){.actions{position:sticky;bottom:0;padding:9px 0;background:var(--bg);z-index:2;border-radius:12px}#toast{bottom:76px}}

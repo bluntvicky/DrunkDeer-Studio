@@ -1,11 +1,11 @@
-import {finish,finishes,zones} from './themes.js'
-import {statsPanel} from './session.js'
+import {finish,finishes,zones,sceneSet} from './themes.js'
+import {statsPanel,depthPanel} from './session.js'
 import {$,show,close,footer,message,toast,modal,safeSave,clamp} from './ui.js'
 import {icon} from './art.js'
 import {device} from './usb.js'
 import {catalog,actions} from './catalog.js'
 import {model,fullName,physical,coords,label,eventCode,letters} from './keyboard.js'
-import {palette,scenes,customColor,mix,command,groupsNames,knobLabels,protectedKey,titleFor,effect,modes,customAllowed,hasKnob,optionsFor} from './profile.js'
+import {palette,tones,customColor,mix,command,groupsNames,knobLabels,protectedKey,titleFor,effect,modes,customAllowed,hasKnob,optionsFor} from './profile.js'
 let app,tab='sense',layer=0,knob=0,category=1,query='',preview=true,frameId,lastTick=0,dragging=null,buttons=[]
 const keys=()=>[...document.querySelectorAll('.key')]
 const get=()=>app.get().studio
@@ -13,7 +13,7 @@ const edit=(section,fn,drag=false)=>app.change(o=>{fn(o[section]);o[section].ena
 const on=(id,fn)=>{if($(id))$(id).onclick=fn}
 const switcher=(id,active,text)=>'<button role="switch" class="toggle" aria-checked="'+!!active+'" id="'+id+'" aria-label="'+text+'"></button>'
 function heading(section,text,art){
- return '<div class="title">'+icon(art)+'<h2>'+text+'</h2><div class="spacer"></div><span class="include">В запись</span>'+switcher('include',get()[section].enabled,'Включить по умолчанию при записи')+'</div>'
+ return '<div class="title">'+icon(art)+'<h2>'+text+'</h2><div class="spacer"></div><span class="include">Для игр</span>'+switcher('include',get()[section].enabled,'Учитывать при автопереключении в играх')+'</div>'
 }
 function options(items,current){
  return items.map(([i,s])=>'<option value="'+i+'" '+(String(i)===String(current)?'selected':'')+'>'+s+'</option>').join('')
@@ -50,12 +50,15 @@ export function chooseModel(){
  document.querySelectorAll('[data-model]').forEach(b=>b.onclick=()=>{
     const n=+b.dataset.model
     close()
+    if(app.editing()&&!(connected?.iso&&n===model.id))return toast('Сохраните или сбросьте изменения и выключите живой режим.')
     if(connected)connected.model=n
     if(n>=751&&n<=753)safeSave('current_iso',n)
-    app.boot(n)
+    if(n===model.id)app.render()
+    else app.boot(n)
  })
 }
 function switchTab(name){
+ if(tab==='light'&&name!=='light')pulses=[]
  tab=name;dragging=null;app.end();app.render()
 }
 export function initEditor(api){
@@ -67,14 +70,15 @@ export function initEditor(api){
  })
 }
 export function resetEditor(){
- layer=0;knob=0;category=1;query='';dragging=null
+ layer=0;knob=0;category=1;query='';dragging=null;pulses=[]
  buttons=keys()
 }
 export function refresh(data,selection){
- const l=data.studio.light
+ const l=tones(data.studio.light)
  const light=tab==='light',mapping=tab==='map',sense=tab==='sense'
  document.body.dataset.view=tab
  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab))
+ depthPanel(sense)
  $('smart').hidden=!sense
  $('numbers').hidden=!sense
  document.querySelector('.panels').hidden=!sense
@@ -84,7 +88,7 @@ export function refresh(data,selection){
  $('keyboard').classList.toggle('glow',light)
  $('keyboard').classList.toggle('mapping',mapping&&layer!==3)
  cancelAnimationFrame(frameId)
- if(light)updatePreview(performance.now())
+ if(light){lastTick=0;updatePreview(performance.now())}
  if(mapping&&layer!==3){
    for(const b of buttons){
      const id=+b.dataset.id,action=data.studio.map.layers[layer][id],text=titleFor(id,layer,data.studio.map)
@@ -97,7 +101,7 @@ export function refresh(data,selection){
  $('userGroups').innerHTML='<button id="groupPickerBtn">'+icon('layers')+'<span>Группы</span></button>'
  on('groupPickerBtn',groupPicker)
  $('keyboard').style.setProperty('--case',finish()[1])
- $('keyboard').classList.toggle('personal',!!localStorage.getItem('finish.'+model.id))
+ $('keyboard').classList.toggle('personal',true)
 
  $('tool').innerHTML='';$('editor').innerHTML=''
  if(light)lights(l)
@@ -110,10 +114,14 @@ export function refresh(data,selection){
     if(tab==='map'&&hasKnob())f.knobEnabled=f.enabled&&f.knobs.some(Boolean)
  }))
 }
-let alive={}
+let pulses=[]
+const reactive=n=>[8,10,13].includes(n)
 function updatePreview(now){
  if(tab!=='light')return
- const l=get().light,mode=effect(l.mode),animate=preview&&mode.speed&&l.speed>0&&l.brightness>0
+ const l=tones(get().light),mode=effect(l.mode),press=reactive(l.mode)
+ const duration=l.mode===10?750:1550-l.speed*105
+ pulses=pulses.filter(p=>preview&&p.mode===l.mode&&now-p.time<duration)
+ const animate=preview&&l.brightness>0&&(press?pulses.length>0:mode.speed&&l.speed>0)
  if(!animate||now-lastTick>=48||!lastTick){
     lastTick=now
     const t=animate?now/1000*(.13+l.speed*.065):.27
@@ -131,11 +139,20 @@ function updatePreview(now){
        case 5: val=.12+.88*(.5+.5*Math.sin(phase));hue=360*t;break
        case 6: val=.12+.88*Math.pow(.5+.5*Math.cos(Math.abs(x-.5)*16+phase),3);break
        case 7: hue=t*360;break
-       case 8: val=.15+.85*((1+Math.cos(dist*28-phase*2))/2)**6;break
-       case 10: val=Math.max(.08,1-(now-(alive[id]||-5000))/750);break
+       case 8: case 10: case 13:{
+          val=0
+          for(const p of pulses){
+            const age=Math.max(0,(now-p.time)/duration)
+            const [sx,sy]=coords[p.id]
+            const radius=l.mode===8?Math.hypot(x-sx,(y-sy)*.47):Math.abs(x-sx)
+            const glow=l.mode===10?(id===p.id?1-age:0):l.mode===13&&sy!==y?0:
+              Math.max(0,1-Math.abs(radius-age*1.14)/.145)*(1-age**2)
+            if(glow>val){val=glow;hue=(p.id*39+radius*280)%360}
+          }
+          break
+       }
        case 11: val=.15+.85*Math.max(0,Math.sin(Math.abs(idx-physical.length/2)*.36+phase));break
        case 12: hue=(dist-t)*360;val=.2+.8*Math.abs(Math.sin(y*4+x*12-phase));break
-       case 13: val=.08+.92*Math.max(0,Math.cos(x*9-phase*2))**8;break
        case 14: hue=180+60*Math.sin(x*5+phase);val=.2+.8*Math.max(0,Math.cos(y*4+x*5-phase));break
        case 15: val=.1+.9*Math.max(Math.cos(x*12-phase),Math.cos(y*8-phase),0);break
        case 16: val=.18+.82*(.5+.5*Math.cos(phase*2+dist*5))**3;break
@@ -153,44 +170,65 @@ function updatePreview(now){
       k.style.setProperty('--power',Math.round(100*val*l.brightness/9)+'%')
     }
  }
- if(animate||l.mode===10&&preview)frameId=requestAnimationFrame(updatePreview)
+ if(animate)frameId=requestAnimationFrame(updatePreview)
 }
-$('keyboard').addEventListener('pointerdown',e=>{const b=e.target.closest('.key');if(tab==='light'&&b)alive[b.dataset.id]=performance.now()})
+function pulse(id){
+ if(tab!=='light'||!preview||!coords[id]||!reactive(get().light.mode))return
+ pulses.push({id,mode:get().light.mode,time:performance.now()})
+ if(pulses.length>12)pulses.shift()
+ cancelAnimationFrame(frameId);lastTick=0;updatePreview(performance.now())
+}
+$('keyboard').addEventListener('pointerdown',e=>{const b=e.target.closest('.key');if(b)pulse(+b.dataset.id)})
+const extraCodes={0:'Escape',14:'Delete',21:'Backquote',32:'Minus',33:'Equal',34:'Backspace',36:'Home',
+ 53:'BracketLeft',54:'BracketRight',55:'Backslash',57:'PageUp',63:'CapsLock',74:'Quote',76:'Enter',78:'PageDown',
+ 85:'IntlBackslash',93:'Comma',94:'Period',95:'Slash',97:'ShiftRight',98:'ArrowUp',99:'End',106:'MetaLeft',115:'AltRight',
+ 117:'ContextMenu',119:'ArrowLeft',120:'ArrowDown',121:'ArrowRight'}
+window.addEventListener('keydown',e=>{
+ if(tab!=='light'||modal.open||e.repeat||e.target.matches?.('input,select,textarea')||!reactive(get().light.mode))return
+ pulse(physical.find(i=>(eventCode(i)||extraCodes[i]||(i>=2&&i<=13?'F'+(i-1):null))===e.code))
+})
 function lights(l){
- const mode=effect(l.mode),custom=l.mode===21
+ const mode=effect(l.mode),custom=l.mode===21,scenes=sceneSet()
+ const hint={8:'Волна расходится от нажатой клавиши.',13:'Луч проходит по ряду нажатой клавиши.',10:'Подсвечивается нажатая клавиша.'}[l.mode]
  $('aux').innerHTML=icon('sun')+'Корпус · '+finish()[0]
  on('aux',appearance)
  $('tool').innerHTML=mode.speed?'<button id="pause">'+icon('eye')+(preview?'Пауза':'Продолжить')+'</button>':'<span>'+icon('sun')+(custom?'Карта RGB':'Предпросмотр')+'</span>'
  on('pause',()=>{preview=!preview;app.render()})
  $('editor').innerHTML='<div class="twocol"><section class="panel card lightPanel">'+heading('light','Подсветка','sun')+
- '<label class="formline"><span>Эффект</span><select id="effect">'+options(modes().map(e=>[e.num,e.name]),l.mode)+'</select></label>'+
+ '<label class="formline"><span>Эффект</span><select id="effect">'+options(modes().map(e=>[e.num,e.name+([8,13].includes(e.num)?' · при нажатии':'')]),l.mode)+'</select></label>'+
+ (hint?'<p class="reaction">'+hint+' Нажмите клавишу на схеме.</p>':'')+
  (l.mode!==1?slider('brightness','Яркость',l.brightness):'')+
  (mode.speed?slider('speed','Скорость',l.speed):'')+
- (mode.color&&!custom?'<div class="swatches">'+(mode.multi?'<button data-color="0" title="Спектр" class="rainbow" aria-pressed="'+(l.color===0)+'"></button>':'')+palette.map((c,j)=>'<button title="'+c+'" style="--paint:'+c+'" aria-pressed="'+(l.color===j+1)+'" data-color="'+(j+1)+'"></button>').join('')+'</div>':'')+
+ (mode.color&&!custom?'<div class="swatches">'+(mode.multi?'<button data-color="0" title="Спектр" class="rainbow" aria-pressed="'+(l.color===0)+'"></button>':'')+palette.map((c,j)=>'<button title="'+c+'" style="--paint:'+c+'" aria-pressed="'+(l.color===j+1)+'" data-color="'+(j+1)+'"></button>').join('')+'</div><p class="hint">Встроенный эффект использует цвета прошивки.</p>':'')+
+ (custom?'<div class="caseTones"><span>Кисть · '+finish()[0]+'</span><div class="swatches">'+finish()[3].map(c=>'<button data-ink="'+c+'" title="'+c+'" style="--paint:'+c+'" aria-pressed="'+(l.brush===c)+'"></button>').join('')+'</div></div>':'')+
  (model.id===603?'<button class="textLink" id="strip">Световая полоса X60 '+icon('external')+'</button>':'')+'</section>'+
- '<section class="panel card colorsPanel"><div class="title">'+icon('spark')+'<h2>'+(customAllowed()?'Сцены Studio':'Эффекты G65 Lite')+'</h2><div class="spacer"></div>'+(custom?'<button class="textLink" id="clearPaint">Сбросить цвета</button>':'')+'</div>'+
+ '<section class="panel card colorsPanel"><div class="title">'+icon('spark')+'<h2>'+(customAllowed()?'Сцены · '+finish()[2]:'Эффекты G65 Lite')+'</h2><div class="spacer"></div>'+(custom?'<button class="textLink" id="clearPaint">Сбросить цвета</button>':'')+'</div>'+
  (customAllowed()?'<div class="scenes">'+scenes.map(([name,a,b,c],j)=>'<button title="'+name+'" aria-label="'+name+'" class="sceneBtn" data-scene="'+j+'" aria-pressed="'+(custom&&l.pattern!=='roles'&&l.scene===j)+'" style="--s1:'+a+';--s2:'+b+';--s3:'+c+'"><i></i><span>'+name+'</span></button>').join('')+'</div>'+
  (custom?'<div class="paintLine"><select id="pattern" aria-label="Рисунок">'+options([['roles','По группам'],['wave','Градиент'],['zone','Зона WASD'],['split','От центра'],['radial','Ореол'],['solid','Один цвет']],l.pattern)+'</select>'+ (l.pattern==='roles'?'<button class="rolepalette" id="palette">'+finish()[3].map(c=>'<i style="background:'+c+'"></i>').join('')+'</button>':color('a',l.a,'Основной цвет'))+(['solid','roles'].includes(l.pattern)?'':color('b',l.b,'Второй цвет'))+(l.pattern==='zone'?color('accent',l.accent,'Цвет WASD'):'')+'<div class="spacer"></div>'+color('brush',l.brush,'Цвет кисти')+'<button class="mini" id="paint">Окрасить</button></div>':'<p class="hint">Выберите сцену, чтобы перейти к поклавишной окраске.</p>'):
  '<p class="hint">Для этой модели доступны штатные эффекты. Поклавишная карта RGB в драйвере отсутствует.</p>')+'</section></div>'
  $('effect').onchange=e=>edit('light',v=>{v.mode=+e.target.value;if(effect(v.mode).color&&!effect(v.mode).multi&&!v.color)v.color=1;if(v.mode===21)v.color=0})
- for(const k of ['brightness','speed','a','b','accent','brush'])drag(k,(val,combine)=>edit('light',v=>v[k]=val,combine))
+ for(const k of ['brightness','speed','a','b','accent','brush'])drag(k,(val,combine)=>edit('light',v=>{v[k]=val;if(!['brightness','speed'].includes(k)&&!v.fixed.includes(k))v.fixed.push(k)},combine))
  document.querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>edit('light',v=>v.color=+b.dataset.color))
  document.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>edit('light',v=>{
     const j=+b.dataset.scene
-    v.scene=j;v.mode=21;v.a=scenes[j][1];v.b=scenes[j][2];v.accent=scenes[j][3];v.brush=v.accent
+    v.scene=j;v.fixed=[];v.mode=21;v.a=scenes[j][1];v.b=scenes[j][2];v.accent=scenes[j][3];v.brush=v.accent
     v.pattern=['wave','radial','split','wave','zone','radial'][j]
  }))
  if(custom){
    on('palette',appearance)
+   document.querySelectorAll('[data-ink]').forEach(b=>b.onclick=()=>edit('light',v=>{
+     v.brush=b.dataset.ink
+     if(!v.fixed.includes('brush'))v.fixed.push('brush')
+   }))
    $('pattern').onchange=e=>edit('light',v=>v.pattern=e.target.value)
    const sample=document.createElement('button')
    sample.className='icon';sample.title='Взять цвет первой выделенной клавиши'
    sample.setAttribute('aria-label',sample.title);sample.innerHTML=icon('target')
    sample.disabled=!app.selection().length
-   sample.onclick=()=>edit('light',v=>v.brush=customColor(v,app.selection()[0]))
+   sample.onclick=()=>edit('light',v=>{v.brush=customColor(tones(v),app.selection()[0]);if(!v.fixed.includes('brush'))v.fixed.push('brush')})
    $('brush').parentElement.before(sample)
    $('paint').disabled=!app.selection().length
-   on('paint',()=>edit('light',v=>app.selection().forEach(i=>v.paint[i]=v.brush)))
+   on('paint',()=>edit('light',v=>app.selection().forEach(i=>v.paint[i]=l.brush)))
    on('clearPaint',()=>{if(!Object.keys(l.paint).length){edit('light',v=>v.pattern='roles');return}
      show('Сбросить цвета','sun','<p>Можно очистить ручную окраску или восстановить палитру по назначению клавиш.</p><div class="modalfoot"><button class="btn secondary" id="removePaint">Убрать окраску</button><button class="btn primary" id="backRoles">По группам</button></div>')
      on('removePaint',()=>{close();edit('light',v=>v.paint={})})
@@ -287,12 +325,12 @@ function advanced(p){
 }
 function appearance(){
  const current=finish()
- show('Цвет клавиатуры','sun','<p>Выберите цвет корпуса. Studio запомнит его для '+model.name+' и подберёт палитру для профилей с рисунком «По группам». Ручная окраска сохранится.</p><div id="finishes"></div><p class="hint">Новая палитра появится на устройстве после записи подсветки.</p>')
+ show('Цвет клавиатуры','sun','<p>Выберите цвет корпуса. Сцены и группы клавиш подстроятся сразу. Вручную выбранные цвета сохранятся.</p><div id="finishes"></div><p class="hint">Нажмите «Сохранить», чтобы запомнить цвет корпуса для этой модели.</p>')
  finishes.forEach((f,i)=>{
    const b=document.createElement('button');b.className='finish'
    b.setAttribute('aria-pressed',f===current)
    b.innerHTML='<i style="background:'+f[1]+'"></i><strong>'+f[0]+'</strong><span>'+f[2]+'</span><div>'+f[3].map(c=>'<i style="background:'+c+'"></i>').join('')+'</div>'
-   b.onclick=()=>{safeSave('finish.'+model.id,i);close();app.render()}
+   b.onclick=()=>{close();app.setFinish(i)}
    $('finishes').append(b)
  })
 }

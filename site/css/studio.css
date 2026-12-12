@@ -195,7 +195,6 @@ input[type=range]:disabled{cursor:default}
 #state span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:22vw}
 #state svg{width:17px}
 #state .restore{color:var(--active);text-decoration:underline;text-underline-offset:3px;font-size:13px}
-#apply[aria-disabled=true]{background:var(--rail);color:var(--muted);box-shadow:none}
 /* dialogs */
 dialog{padding:0;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:23px;box-shadow:0 24px 80px #21100542;max-width:min(94vw,540px);width:100%;max-height:90dvh;overflow:auto}
 dialog::backdrop{background:#28180761;backdrop-filter:blur(4px)}
