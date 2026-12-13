@@ -8,7 +8,7 @@ import json
 import re
 from urllib.request import Request, urlopen
 
-VERSION = "3.3.0"
+VERSION = "3.3.1"
 
 
 def release_info(beta):

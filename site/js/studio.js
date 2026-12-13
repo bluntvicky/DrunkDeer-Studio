@@ -65,7 +65,8 @@ function boot(n){
  $('device').querySelector('.tag').textContent=model.layout
  $('device').title=fullName(model)+' · Выбрать модель'
  $('keyboard').setAttribute('aria-label','Клавиши '+fullName(model))
- document.title='DrunkDeer Studio · '+fullName(model)
+ const appWindow=new URLSearchParams(location.search).get('studio')==='app'||matchMedia('(display-mode: standalone)').matches
+ document.title=(appWindow?'DrunkDeer Studio — ':'DrunkDeer Studio · ')+fullName(model)
  if(saved?.drafts&&snapshot('migration'))persist()
  initBoard()
  resetEditor()

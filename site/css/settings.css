@@ -31,3 +31,13 @@
 }
 @media(max-height:780px){.scene{min-height:0}.footNav button,.utilities button{padding-block:5px}}
 @media(max-width:750px){#notifications{display:none}#consentUpdate{font-size:12px;gap:6px;padding:8px}.ddLink{font-size:13px}}
+
+.systemRow{padding:10px 0 15px;border-bottom:1px solid var(--line)}
+.systemRow:first-child{padding-top:0}
+.systemRow .ddBool{border:0;min-height:36px;padding:4px 0;font-weight:630}
+.systemRow .smallnote{margin:2px 0 0;padding-right:43px;line-height:1.5}
+.systemRow.inactive .ddBool{color:var(--muted)}
+.systemStatus{margin:14px 0 8px;padding:10px 13px;background:var(--soft);border-radius:11px;font-size:13px;color:var(--muted)}
+.systemStatus.problem{color:var(--active);background:var(--peach)}
+#systemPrefs .textLink{padding-left:0}
+@media(max-width:480px){.systemRow .smallnote{padding-right:0}}

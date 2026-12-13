@@ -7,7 +7,7 @@ import {en,t} from './language.js'
 
 const repo='https://github.com/bluntvicky/DrunkDeer-Studio'
 let editsPending=()=>false
-const current='3.3.0',read=k=>localStorage.getItem('dd31.'+k),save=(k,v)=>safeSave('dd31.'+k,v)
+const current='3.3.1',read=k=>localStorage.getItem('dd31.'+k),save=(k,v)=>safeSave('dd31.'+k,v)
 const enabled=k=>read(k)==='1',channel=()=>read('channel')==='beta'?'beta':'stable'
 const when=ms=>new Date(+ms).toLocaleString(en?'en-GB':'ru-RU',{dateStyle:'short',timeStyle:'short'})
 const on=(key,fn)=>{if($(key))$(key).onclick=fn}
@@ -81,6 +81,7 @@ function settings(){
  toggle('appearance',t('Тёмная тема','Dark theme'),document.documentElement.classList.contains('dark'))+
  toggle('reconnect',t('Подключать разрешённую клавиатуру','Reconnect authorized keyboard'),localStorage.getItem('studio.reconnect')!=='off')+
  toggle('motion',t('Уменьшить анимацию','Reduce motion'),enabled('motion'))+
+ (caps.install?item('systemPage',t('Система','System'),'sliders'):'')+
  item('openUpdates',t('Обновления','Updates'),'refresh')+
  item('backups',t('Резервные копии','Backups'),'layers')+
  item('rulesPage',t('Автопереключение','Game switching'),'target')+
@@ -94,6 +95,7 @@ function settings(){
  on('appearance',()=>{$('theme').click();settings()})
  on('reconnect',()=>{safeSave('studio.reconnect',localStorage.getItem('studio.reconnect')==='off'?'on':'off');settings()})
  on('motion',()=>{save('motion',+!enabled('motion'));document.body.classList.toggle('still',enabled('motion'));settings()})
+ on('systemPage',systemSettings)
  on('openUpdates',updates);on('backups',copies);on('rulesPage',()=>$('games').click())
  on('privacy',()=>show(t('Конфиденциальность','Privacy'),'eye',
   note(t('Профили и их копии хранятся в этом браузере. Диагностика запускается с согласия на каждый тест. Сводные результаты остаются в памяти окна.','This browser stores your profiles and backups. Measurements require permission for each session. Results stay in window memory.'))+
@@ -103,6 +105,62 @@ function settings(){
   ext('NOTICES.txt',t('Лицензии','Licenses'),'info')+ext(repo,'GitHub','star')+ext(repo+'/releases',t('История изменений','Release history'),'refresh')+
   ext('https://drunkdeer-antler.com/drunk/index.html',t('Открыть Antler на сайте производителя','Open Antler on the vendor website'),'keyboard')+
   note(t('Закройте соединение USB в Studio перед открытием другого конфигуратора.','Disconnect USB in Studio before using a different configurator.'))))
+}
+function systemSettings(){
+ show(t('Система','System'),'sliders',
+   '<div id="systemPrefs">'+
+   '<div class="systemRow">'+toggle('startup',t('Запускать вместе с Windows','Start with Windows'),false)+
+     note(t('Studio откроется при входе в твою учётную запись.','Studio opens when you sign in to your Windows account.'))+'</div>'+
+   '<div class="systemRow">'+toggle('minimized',t('Запускать в свёрнутом виде','Start minimized'),false)+
+     note(t('Только при автозапуске. Окно свернётся, а профили смогут переключаться при запуске игр.','Only applies at sign-in. Studio minimizes the window so game switching can still run.'))+'</div>'+
+   '<div class="systemRow">'+toggle('tray',t('Сворачивать в трей при закрытии','Keep Studio in the tray on close'),true)+
+     '<p class="smallnote" id="closeHint"></p></div>'+
+   '<div class="systemStatus" role="status" id="systemStatus"></div>'+
+   '<div class="ddAct"><button id="backSettings" class="textLink">'+icon('left')+t('Настройки','Settings')+'</button>'+
+   '<button class="mini" id="systemRetry" hidden>'+t('Повторить','Retry')+'</button></div></div>')
+ const root=$('systemPrefs'),status=$('systemStatus')
+ const switches=[...root.querySelectorAll('[role=switch]')]
+ let state
+ function display(){
+    for(const button of switches){
+       button.setAttribute('aria-checked',String(state[button.id]))
+       const blocked=state.other&&button.id!=='tray'||button.id==='minimized'&&!state.startup
+       button.disabled=blocked
+       button.closest('.systemRow').classList.toggle('inactive',blocked)
+    }
+    $('closeHint').textContent=state.tray?
+      t('Крестик закроет окно, но Studio останется рядом с часами. Чтобы сохранить связь с клавиатурой и переключать профили в играх, сверни окно кнопкой «−».','Closing the window keeps the local server and tray icon running. Use Minimize to keep USB and game switching active.'):
+      t('Крестик в отдельном окне завершит работу Studio и локального сервера.','Closing the standalone window also stops Studio and the local server.')
+ }
+ async function change(action='status'){
+    switches.forEach(btn=>btn.disabled=true)
+    $('systemRetry').hidden=true
+    status.classList.remove('problem')
+    status.textContent=action==='status'?t('Читаю настройки Windows…','Reading Windows settings…'):t('Сохраняю…','Saving…')
+    try{
+       const r=await fetch('/api/system',{method:'POST',headers:{'X-Studio':'desktop-3','Content-Type':'application/json'},
+          body:JSON.stringify({action,value:action==='status'?undefined:!state[action]}),signal:AbortSignal.timeout(6000)})
+       const next=await r.json()
+       if(!root.isConnected)return
+       if(next.error)throw Error(next.error)
+       if(!r.ok||!next.windows||switches.some(btn=>typeof next[btn.id]!=='boolean'))throw Error('response')
+       state=next
+       display()
+       status.textContent=state.other?t('Автозапуск уже настроен для другой копии Studio. Выключи его в той копии, чтобы выбрать эту.','Another Studio copy starts with Windows. Turn off startup there before enabling it here.'):
+         action==='status'?t('Изменения сохраняются сразу.','Changes are saved automatically.'):t('Сохранено в Windows','Saved in Windows')
+    }catch(e){
+       if(!root.isConnected)return
+       if(state)display()
+       status.classList.add('problem')
+       status.textContent=e.message==='path'?t('Для автозапуска нужен более короткий путь к Studio.','Use a shorter path to Studio for Windows startup.'):
+          t('Не удалось получить подтверждение от Windows. Проверь настройки ещё раз.','Windows did not confirm these settings. Check them again.')
+       $('systemRetry').hidden=false
+    }
+ }
+ for(const button of switches)button.onclick=()=>change(button.id)
+ on('systemRetry',()=>change())
+ on('backSettings',settings)
+ change()
 }
 async function request(action,version){
  const r=await fetch('/api/update',{method:'POST',headers:{'X-Studio':'desktop-3','Content-Type':'application/json'},body:JSON.stringify({action,channel:channel(),version}),cache:'no-store',signal:AbortSignal.timeout(action==='check'?85000:380000)})
@@ -226,7 +284,11 @@ export function initSettings(app){
    for(const [ms,body] of history){const p=document.createElement('p');p.textContent=when(ms)+' · '+body;$('recent').append(p)}
    if(!history.length)$('recent').textContent=t('Пока нет уведомлений','No notifications yet')
  })
- request('status').then(data=>{caps=data;if(modal.open&&$('checkNow'))updates()}).catch(()=>{})
+ request('status').then(data=>{
+   caps=data
+   if(modal.open&&$('checkNow'))updates()
+   if(modal.open&&$('lang')&&caps.install&&!$('systemPage'))settings()
+ }).catch(()=>{})
  if(read('auto')===null){
    const box=document.createElement('div')
    box.id='consentUpdate'
@@ -239,5 +301,5 @@ export function initSettings(app){
  scheduled();setInterval(scheduled,15*60000)
  if(location.hash==='#updates'){updates();historyReplace()}
 }
-function historyReplace(){window.history.replaceState(null,'',location.pathname)}
+function historyReplace(){window.history.replaceState(null,'',location.pathname+location.search)}
 

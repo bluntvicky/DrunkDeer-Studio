@@ -146,9 +146,177 @@ pub fn active_basename() -> Option<String> {
             .map(|n| n.to_string_lossy().into_owned())
     }
 }
-pub fn open(web: bool) {
-    open_page(web, URL)
+// The hidden tray window is our single-instance endpoint for this desktop.
+// Never treat another service listening on our port as an instance of Studio.
+const CLASS: &str = "DrunkDeerStudio3";
+const ACTIVATE: u32 = 0x8002;
+const WATCH: usize = 71;
+const WM_TIMER: u32 = 0x113;
+const SW_RESTORE: i32 = 9;
+const SW_SHOWMINNOACTIVE: i32 = 7;
+
+#[link(name = "user32")]
+extern "system" {
+    fn FindWindowExW(parent: H, after: H, class: *const u16, title: *const u16) -> H;
+    fn PostMessageW(hwnd: H, msg: u32, w: usize, l: isize) -> i32;
+    fn AllowSetForegroundWindow(pid: u32) -> i32;
+    fn GetWindowTextW(hwnd: H, text: *mut u16, len: i32) -> i32;
+    fn IsWindow(hwnd: H) -> i32;
+    fn IsIconic(hwnd: H) -> i32;
+    fn ShowWindowAsync(hwnd: H, command: i32) -> i32;
+    fn SetTimer(hwnd: H, id: usize, ms: u32, callback: usize) -> usize;
+    fn KillTimer(hwnd: H, id: usize) -> i32;
 }
+fn pid(hwnd: H) -> u32 {
+    let mut id = 0;
+    unsafe {
+        GetWindowThreadProcessId(hwnd, &mut id);
+    }
+    id
+}
+pub fn activate_running() -> bool {
+    let name = wide(CLASS);
+    for _ in 0..15 {
+        let hwnd = unsafe { FindWindowExW(0, 0, name.as_ptr(), name.as_ptr()) };
+        if hwnd != 0 {
+            if env::args().any(|a| a == "--autostart") {
+                return true;
+            }
+            let owner = pid(hwnd);
+            if owner == 0 {
+                return false;
+            }
+            unsafe {
+                AllowSetForegroundWindow(owner);
+                return PostMessageW(
+                    hwnd,
+                    ACTIVATE,
+                    usize::from(env::args().any(|a| a == "--web")),
+                    0,
+                ) != 0;
+            }
+        }
+        // A simultaneous launch can bind before it registers the tray window.
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
+    false
+}
+
+// Only the dedicated --app page uses the em dash marker. Ordinary tabs keep
+// their regular title. Inspect Chromium captions only while locating our UI.
+fn app_window() -> H {
+    let class = wide("Chrome_WidgetWin_1");
+    let mut h = 0;
+    let mut text = [0u16; 256];
+    loop {
+        h = unsafe { FindWindowExW(0, h, class.as_ptr(), null()) };
+        if h == 0 {
+            return 0;
+        }
+        let n = unsafe { GetWindowTextW(h, text.as_mut_ptr(), text.len() as i32) };
+        if n > 0 && String::from_utf16_lossy(&text[..n as usize]).contains("DrunkDeer Studio — ")
+        {
+            return h;
+        }
+    }
+}
+
+#[derive(Default)]
+struct AppWindow {
+    hwnd: H,
+    owner: u32,
+    pending: Option<std::time::Instant>,
+    minimize: bool,
+    resuming: bool,
+}
+thread_local! {
+    static APP: std::cell::RefCell<AppWindow> = Default::default();
+}
+impl AppWindow {
+    fn alive(&self) -> bool {
+        self.hwnd != 0 && unsafe { IsWindow(self.hwnd) != 0 } && pid(self.hwnd) == self.owner
+    }
+    fn track(&mut self, host: H, minimize: bool) {
+        self.hwnd = 0;
+        self.pending = Some(std::time::Instant::now());
+        self.minimize = minimize;
+        self.resuming = false;
+        unsafe {
+            SetTimer(host, WATCH, 300, 0);
+        }
+    }
+    fn attach(&mut self, host: H, window: H) {
+        self.hwnd = window;
+        self.owner = pid(window);
+        self.pending = None;
+        unsafe {
+            if self.minimize {
+                ShowWindowAsync(window, SW_SHOWMINNOACTIVE);
+            }
+            SetTimer(host, WATCH, 750, 0);
+        }
+        self.minimize = false;
+    }
+    fn tick(&mut self, host: H) {
+        if self.alive() {
+            return;
+        }
+        if let Some(start) = self.pending {
+            let h = app_window();
+            if h != 0 {
+                self.attach(host, h);
+                return;
+            }
+            if start.elapsed().as_secs() < 30 {
+                return;
+            }
+            self.pending = None;
+        }
+        unsafe {
+            KillTimer(host, WATCH);
+        }
+        if self.hwnd != 0 && !crate::system::keep_in_tray() {
+            unsafe {
+                PostQuitMessage(0);
+            }
+        }
+        self.hwnd = 0;
+    }
+    fn show(&mut self, host: H, minimize: bool) {
+        let h = if self.alive() {
+            self.hwnd
+        } else {
+            app_window()
+        };
+        if h != 0 {
+            self.minimize = false;
+            self.attach(host, h);
+            unsafe {
+                if IsIconic(h) != 0 {
+                    ShowWindowAsync(h, SW_RESTORE);
+                }
+                SetForegroundWindow(h);
+            }
+        } else if self
+            .pending
+            .is_some_and(|start| !self.resuming || start.elapsed().as_secs() < 2)
+        {
+            // A second click while Chromium loads should reveal the same window.
+            self.minimize = false;
+        } else {
+            self.track(host, minimize);
+            open_page(false, &format!("{URL}?studio=app"));
+        }
+    }
+}
+fn open(host: H, web: bool) {
+    if web {
+        open_page(true, URL)
+    } else {
+        APP.with(|app| app.borrow_mut().show(host, false));
+    }
+}
+
 fn open_page(web: bool, url: &str) {
     for exe in [
         "Google/Chrome/Application/chrome.exe",
@@ -197,9 +365,17 @@ unsafe fn notify(hwnd: H, op: u32) -> bool {
     Shell_NotifyIconW(op, &mut n) != 0
 }
 unsafe extern "system" fn window(hwnd: H, msg: u32, w: usize, l: isize) -> isize {
+    if msg == ACTIVATE {
+        open(hwnd, w == 1);
+        return 0;
+    }
+    if msg == WM_TIMER && w == WATCH {
+        APP.with(|app| app.borrow_mut().tick(hwnd));
+        return 0;
+    }
     if msg == 0x8001 {
         if l == 0x203 {
-            open(false)
+            open(hwnd, false)
         }
         if l == 0x205 {
             let menu = CreatePopupMenu();
@@ -226,8 +402,8 @@ unsafe extern "system" fn window(hwnd: H, msg: u32, w: usize, l: isize) -> isize
             let cmd = TrackPopupMenu(menu, 0x102, pt.x, pt.y, 0, hwnd, 0);
             DestroyMenu(menu);
             match cmd {
-                1 => open(false),
-                2 => open(true),
+                1 => open(hwnd, false),
+                2 => open(hwnd, true),
                 3 => {
                     PAUSE.store(!paused, Ordering::SeqCst);
                     notify(hwnd, 1);
@@ -248,7 +424,7 @@ unsafe extern "system" fn window(hwnd: H, msg: u32, w: usize, l: isize) -> isize
 pub fn tray() -> Result<(), String> {
     unsafe {
         let instance = GetModuleHandleW(null());
-        let name = wide("DrunkDeerStudio3");
+        let name = wide(CLASS);
         let class = WndClass {
             style: 0,
             proc: window,
@@ -282,6 +458,23 @@ pub fn tray() -> Result<(), String> {
             return Err("Не удалось добавить значок в область уведомлений.".into());
         }
         let restart = RegisterWindowMessageW(wide("TaskbarCreated").as_ptr());
+        if env::args().any(|a| a == "--resume") {
+            // The updater reloads its existing window, which may take a few seconds.
+            APP.with(|app| {
+                let mut app = app.borrow_mut();
+                app.track(h, false);
+                // Updates can originate from an ordinary tab without a managed window.
+                app.resuming = true;
+            });
+        } else if !env::args().any(|a| a == "--no-browser") {
+            if env::args().any(|a| a == "--web") {
+                open(h, true)
+            } else {
+                let minimized = env::args().any(|a| a == "--autostart")
+                    && env::args().any(|a| a == "--minimized");
+                APP.with(|app| app.borrow_mut().show(h, minimized));
+            }
+        }
         let mut msg = zeroed();
         while GetMessageW(&mut msg, 0, 0, 0) > 0 {
             if msg.id == restart {
@@ -316,4 +509,63 @@ pub fn system_tool(name: &str) -> Result<std::path::PathBuf, &'static str> {
         return Err("system");
     }
     Ok(Path::new(&String::from_utf16_lossy(&path[..len])).join(name))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[link(name = "user32")]
+    extern "system" {
+        fn PeekMessageW(msg: *mut Msg, hwnd: H, min: u32, max: u32, remove: u32) -> i32;
+        fn DestroyWindow(hwnd: H) -> i32;
+        fn UnregisterClassW(name: *const u16, instance: H) -> i32;
+    }
+
+    // Test the same Windows message path as a second shortcut launch, without
+    // opening a browser, installing a tray icon, or contacting a running copy.
+    #[test]
+    fn shortcut_activation_message() {
+        unsafe {
+            let name = wide(CLASS);
+            if FindWindowExW(0, 0, name.as_ptr(), name.as_ptr()) != 0 {
+                return;
+            }
+            let instance = GetModuleHandleW(null());
+            let class = WndClass {
+                style: 0,
+                proc: DefWindowProcW,
+                cls_extra: 0,
+                wnd_extra: 0,
+                instance,
+                icon: 0,
+                cursor: 0,
+                brush: 0,
+                menu: null(),
+                name: name.as_ptr(),
+            };
+            assert_ne!(RegisterClassW(&class), 0);
+            let host = CreateWindowExW(
+                0,
+                name.as_ptr(),
+                name.as_ptr(),
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                instance,
+                0,
+            );
+            assert_ne!(host, 0);
+            assert!(activate_running());
+            let mut msg = zeroed();
+            assert_ne!(PeekMessageW(&mut msg, host, ACTIVATE, ACTIVATE, 1), 0);
+            assert_eq!(msg.id, ACTIVATE);
+            assert_eq!(msg.w, 0);
+            DestroyWindow(host);
+            UnregisterClassW(name.as_ptr(), instance);
+        }
+    }
 }

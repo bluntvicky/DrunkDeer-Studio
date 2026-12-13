@@ -9,6 +9,7 @@ use std::{
 };
 #[cfg(windows)]
 mod desktop;
+mod system;
 mod update;
 include!(concat!(env!("OUT_DIR"), "/site.rs"));
 static PAUSE: AtomicBool = AtomicBool::new(false);
@@ -77,14 +78,23 @@ fn serve(sock: TcpStream) -> io::Result<()> {
     if !host {
         return bad();
     }
-    if matches!(path, "/api/desktop" | "/api/update") && method == "POST" {
-        if !origin || !bridge || size > 6000 {
+    if matches!(path, "/api/desktop" | "/api/update" | "/api/system") && method == "POST" {
+        if size > 6000 {
             return bad();
         }
         let mut buf = vec![0; size];
+        // Drain the bounded body even on origin errors. On Windows closing a
+        // socket with unread data can reset the connection before the 403 arrives.
         input.read_exact(&mut buf)?;
-        if path == "/api/update" {
-            let body = update::api(&buf);
+        if !origin || !bridge {
+            return bad();
+        }
+        if path == "/api/update" || path == "/api/system" {
+            let body = if path == "/api/update" {
+                update::api(&buf)
+            } else {
+                system::api(&buf)
+            };
             return reply(&sock, "200 OK", "application/json", body.as_bytes(), false);
         }
         let names = String::from_utf8_lossy(&buf);
@@ -160,7 +170,19 @@ fn run() -> Result<(), String> {
     if env::args().any(|a| a == "--resume") {
         thread::sleep(Duration::from_millis(1400));
     }
-    let server=TcpListener::bind(ADDRESS).map_err(|_|format!("Порт 17876 уже занят. Если Studio запущена, откройте {URL} или используйте значок в трее."))?;
+    let server = match TcpListener::bind(ADDRESS) {
+        Ok(listener) => listener,
+        Err(err) => {
+            #[cfg(windows)]
+            if err.kind() == io::ErrorKind::AddrInUse
+                && !env::args().any(|a| a == "--server-only")
+                && desktop::activate_running()
+            {
+                return Ok(());
+            }
+            return Err(format!("Не удалось открыть локальный адрес {URL}. Проверь, свободен ли порт 17876. ({err})"));
+        }
+    };
     #[cfg(windows)]
     {
         if env::args().any(|a| a == "--server-only") {
@@ -168,9 +190,6 @@ fn run() -> Result<(), String> {
             return Ok(());
         }
         thread::spawn(move || listen(server));
-        if !env::args().any(|a| a == "--no-browser") {
-            desktop::open(env::args().any(|a| a == "--web"))
-        }
         desktop::tray()?;
     }
     #[cfg(not(windows))]
