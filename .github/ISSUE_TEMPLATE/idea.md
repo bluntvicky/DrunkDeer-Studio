@@ -1,11 +1,12 @@
 ---
-name: Идея / Feature request
-about: Suggest a feature or a preset
-title: "[Idea] "
+name: Есть идея / Suggest an idea
+about: Предложи улучшение, подсветку или игровой профиль. / Suggest a feature, lighting style or preset.
+title: ""
 ---
 
-### Use case / Когда это нужно
+### Чего тебе сейчас не хватает? / What would make Studio easier to use?
 
-### Proposed behavior / Как это должно работать
+### Как ты представляешь это в Studio? / How would you like it to work?
 
-### Device or game / Клавиатура или игра
+Можно привести пример из игры или описать, какие клавиши ты используешь чаще всего.
+An example from a game or the keys you use most often would help.

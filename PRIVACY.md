@@ -1,15 +1,46 @@
-# Приватность / Privacy
+# Что Studio знает о тебе
 
-Studio слушает только 127.0.0.1 на порту 17876. Профили, сохранённые сцены, до 12 недавних и 12 избранных цветов, правила игр, выбор корпуса и до десяти резервных копий находятся в данных браузера этого адреса. Синхронизации с аккаунтом и отправки статистики разработчику нет. В браузере можно удалить данные сайта. Это также удалит локальные копии и настройки.
+[English](#english) · [Руководство](README.ru.md)
 
-Во время живого предпросмотра Studio сохраняет в браузере исходный профиль, выбранные разделы, код модели и версию прошивки для восстановления после обрыва связи. Запись удаляется после сохранения, успешного возврата или явного отказа от возврата. Черновики новых правок не сохраняются при закрытии окна. Быстрый монитор хода включается на пять минут после согласия, работает только в активном окне и очищает показания при остановке.
+Для Studio не нужен аккаунт. Приложение не отправляет разработчику статистику, профили или результаты тестов.
 
-При включённой автоматике или замере по списку игр приложение сопоставляет исполняемый файл активного окна с правилами. В интерфейс передаётся номер совпавшего правила. Никакой системный перехватчик клавиатуры не устанавливается. Монитор использует USB-отчёты глубины по каждой клавише. Каждый сеанс требует согласия. Сводные данные в памяти окна не содержат последовательности введённых символов. В режиме всех программ учитываются нажатия в других окнах. Периодическое определение игры может давать погрешности. Останови измерение до ввода секретных данных.
+## Где мои настройки?
 
-Проверка обновлений вручную или после включения ежедневной проверки обращается к GitHub. GitHub получает обычные сетевые данные, включая IP-адрес. Профили и результаты измерений не передаются. Кнопки обратной связи открывают внешний сайт. Публикации в Issues общедоступны.
+**На этом компьютере.** Локальный сервер доступен только по адресу `127.0.0.1:17876`. Браузер хранит для этого адреса профили, сцены, цвет корпуса, правила переключения игр, до 12 недавних и 12 избранных цветов и до десяти резервных копий. Если открыть другой браузер или другой профиль, список может оказаться пустым.
 
-Live preview stores a recovery copy of the Studio baseline, selected sections, device model code and firmware version in browser site data. Saving, restoring or explicitly dismissing recovery removes it. New unsaved edits are discarded when closing the window. The five-minute travel monitor requires consent, pauses outside the focused window and clears readings when stopped.
+Перед очисткой данных сайта экспортируй важные профили в JSON. Очистка удалит и резервные копии. Настройки запуска и закрытия хранятся отдельно в Windows для твоей учётной записи. Управлять ими можно в разделе «Настройки → Система».
 
-Studio binds to localhost only. Browser site data stores profiles, custom scenes, up to 12 recent colors and 12 favorites, game rules, preferences and up to ten snapshots. Clearing site data removes those copies. There is no account sync or developer telemetry. When requested, the desktop component compares the foreground executable with game rules and returns a matching index. It does not install system keyboard hooks. USB sensor sessions require explicit consent each time. In-memory summaries do not record text or keystroke sequences. Background measurement may count other windows. Stop before typing sensitive data.
+## Что будет с несохранёнными изменениями?
 
-Manual checks and opt-in daily checks contact GitHub, which receives standard network information such as the IP address. No profiles or diagnostic results are sent. Feedback links open GitHub. Content you submit to public issues is public.
+Пока включён живой режим, Studio хранит в браузере исходный профиль, выбранные разделы, код модели и версию прошивки. Это помогает вернуть настройки после обрыва USB. Запись исчезает, когда ты сохраняешь результат, успешно возвращаешь настройки или явно отказываешься от восстановления. Новые несохранённые правки при закрытии окна теряются.
+
+## Когда Studio видит нажатия?
+
+Монитор хода и фоновая диагностика получают данные о глубине нажатия по USB. Для каждого сеанса нужно твоё согласие. Монитор хода работает до пяти минут, при потере фокуса ставится на паузу и очищает показания после остановки.
+
+Фоновый тест длится от 5 до 120 минут. В памяти окна остаются сводные показатели. Studio не устанавливает системный перехватчик клавиатуры и не сохраняет текст или последовательность нажатий. Если выбраны все программы, в статистику попадут и нажатия в других окнах. **Перед вводом пароля останови тест.**
+
+## Как Studio узнаёт, что я запустил игру?
+
+При автоматическом переключении или тесте по списку игр Studio сравнивает имя исполняемого файла активного окна с твоими правилами. Редактор получает номер совпавшего правила. При быстром переходе между окнами возможны пропуски.
+
+Чтобы при повторном запуске показать уже открытый редактор, Studio ищет своё окно среди окон Chrome и Edge по заголовку. Заголовки не записываются и никуда не отправляются.
+
+## Когда нужен интернет?
+
+Когда ты сам проверяешь обновления или разрешаешь ежедневную проверку, Studio обращается к GitHub. GitHub видит обычные данные соединения, включая IP-адрес. Ссылки поддержки открывают внешний сайт. Всё, что ты опубликуешь в Issues, увидят другие люди. Перед отправкой скриншота проверь, нет ли на нём личных данных.
+
+<a id="english"></a>
+# Privacy in Studio
+
+Studio works without an account. There is no developer telemetry.
+
+**Where are my settings?** The server listens only on `127.0.0.1:17876`. Your browser stores profiles, scenes, case finish, game rules, up to 12 recent colors, 12 favorites and ten backups for that address. Export important profiles before clearing site data. Clearing it also removes backups. Windows keeps startup and tray preferences separately for your user account.
+
+**What happens if I lose the connection?** Live preview keeps a recovery copy in browser storage with the original profile, selected sections, device model code and firmware version. Saving, successfully restoring or explicitly dismissing recovery removes it. Unsaved edits are lost when you close the editor.
+
+**When does Studio see key presses?** Travel monitoring and diagnostics read per-key depth over USB with permission for each session. The five-minute monitor pauses when the window loses focus and clears readings when stopped. Timed tests run for 5–120 minutes. Summaries stay in window memory. Studio does not install system keyboard hooks or store typed text or keystroke sequences. The all-apps option counts presses in other windows. Stop before typing passwords.
+
+**How does Studio find a game?** Game switching and game-specific tests compare the foreground executable name with your rules and return the matching rule number to the editor. Fast window changes can be missed. To bring back an open editor, Studio looks for its window by checking Chromium window titles locally. Titles are neither saved nor sent.
+
+**When does Studio go online?** Manual and optional daily update checks contact GitHub, which sees normal connection details including your IP address. Profiles and test results stay on your computer. Feedback links open GitHub. Public issues are visible to everyone, so check screenshots for personal details before posting.

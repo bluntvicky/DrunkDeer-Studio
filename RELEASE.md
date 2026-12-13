@@ -1,14 +1,27 @@
-DrunkDeer Studio 3.3.0 · Windows x64
+## Studio 3.3.1 для Windows
 
-- Подсказки теперь рядом с настройками. Наведите курсор на «?», нажмите для закрепления или коснитесь значка. Esc закрывает подсказку.
-- В «Чувствительности» можно увидеть, когда клавиша срабатывает, отпускается и срабатывает повторно. В «Режимах» откройте «?» рядом с RT Plus и сравните Last Win и RDT. Примеры не меняют профиль, не запускают датчики и не отправляют команды клавиатуре.
-- Панель «Пары клавиш» появляется при выборе режима RT Plus. При выключении пары сохраняются. Дополнительные параметры зависят от модели и прошивки. Для Turbo и RT Plus добавлены предупреждения.
-- Исправлено сохранение порогов RDT при редактировании той же пары в режиме Last Win на поддерживаемых моделях.
+Теперь можно выбрать, откуда открывать Studio и как она будет запускаться вместе с Windows.
 
-[Подсказка RT Plus](https://github.com/bluntvicky/DrunkDeer-Studio/blob/v3.3.0/docs/modes-help-ru.png) · [Установщик](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v3.3.0/DrunkDeer-Studio-Setup-x64.exe) · [Portable ZIP](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v3.3.0/DrunkDeer-Studio-Portable-x64.zip)
+**Хочешь ярлык на рабочем столе?** Если Studio уже установлена, нажми правой кнопкой на её значок рядом с часами и выбери «Выйти из Studio». [Скачай установщик](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v3.3.1/DrunkDeer-Studio-Setup-x64.exe), оставь прежнюю папку и на шаге «Дополнительные параметры» отметь рабочий стол, меню «Пуск» или оба варианта. Удалять прежнюю версию не нужно.
+
+- В **«Настройки → Система»** можно включить автозапуск, запуск свёрнутым и выбрать, что произойдёт при закрытии окна. Автозапуск по умолчанию выключен.
+- Повторный запуск через ярлык возвращает открытое окно Studio. Если оно закрыто, а значок остался в трее, редактор откроется снова.
+- При обновлении автозапуск сохраняется. Новый установщик также обновляет программу удаления, которая уберёт ярлыки Studio и её запись автозапуска.
+
+Обновление из приложения заменяет только саму Studio. Оно не создаст ярлыков и не откроет окно с предложением их добавить. Для ярлыков и новой программы удаления один раз запусти установщик.
+
+**Играешь с автопереключением профилей?** Сверни окно кнопкой «−». Крестик закрывает редактор, а для USB и смены профилей он нужен.
+
+[Руководство со скриншотами](https://github.com/bluntvicky/DrunkDeer-Studio/blob/v3.3.1/README.ru.md) · [Версия без установки](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v3.3.1/DrunkDeer-Studio-Portable-x64.zip)
 
 ---
 
-Hover or focus **?** for contextual help. Click or tap to pin it and press Escape to close. Replay a Rapid Trigger example or compare Last Win and RDT without changing a profile, reading sensors or sending USB commands. Key pairs appear when RT Plus is enabled. Disabling it preserves the pairs. Editing a pair in Last Win now keeps its RDT thresholds on supported models.
+## Studio 3.3.1 for Windows
 
-USB tests used simulated devices. Update metadata is signed with Ed25519. Windows executables do not have an Authenticode certificate.
+Choose your desktop and Start menu shortcuts during setup. If you already use Studio, quit through the tray icon, [run the installer](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v3.3.1/DrunkDeer-Studio-Setup-x64.exe) in the same folder and pick your shortcuts under **Additional options**. This also updates the uninstaller. An in-app update replaces only the app and won't prompt you to create shortcuts.
+
+In **Settings → System**, choose whether Studio should start at sign-in, start minimized or stay in the tray when you close the editor. Startup is off by default. Updates keep your choice. The new uninstaller removes Studio's shortcuts and startup entry.
+
+Opening a shortcut again brings back the editor. Use **Minimize** during games to keep USB and profile switching active.
+
+[English guide](https://github.com/bluntvicky/DrunkDeer-Studio/blob/v3.3.1/README.en.md) · [Portable ZIP](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v3.3.1/DrunkDeer-Studio-Portable-x64.zip)

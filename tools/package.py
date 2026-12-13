@@ -43,8 +43,11 @@ def package(binary, signing_key):
     run(nsis, "/V2" if os.name == "nt" else "-V2", "installer.nsi")
     with zipfile.ZipFile(OUT/PORTABLE, "w", zipfile.ZIP_DEFLATED, compresslevel=8) as z:
         z.write(OUT/APP, APP)
-        for f in ["README.md","README.ru.md","LICENSE","site/NOTICES.txt","PRIVACY.md"]:
-            z.write(ROOT/f,Path(f).name)
+        for f in ["README.md", "README.ru.md", "README.en.md", "LICENSE", "site/NOTICES.txt",
+                  "site/fonts/Onest-LICENSE.txt", "PRIVACY.md", "SECURITY.md", "PUBLISH.md"]:
+            z.write(ROOT/f, f)
+        for screenshot in sorted((ROOT / "docs").glob("*.png")):
+            z.write(screenshot, screenshot.relative_to(ROOT))
     files = [OUT/name for name in [APP, PORTABLE, SETUP]]
     manifest = {
         "project":REPO, "target":"windows-x64", "version":VERSION,

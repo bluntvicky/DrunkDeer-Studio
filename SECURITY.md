@@ -1,7 +1,30 @@
+# Как пользоваться Studio безопасно
+
+[English](#english) · [Что хранится на компьютере](PRIVACY.md)
+
+Скачивай Studio из [релизов этого проекта](https://github.com/bluntvicky/DrunkDeer-Studio/releases). Установи её в свою папку Windows, куда другие пользователи не могут записывать файлы. Перед первой записью на клавиатуру сохрани текущие настройки в Antler и закрой остальные конфигураторы.
+
+## Как проверяется обновление
+
+Studio обращается к репозиторию `bluntvicky/DrunkDeer-Studio` и проверяет подпись файла `update.json` открытым ключом из `update-key.hex`. Затем сверяет проект, версию, платформу, размер и SHA-256 файла программы. После успешной проверки приложение предлагает перезапуск. Текст описания релиза отображается как обычный текст.
+
+Подпись Ed25519 защищает сведения об обновлении, включая контрольные суммы установщика и архива ZIP. У исполняемых файлов пока нет подписи Windows Authenticode. При откате Studio использует предыдущий EXE и контрольную сумму из той же папки. Поэтому важно, кто может менять в ней файлы.
+
+## Кто может обратиться к локальному серверу
+
+Сервер Rust принимает соединения только на этом компьютере. Он проверяет заголовок Host, а для команд интерфейса также проверяет Origin и специальный заголовок Studio. Программы, уже запущенные с твоими правами, могут отправлять локальные запросы. Не открывай доступ к серверу через интернет.
+
+## Нашёл уязвимость?
+
+Свяжись с владельцем проекта приватно. Укажи версию Studio, что случилось и как это повторить на тестовом устройстве. Не публикуй в Issues закрытые ключи, личные данные, журналы с именами пользователей или содержимое ввода.
+
+<a id="english"></a>
 # Security
 
-Run only one instance from a directory owned by your Windows user. Back up the keyboard before trying writes. The local Rust HTTP server validates the Host and restricts POST calls to the loopback origin with a custom header. This is not a security boundary against other software already running as your user.
+Download from [this project's releases](https://github.com/bluntvicky/DrunkDeer-Studio/releases), keep Studio in a folder only you can write to, and back up your keyboard before the first write.
 
-The Windows updater requests release metadata from the fixed GitHub project. It checks Ed25519 over the exact update.json bytes and checks the signed target, version, byte count and SHA-256 before replacing the local EXE. The key pin is update-key.hex. Release notes are rendered as text. The executable and installer have no Windows Authenticode signature. The installer and portable ZIP have hashes in the signed manifest. The local rollback uses a previous EXE and local digest, so keep its directory private.
+**How updates are checked.** Studio reads release information from `bluntvicky/DrunkDeer-Studio`. It verifies the Ed25519 signature over the exact bytes of `update.json` using the public key in `update-key.hex`, then checks the project, target, version, byte count and SHA-256 before replacing the EXE. Release notes are displayed as plain text. The signed manifest includes hashes for the installer and portable ZIP. The Windows files do not have Authenticode signatures. Rollback uses the previous EXE and a local digest. Protect the folder containing both.
 
-Report security problems privately to the repository owner. Do not post private keys, identifying logs or sensitive keyboard data in public issues. Release maintainers should restrict tag creation and changes to workflows. Loss of the signing key requires a manually distributed build with a new trust anchor.
+**Local access.** The Rust server listens only on loopback. It checks Host and requires the local origin and a custom header for interface commands. Software already running as your Windows user can send local requests. Keep the server off the public internet.
+
+**Found a vulnerability?** Contact the maintainer privately with the Studio version, what happened and steps to reproduce it on a test device. Keep keys, identifying logs and sensitive keyboard data out of public issues.

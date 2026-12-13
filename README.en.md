@@ -1,0 +1,114 @@
+# Getting started with DrunkDeer Studio
+
+[Download Studio](https://github.com/bluntvicky/DrunkDeer-Studio/releases/latest) · [Руководство на русском](README.ru.md) · [Ask for help](https://github.com/bluntvicky/DrunkDeer-Studio/issues/new/choose)
+
+Start with a game you know. If you often use Space and ZXC in a MOBA, try giving them a shared color and a lighter touch. You can try the layout and colors on screen before you connect a keyboard.
+
+![Lighting for a game profile on the A75](docs/studio-en.png)
+
+## Install Studio on Windows
+
+On Windows 10 or 11 x64, run the [installer](https://github.com/bluntvicky/DrunkDeer-Studio/releases/latest/download/DrunkDeer-Studio-Setup-x64.exe). On **Additional options**, choose a desktop shortcut, a Start menu shortcut, both or neither. Both boxes start checked. Starting at sign-in is optional and off by default. You can install for your account without administrator rights.
+
+**Already using Studio?** Right-click its icon next to the clock, choose **Выйти из Studio** (Quit Studio), then run the installer in your existing folder. This lets you change your shortcuts and updates the uninstaller. An in-app update replaces the app itself and leaves your shortcuts alone.
+
+To try Studio without installing, extract the [portable ZIP](https://github.com/bluntvicky/DrunkDeer-Studio/releases/latest/download/DrunkDeer-Studio-Portable-x64.zip) into a folder you own and open `DrunkDeer-Studio.exe`. Download from the project's releases page. The files don't have a Windows Authenticode certificate.
+
+### Choose what happens at sign-in
+
+Open **Settings → System**. Windows saves the changes immediately for your account.
+
+![Windows preferences in the dark theme](docs/windows-en.png)
+
+- **Start with Windows** opens Studio each time you sign in.
+- **Start minimized** becomes available when you turn on startup. The window loads and minimizes so game switching can work. You may briefly see it open.
+- **Keep Studio in the tray on close** keeps the local server and tray icon running after you close the editor. Switch this off if you want the close button in the standalone window to quit Studio.
+
+**Use Minimize to keep USB and game switching active.** Closing the window ends the editor session. Opening the shortcut again brings back the existing window or reopens the editor if only the tray icon is left.
+
+Prefer a tab? Open [your local Studio page](http://127.0.0.1:17876/) in Chrome or Edge while Studio is running. Use the same browser and browser profile to see your saved settings. Keep just one editor connected to USB.
+
+## Connect your keyboard
+
+1. Back up your keyboard settings in [Antler](https://drunkdeer-antler.com/drunk/index.html), then close Antler and other configurators.
+2. Click **Connect**, pick your keyboard in the browser dialog and check the model. For the A75 ISO, confirm the country.
+3. Pick your case color to see matching palettes. Studio remembers it for that model in this browser. **Ask me later** brings the question back next time. To change it, go to **Lighting → Case** and choose **Save**.
+
+| Keyboard | Layouts and firmware variants in the editor |
+| --- | --- |
+| A75 | ANSI, ISO UK, ISO FR, ISO DE, Pro, Ultra, Master |
+| G75 | ANSI, JIS |
+| G65 | Standard, Lite, M1, M2, M3 |
+| G60 | Standard, M1, M2, M3 |
+| X60 | Future |
+
+> Hardware support is experimental. Automated tests use simulated USB responses. Studio opens a local profile and can't read back your existing onboard thresholds. Each section you write replaces that section across the entire keyboard, even if you've selected just one key. Try lighting alone first.
+
+## Make a preset your own
+
+In **MOBA**, QWER, Space, ZXC and D/F start at 0.8 mm. Numbers 1–6 start at 0.9 mm. If you keep hitting Space by mistake, select it under **Sensitivity** and raise its threshold a little. You now need to press it a bit further. Try guided tuning on up to 16 selected keys to find a comfortable setting.
+
+Choose **Save** to keep changes in the current preset. A dot marks the presets you've customized. Each layout has its own profiles.
+
+| What you want to do | How to do it |
+| --- | --- |
+| Undo the latest edits | **Discard changes** returns to the last saved version. |
+| Try a variation | Choose **⋯ → Save as a copy**. This includes pending edits in the open profile. |
+| Move a profile to a different computer | Choose **⋯ → Export**. The JSON file also includes pending edits in the open profile. |
+| Start over | Confirm **⋯ → Restore original settings**. This clears your edits and custom groups in that preset. Other profiles, scenes, case finish and game rules stay as they were. Live preview applies the enabled sections of the open profile immediately. |
+
+### Add V to Space + ZXC
+
+On the main layout, **hold Ctrl and click** to select several keys. On a touchscreen, tap keys one by one.
+
+Open **Groups** above the keyboard and click the pencil next to Space + ZXC. In the group editor, just click V. Click again to remove it. Rename the group to Space + ZXCV, click **Apply**, then **Save** in the profile.
+
+The trash icon removes a group from the current profile. **Restore original group** brings back one built-in group. **Reset groups** brings back all built-in groups, including deleted ones, and keeps your custom groups. Editing a group leaves sensitivity, remaps and lighting alone.
+
+## Try a lighting style
+
+Each of the twelve styles has palettes for seven case finishes. Click a key on the layout to try the Ripple and Laser effects. Their colors come from the firmware.
+
+1. Select keys or a group and open **Brush color · RGB**. Drag across the color field to watch the layout change. To see the effect on the keyboard too, turn on **Live preview** with **Lighting** selected before opening the picker.
+2. Click a key inside the picker to sample its color, type a HEX value or enter RGB values from 0 to 255. Star a color to keep it handy.
+3. **Apply color** keeps this edit in your draft. **Cancel** or Escape restores the previous color. Click **Save** in the profile to keep the result.
+
+For a gradient, choose a direction and click a color stop to edit it. Use − and + for two to five stops, or try **Generate colors**. Saturation changes the background. Hand-painted keys keep their colors until you clear them.
+
+Choose **Save scene** to reuse the lighting. Open another profile for this layout and pick the scene in **My scenes**. The new profile keeps its own groups. Individual colors follow the key positions.
+
+G65 Lite supports firmware effects only. X60 Future has a light strip. A75 Ultra and Master knob settings require firmware 0.63 or later.
+
+## Preview changes on the keyboard
+
+After connecting, open **Live preview** next to **Save**. Start with **Lighting** alone and check which profile you'll return to. Confirming immediately applies the selected sections to the whole keyboard. You can now watch your changes as you drag the sliders. Automatic game switching pauses during preview.
+
+- **Happy with the result?** Save it. This becomes the starting point for your next edit.
+- **Changed your mind?** Choose **Discard changes**, turn off live preview or disconnect with the Studio button to restore the saved Studio settings. Switching profiles drops unsaved edits.
+- **Lost the connection?** Reconnect the same keyboard in the same browser and choose **Restore settings**. Check the physical keyboard yourself. Two devices may share a model and firmware version. On X60, undoing a strip preview turns the strip off if the saved profile had no strip mode.
+
+**Save or discard before closing.** Firmware may store changes immediately. Unplugging halfway through a write can leave partial changes. A closed window can't send the commands to undo them.
+
+## Check key travel and switch profiles by game
+
+**Travel monitor.** Under **Sensitivity**, select a key and start **Travel monitor**. With your permission it shows current and peak depth, the threshold and estimated Rapid Trigger transitions for five minutes. Firmware can behave differently. For a group, Studio shows the deepest current press. The monitor pauses outside the focused window and stops when you switch Studio tabs.
+
+**Help cards.** Hover over a **?** or focus it with Tab. Click, tap or press Enter to pin it. Escape closes it. Replay a Rapid Trigger example with the circular arrow. Reduced motion shows a still illustration. The examples use sample values and leave the keyboard alone.
+
+**RT Plus.** In **Modes**, compare Last Win and RDT in the help card. Choose a mode, Ctrl-click two keys and click **Add**. Turning RT Plus off hides up to five saved pairs. On a standard A75, enable both **Remap** and **Modes** to write RT Plus. Check the primary layer and your game's rules first. RDT thresholds vary by model. In high precision mode with RT on, zero travel may be encoded as 0.01 mm. Turbo turns off RT Plus and sensor monitoring and limits lighting.
+
+**Game switching.** Link an active Windows game to a saved profile in Settings. Automatic writing to the keyboard needs separate permission. Both choices persist. Avoid frequent switching on firmware that saves each write to memory.
+
+**Diagnostics.** Choose a duration from 5 to 120 minutes and where to count key presses. Studio asks for consent each time. The all-apps option includes activity in other windows. Stop before typing passwords. A minimized browser may miss fast presses.
+
+## Update, back up or uninstall
+
+Click the version in the sidebar to check for updates, choose Stable or Beta, or enable daily checks. Save your changes, end diagnostics, quit the game and close extra Studio windows before confirming a restart. Startup preferences carry over. To go back, open **Updates** or run the file ending in `.previous.exe`.
+
+**Settings → Backups** holds up to ten local snapshots. Restoring one turns off writing and game switching. Export important profiles as JSON before clearing browser data. Clearing it also removes the snapshots.
+
+To remove Studio, quit through the tray icon and uninstall from Windows Settings. The uninstaller included with Setup 3.3.1 and later removes the shortcuts it created and the startup entry. For portable copies or older installers, turn off startup before deleting Studio.
+
+For the web interface alone, run `python server.py`. Chrome and Edge support WebHID. The Windows executable adds game detection, sign-in preferences, the tray icon and in-app installation of updates.
+
+[Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Project home](README.md)
