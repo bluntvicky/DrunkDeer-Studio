@@ -54,4 +54,4 @@ jobs:
           set -euo pipefail
           args=()
           if [[ "$GITHUB_REF_NAME" == *-* ]]; then args+=(--prerelease); fi
-          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "DrunkDeer Studio $GITHUB_REF_NAME" --notes-file RELEASE.md "${args[@]}"
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "DrunkDeer Studio $GITHUB_REF_NAME" --notes-file docs/RELEASE.md "${args[@]}"

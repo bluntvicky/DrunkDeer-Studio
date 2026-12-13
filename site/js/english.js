@@ -569,7 +569,7 @@ export default {
   "Скопируются цвета, рисунок и параметры эффекта. Другие настройки останутся прежними.": "Colors, pattern and effect parameters will be copied. Other settings stay intact.",
   "Запустите приложение на Windows для распознавания игр. Список можно подготовить здесь.": "Launch Studio on Windows for game detection. You can prepare the rules here.",
   "Для этой модели доступны штатные эффекты. Поклавишная карта RGB в драйвере отсутствует.": "This model only supports built-in effects. Per-key RGB is unavailable.",
-  "Для работы нужен JavaScript. Запустите DrunkDeer-Studio.exe или server.py и откройте http": "JavaScript required. Start DrunkDeer-Studio.exe or server.py and open http",
+  "Для работы нужен JavaScript. Запустите DrunkDeer-Studio.exe или tools/server.py и откройте http": "JavaScript required. Start DrunkDeer-Studio.exe or tools/server.py and open http",
   "Активны функции RT Plus. Включите раздел «Режимы» и проверьте его параметры перед записью.": "RT Plus active. Enable and review Modes before writing.",
   "Импортируются параметры профиля для выбранной модели. Перед записью проверьте все вкладки.": "Importing settings for this model. Review all tabs before writing.",
   "Закройте другие конфигураторы. Не отключайте кабель. Обмен проверен только на имитации USB.": "Close other configurators and leave USB connected. Tested with simulated USB only.",

@@ -6,7 +6,7 @@ Studio is an independent fan project, unaffiliated with DrunkDeer. Choose Russia
 
 Start with a game you know. If you often use Space and ZXC in a MOBA, try giving them a shared color and a lighter touch. You can try the layout and colors on screen before you connect a keyboard.
 
-![Lighting for a game profile on the A75](docs/studio-en.png)
+![Lighting for a game profile on the A75](screenshots/studio-en.png)
 
 ## Install Studio on Windows
 
@@ -20,7 +20,7 @@ To try Studio without installing, extract the [portable ZIP](https://github.com/
 
 Open **Settings → System**. Windows saves the changes immediately for your account.
 
-![Windows preferences in the dark theme](docs/windows-en.png)
+![Windows preferences in the dark theme](screenshots/windows-en.png)
 
 - **Start with Windows** opens Studio each time you sign in.
 - **Start minimized** becomes available when you turn on startup. The window loads and minimizes so game switching can work. You may briefly see it open.
@@ -117,6 +117,6 @@ Click the version in the sidebar to check for updates, choose Stable or Beta, or
 
 To remove Studio, quit through the tray icon and uninstall from Windows Settings. The uninstaller included with Setup 3.3.1 and later removes the shortcuts it created and the startup entry. For portable copies or older installers, turn off startup before deleting Studio.
 
-For the web interface alone, run `python server.py`. Chrome and Edge support WebHID. The Windows executable adds game detection, sign-in preferences, the tray icon and in-app installation of updates.
+For the web interface alone, run `python tools/server.py`. Chrome and Edge support WebHID. The Windows executable adds game detection, sign-in preferences, the tray icon and in-app installation of updates.
 
-[Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Project home](README.md)
+[Privacy](PRIVACY.md) · [Security](../SECURITY.md) · [Project home](../README.md)

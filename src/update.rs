@@ -13,7 +13,7 @@ use std::{
 
 const CURRENT: &str = env!("CARGO_PKG_VERSION");
 const PROJECT: &str = "bluntvicky/DrunkDeer-Studio";
-const PUBLIC_KEY: &str = include_str!("../update-key.hex");
+const PUBLIC_KEY: &str = include_str!("update-key.hex");
 const BINARY: &str = "DrunkDeer-Studio.exe";
 const LIMIT: usize = 32 * 1024 * 1024;
 type Reply<T> = Result<T, &'static str>;

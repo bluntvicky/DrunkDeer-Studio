@@ -36,7 +36,7 @@ def release_info(beta):
 
 
 HOST, PORT = '127.0.0.1', 17876
-SITE = Path(__file__).resolve().with_name('site')
+SITE = Path(__file__).resolve().parents[1] / 'site'
 URL = f'http://{HOST}:{PORT}/'
 
 
@@ -99,7 +99,7 @@ class LocalFiles(SimpleHTTPRequestHandler):
 
 if __name__ == '__main__':
     if not (SITE / 'index.html').is_file():
-        sys.exit('Распакуйте архив целиком. Рядом с server.py должна быть папка site.')
+        sys.exit('Распакуйте исходный код целиком. В папке проекта должны быть каталоги site и tools.')
     try:
         with ThreadingHTTPServer((HOST, PORT), partial(LocalFiles, directory=str(SITE))) as server:
             print(f'DrunkDeer Studio   {URL}\nОткройте в Chrome или Edge. Для остановки нажмите Ctrl+C.', flush=True)

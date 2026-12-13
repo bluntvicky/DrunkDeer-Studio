@@ -26,6 +26,9 @@ try:
         raise SystemExit('Server did not start')
     for asset in ('js/settings.js','js/builtins.js','js/help.js','js/examples.js','css/help.css','js/live.js','js/lighting.js','js/picker.js','js/spectrum.js','css/lighting.css','js/trigger.js','js/protocol.js','js/english.js','js/chinese.js','fonts/Onest.ttf','images/mark.svg','NOTICES.txt'):
         assert len(urlopen(origin+'/'+asset,timeout=3).read()) > 60
+    license_text = (Path(__file__).resolve().parents[1] / "LICENSE").read_bytes()
+    with urlopen(origin + '/NOTICES.txt', timeout=3) as notices:
+        assert notices.read().startswith(license_text), "Bundled Studio license differs from LICENSE"
     for endpoint in ('update', 'system'):
         for site, code in [(origin, 200), ('https://example.org', 403)]:
             req = Request(origin+'/api/'+endpoint, data=b'{"action":"status"}',

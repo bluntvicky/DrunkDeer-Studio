@@ -87,7 +87,7 @@ assert read(UNINSTALL, "DisplayName") is None
 if sys.argv[1:] != ["--packaged"]:
     SETUP.parent.mkdir(exist_ok=True)
     shutil.copyfile(Path("target/release") / APP, SETUP.parent / APP)
-    run([r"C:\Program Files (x86)\NSIS\makensis.exe", "/V2", "installer.nsi"])
+    run([r"C:\Program Files (x86)\NSIS\makensis.exe", "/V2", "installer/installer.nsi"])
 with tempfile.TemporaryDirectory() as temp:
     folder = Path(temp) / "Studio test"
     exe = folder / APP

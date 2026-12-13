@@ -1,6 +1,6 @@
 # DrunkDeer Studio 使用指南
 
-[下载 Windows 安装程序](https://github.com/bluntvicky/DrunkDeer-Studio/releases/latest/download/DrunkDeer-Studio-Setup-x64.exe) · [免安装版](https://github.com/bluntvicky/DrunkDeer-Studio/releases/latest/download/DrunkDeer-Studio-Portable-x64.zip) · [Русский](README.ru.md) · [English](README.en.md)
+[下载 Windows 安装程序](https://github.com/bluntvicky/DrunkDeer-Studio/releases/latest/download/DrunkDeer-Studio-Setup-x64.exe) · [免安装版](https://github.com/bluntvicky/DrunkDeer-Studio/releases/latest/download/DrunkDeer-Studio-Portable-x64.zip) · [Русский](README.ru.md) · [English](README.en.md) · [项目主页](../README.md)
 
 DrunkDeer Studio 是由键盘爱好者独立开发的项目，与 DrunkDeer 官方无关。我们希望调节每个按键的灵敏度、更改灯光、为不同游戏设置配置都能更方便。Studio 在本地运行，无需注册。
 
@@ -10,7 +10,7 @@ DrunkDeer Studio 是由键盘爱好者独立开发的项目，与 DrunkDeer 官�
 
 在左下方打开 **Настройки → Язык** 或 **Settings → Language**，选择 **简体中文**。切换前请先保存更改并结束测量。
 
-![A75 键盘的灵敏度和快速触发设置](docs/studio-zh.png)
+![A75 键盘的灵敏度和快速触发设置](screenshots/studio-zh.png)
 
 ## 第一次连接
 

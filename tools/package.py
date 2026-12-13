@@ -29,24 +29,25 @@ def run(*args, **kw):
 
 def package(binary, signing_key):
     OUT.mkdir(exist_ok=True)
-    for f in ["site/js/settings.js", "server.py"]:
+    for f in ["site/js/settings.js", "tools/server.py"]:
         if ("'" + VERSION + "'") not in (ROOT / f).read_text(encoding="utf-8").replace('"', "'"):
             raise SystemExit(f"Synchronize version {VERSION} in {f}")
     if os.getenv("GITHUB_REF_TYPE") == "tag" and os.getenv("GITHUB_REF_NAME") != "v" + VERSION:
         raise SystemExit("Tag does not match Cargo.toml")
     public = run("openssl", "pkey", "-in", signing_key, "-pubout", "-outform", "DER", stdout=subprocess.PIPE).stdout
-    if public[:12].hex() != "302a300506032b6570032100" or public[12:].hex() != (ROOT/"update-key.hex").read_text().strip():
+    if public[:12].hex() != "302a300506032b6570032100" or public[12:].hex() != (ROOT/"src/update-key.hex").read_text().strip():
         raise SystemExit("Signing key does not match pinned public key")
     if binary.resolve() != (OUT/APP).resolve():
         shutil.copyfile(binary, OUT/APP)
     nsis = shutil.which("makensis") or r"C:\Program Files (x86)\NSIS\makensis.exe"
-    run(nsis, "/V2" if os.name == "nt" else "-V2", "installer.nsi")
+    run(nsis, "/V2" if os.name == "nt" else "-V2", "installer/installer.nsi")
     with zipfile.ZipFile(OUT/PORTABLE, "w", zipfile.ZIP_DEFLATED, compresslevel=8) as z:
         z.write(OUT/APP, APP)
-        for f in ["README.md", "README.ru.md", "README.en.md", "README.zh-CN.md", "LICENSE", "site/NOTICES.txt",
-                  "site/fonts/Onest-LICENSE.txt", "PRIVACY.md", "SECURITY.md", "PUBLISH.md"]:
+        for f in ["README.md", "LICENSE", "SECURITY.md", "site/NOTICES.txt", "site/fonts/Onest-LICENSE.txt",
+                  "docs/README.ru.md", "docs/README.en.md", "docs/README.zh-CN.md",
+                  "docs/PRIVACY.md", "docs/PUBLISH.md"]:
             z.write(ROOT/f, f)
-        for screenshot in sorted((ROOT / "docs").glob("*.png")):
+        for screenshot in sorted((ROOT / "docs/screenshots").glob("*.png")):
             z.write(screenshot, screenshot.relative_to(ROOT))
     files = [OUT/name for name in [APP, PORTABLE, SETUP]]
     manifest = {
