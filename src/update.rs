@@ -210,7 +210,13 @@ mod windows {
             }
             (data, digest)
         };
-        let prompt = if rollback {
+        let prompt = if crate::desktop::chinese() {
+            if rollback {
+                "是否恢复到上一个版本的 Studio？".to_owned()
+            } else {
+                format!("是否安装 Studio {version} 并重新启动应用？")
+            }
+        } else if rollback {
             "Вернуться к предыдущей сборке Studio? / Restore the previous Studio build?".to_owned()
         } else {
             format!("Установить Studio {version} и перезапустить приложение? / Install Studio {version} and restart?")

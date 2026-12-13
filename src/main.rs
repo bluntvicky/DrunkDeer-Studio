@@ -55,6 +55,10 @@ fn serve(sock: TcpStream) -> io::Result<()> {
     let mut host = false;
     let mut bridge = false;
     let mut origin = false;
+    #[cfg(windows)]
+    let mut hold = None;
+    #[cfg(windows)]
+    let mut appearance = None;
     let mut size = 0;
     loop {
         let mut line = String::new();
@@ -69,6 +73,10 @@ fn serve(sock: TcpStream) -> io::Result<()> {
                 "host" => host = v.trim() == ADDRESS,
                 "origin" => origin = v.trim() == URL.trim_end_matches('/'),
                 "x-studio" => bridge = v.trim() == "desktop-3",
+                #[cfg(windows)]
+                "x-studio-hold" => hold = v.trim().parse::<usize>().ok().filter(|i| *i < 40),
+                #[cfg(windows)]
+                "x-studio-menu" => appearance = Some(v.trim().to_owned()),
                 "content-length" => size = v.trim().parse::<usize>().unwrap_or(9999),
                 _ => (),
             }
@@ -108,10 +116,20 @@ fn serve(sock: TcpStream) -> io::Result<()> {
         #[cfg(not(windows))]
         let active = None;
         let index = basename_index(&names, active);
-        let data = format!(
-            "{{\"windows\":{},\"paused\":{paused},\"index\":{index}}}",
-            cfg!(windows)
-        );
+        #[cfg(windows)]
+        let running = {
+            if let Some(style) = appearance {
+                desktop::set_appearance(&style);
+            }
+            // Only check the selected rule after the game loses focus.
+            hold.filter(|&i| !paused && index != i as i32)
+                .and_then(|i| names.split(',').nth(i))
+                .filter(|s| s.len() <= 110 && s.to_ascii_lowercase().ends_with(".exe"))
+                .and_then(desktop::game_running)
+        };
+        #[cfg(not(windows))]
+        let running: Option<bool> = None;
+        let data = serde_json::json!({"windows":cfg!(windows), "paused":paused, "index":index, "running":running}).to_string();
         return reply(&sock, "200 OK", "application/json", data.as_bytes(), false);
     }
     if method != "GET" && method != "HEAD" {

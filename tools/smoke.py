@@ -24,7 +24,7 @@ try:
             pass
     else:
         raise SystemExit('Server did not start')
-    for asset in ('js/settings.js','js/builtins.js','js/help.js','js/examples.js','css/help.css','js/live.js','js/lighting.js','js/picker.js','js/spectrum.js','css/lighting.css','js/trigger.js','js/protocol.js','js/english.js','fonts/Onest.ttf','images/mark.svg','NOTICES.txt'):
+    for asset in ('js/settings.js','js/builtins.js','js/help.js','js/examples.js','css/help.css','js/live.js','js/lighting.js','js/picker.js','js/spectrum.js','css/lighting.css','js/trigger.js','js/protocol.js','js/english.js','js/chinese.js','fonts/Onest.ttf','images/mark.svg','NOTICES.txt'):
         assert len(urlopen(origin+'/'+asset,timeout=3).read()) > 60
     for endpoint in ('update', 'system'):
         for site, code in [(origin, 200), ('https://example.org', 403)]:
@@ -40,7 +40,21 @@ try:
                         assert status['windows'] == (sys.platform == 'win32')
             except HTTPError as err:
                 assert err.code == code
-    print('Local assets and origin checks OK')
+    # Only the opted-in, currently pinned rule may trigger a process check.
+    for hold in (None, '0', '1'):
+        headers = {'X-Studio': 'desktop-3', 'Origin': origin, 'X-Studio-Menu': 'zh-dark'}
+        if hold is not None:
+            headers['X-Studio-Hold'] = hold
+        names = Path(sys.executable).name + ',studio-absent-game-135-438.exe'
+        req = Request(origin+'/api/desktop', data=names.encode(), headers=headers)
+        with urlopen(req, timeout=3) as res:
+            match = json.load(res)
+        assert set(match) == {'windows','index','running','paused'}
+        if not match['windows'] or hold is None or match['index'] == int(hold):
+            assert match['running'] is None
+        else:
+            assert match['running'] == (hold == '0')
+    print('Local assets, origin checks and pinned game detection OK')
 finally:
     proc.terminate()
     proc.wait(5)

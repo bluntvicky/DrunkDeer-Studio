@@ -24,6 +24,8 @@
 
 При автоматическом переключении или тесте по списку игр Studio сравнивает имя исполняемого файла активного окна с твоими правилами. Редактор получает номер совпавшего правила. При быстром переходе между окнами возможны пропуски.
 
+Если ты включил «Сохранять профиль до выхода из игры», после перехода в другое окно Studio проверяет список процессов Windows в твоём сеансе. Редактор узнаёт только, продолжает ли работать игра из выбранного правила. Список процессов, имена и пути не сохраняются и не передаются в редактор. Для замеров по играм по-прежнему важно, какое окно активно.
+
 Чтобы при повторном запуске показать уже открытый редактор, Studio ищет своё окно среди окон Chrome и Edge по заголовку. Заголовки не записываются и никуда не отправляются.
 
 ## Когда нужен интернет?
@@ -41,6 +43,6 @@ Studio works without an account. There is no developer telemetry.
 
 **When does Studio see key presses?** Travel monitoring and diagnostics read per-key depth over USB with permission for each session. The five-minute monitor pauses when the window loses focus and clears readings when stopped. Timed tests run for 5–120 minutes. Summaries stay in window memory. Studio does not install system keyboard hooks or store typed text or keystroke sequences. The all-apps option counts presses in other windows. Stop before typing passwords.
 
-**How does Studio find a game?** Game switching and game-specific tests compare the foreground executable name with your rules and return the matching rule number to the editor. Fast window changes can be missed. To bring back an open editor, Studio looks for its window by checking Chromium window titles locally. Titles are neither saved nor sent.
+**How does Studio find a game?** Game switching and game-specific tests compare the foreground executable name with your rules and return the matching rule number to the editor. Fast window changes can be missed. If you enable **Keep the profile until the game closes**, Studio checks running processes in the current Windows session after focus changes. It returns only whether the selected game is still running. Process lists and paths are never stored or sent to the editor. Game-only tests still follow the foreground window. To bring back an open editor, Studio looks for its window by checking Chromium window titles locally. Titles are neither saved nor sent.
 
 **When does Studio go online?** Manual and optional daily update checks contact GitHub, which sees normal connection details including your IP address. Profiles and test results stay on your computer. Feedback links open GitHub. Public issues are visible to everyone, so check screenshots for personal details before posting.

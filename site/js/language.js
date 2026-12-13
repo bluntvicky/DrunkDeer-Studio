@@ -1,11 +1,15 @@
-import translations from './english.js'
-export const en=localStorage.getItem('dd31.lang')==='en'
-export const t=(ru,eng)=>en?eng:ru
-export const translatedLabel=s=>en?translations[s]??s:s
+import english from './english.js'
+import chinese from './chinese.js'
+const preferred=localStorage.getItem('dd31.lang')
+export const lang=['zh','en'].includes(preferred)?preferred:'ru'
+export const en=lang==='en'
+const translations=lang==='zh'?chinese:english
+export const t=(ru,eng)=>lang==='ru'?ru:en?eng:chinese[ru]??eng
+export const translatedLabel=s=>lang==='ru'?s:translations[s]??s
 // Translate visible strings without changing stored names, input values or API data.
-if(en){
- document.documentElement.lang='en'
- const dictionary=Object.keys(translations).sort((a,b)=>b.length-a.length)
+if(lang!=='ru'){
+ document.documentElement.lang=en?'en':'zh-CN'
+ const dictionary=Object.keys(translations).filter(s=>s!==',').sort((a,b)=>b.length-a.length)
  const regex=new RegExp(dictionary.map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'gu')
  function render(s){
    if(!/[а-яё]/i.test(s))return s

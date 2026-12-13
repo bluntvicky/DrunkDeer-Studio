@@ -3,8 +3,10 @@ import {icon} from './art.js'
 import {model,physical,label} from './keyboard.js'
 import {device,inUse,automaticWrite} from './usb.js'
 import {trigger} from './trigger.js'
+import {lang} from './language.js'
 import {zones} from './themes.js'
 
+let revision=0
 let app,windows=false,desktop=false,paused=false,game=-1,stage=-1,since=0,applied=-1,prior=null
 let busy=false,engine=false,live=null,result=null,refreshId,autoKey,config,lastTick=0
 let cards=[],liveView=false,suspended=false
@@ -16,27 +18,34 @@ function loadRules(){
  autoKey='games.'+model.id
  let opts
  try{opts=JSON.parse(localStorage.getItem(autoKey)||'{}')}catch{}
- config={enabled:opts?.enabled===true,hardware:opts?.hardware===true,restore:opts?.restore!==false,rules:[]}
+ config={hold:opts?.hold===true,enabled:opts?.enabled===true,hardware:opts?.hardware===true,restore:opts?.restore!==false,rules:[]}
  if(Array.isArray(opts?.rules))config.rules=opts.rules.filter(r=>r&&ruleName.test(r.name)&&typeof r.profile==='string').slice(0,40)
  else config.rules=[{name:'dota2.exe',profile:'b4'},{name:'League of Legends.exe',profile:'b4'},{name:'cs2.exe',profile:'b3'},{name:'VALORANT-Win64-Shipping.exe',profile:'b3'}]
  applied=-1;stage=-1;game=-1;prior=null;indicator()
 }
-function saveRules(){
+function saveRules(reset=true){
+ revision++
  safeSave(autoKey,JSON.stringify(config))
- applied=-1;stage=-1;game=-1;prior=null;indicator()
+ if(reset){applied=-1;stage=-1;game=-1}
+ if(!config.enabled)prior=null
+ indicator()
 }
 function indicator(){
  const active=windows&&config?.enabled&&!paused
  $('autoDot').classList.toggle('on',!!active)
  $('games').title=active?'Автопереключение включено':paused?'Пауза в трее':'Автопереключение выключено'
 }
-async function check(names){
- const res=await fetch('/api/desktop',{method:'POST',headers:{'X-Studio':'desktop-3'},body:names.join(','),signal:AbortSignal.timeout(2500)})
+async function check(names,hold=-1){
+ const theme=document.documentElement.classList.contains('dark')?'dark':'light'
+ const headers={'X-Studio':'desktop-3','X-Studio-Menu':lang+'-'+theme}
+ if(hold>=0)headers['X-Studio-Hold']=String(hold)
+ const res=await fetch('/api/desktop',{method:'POST',headers,body:names.join(','),signal:AbortSignal.timeout(2500)})
  if(!res.ok)throw Error('Сервер Windows недоступен')
  return res.json()
 }
 export function initSession(api){
  app=api
+ document.addEventListener('studio-theme',()=>{if(windows)check([]).catch(()=>{})})
  btn('watch',()=>live?.quick?endStats():startDepth())
  window.addEventListener('focus',()=>{if(live?.quick)monitor()})
  document.addEventListener('visibilitychange',()=>{if(live?.quick)monitor()})
@@ -59,12 +68,13 @@ export function initSession(api){
 async function tick(){
  clearTimeout(refreshId)
  loadRules()
- const key=autoKey
+ const key=autoKey,rev=revision
  try{
     if(!desktop||busy||(!live&&!config.enabled&&!paused))return
     const need=(windows&&config.enabled)||live?.scope==='games'
-    const state=await check(need?config.rules.map(g=>g.name):[])
-    if(key!==autoKey||key!=='games.'+model.id)return
+    const hold=windows&&config.enabled&&config.hold?(applied>=0?applied:stage):-1
+    const state=await check(need?config.rules.map(g=>g.name):[],hold)
+    if(rev!==revision||key!==autoKey||key!=='games.'+model.id)return
     // Count only completed intervals whose two foreground samples agree.
     if(live?.scope==='games'){
        if(!state.paused&&game>=0&&state.index===game&&Date.now()-lastTick<2400){
@@ -78,7 +88,10 @@ async function tick(){
     paused=state.paused;game=state.index;lastTick=Date.now();indicator()
     if(paused){if(live)endStats();return}
     if(windows&&config.enabled&&!app.editing()&&!live?.quick){
-       if(stage!==game){stage=game;since=Date.now()}
+       // Keep diagnostics tied to the foreground. Only the profile can stay pinned.
+       // A transient failure checking the process must not cause another USB write.
+       const target=hold>=0&&hold!==game&&state.running!==false?hold:game
+       if(stage!==target){stage=target;since=Date.now()}
        if(stage!==applied&&Date.now()-since>=(stage<0?4500:1400)&&!modal.open){
           const id=stage<0?(config.restore?prior:null):config.rules[stage]?.profile
           if(id){const ok=await switchTo(id);if(!ok)return}
@@ -116,21 +129,32 @@ async function switchTo(id){
 }
 function selectProfile(select,id){
  for(const p of app.entries()){
-   const opt=new Option(p.profile.showname,p.id);select.add(opt)
+   const opt=new Option(p.profile.showname,p.id)
+   if(p.id.startsWith('u'))opt.translate=false
+   select.add(opt)
  }
  select.value=id
 }
 function gameDialog(){
  loadRules()
  show('Автопереключение','target',
-   '<div class="row"><strong>По активной игре</strong><div class="spacer"></div>'+switcher('autoSwitch',config.enabled,'Автопереключение')+'</div>'+
-   '<p class="smallnote">'+(!windows?'Запустите приложение на Windows для распознавания игр. Список можно подготовить здесь.':paused?'Пауза включена в меню значка Studio.':'Когда включено, Rust сверяет имя программы активного окна с этим списком. Заголовки окон и история не сохраняются.')+'</p>'+
+   '<div class="row"><strong>Менять профиль для игр</strong><div class="spacer"></div>'+switcher('autoSwitch',config.enabled,'Автопереключение')+'</div>'+
+   '<p class="smallnote">'+(!windows?'Запустите приложение на Windows для распознавания игр. Список можно подготовить здесь.':paused?'Пауза включена в меню значка Studio.':'Открой игру из списка, и Studio выберет её профиль.')+'</p>'+
    '<div id="rules"></div><div class="ruleEntry"><input type="text" placeholder="Например, game.exe" id="exe" maxlength="108"><select aria-label="Профиль игры" id="ruleProfile"></select><button class="mini" id="addGame">Добавить</button></div><p class="warn" id="gameError"></p>'+
+   '<div class="holdRule"><div class="row"><strong>Сохранять профиль до выхода из игры</strong><div class="spacer"></div>'+switcher('holdGame',config.hold,'Сохранять профиль до выхода из игры')+'</div>'+
+   '<p class="smallnote" id="holdHint">Если свернёшь игру или откроешь чат на втором мониторе, профиль и подсветка останутся прежними. Когда выключено, профиль меняется вместе с активным окном.</p></div>'+
    '<label><input id="restoreGame" type="checkbox" '+(config.restore?'checked':'')+'>Возвращать предыдущий профиль после выхода из игры</label>'+
    '<label><input id="autoWrite" type="checkbox" '+(config.hardware?'checked':'')+'>Автоматически записывать на клавиатуру</label>'+
    '<p class="note smallnote">Без записи меняется только профиль в редакторе. Для USB используется сохранённая версия без черновиков. Оставьте одно окно Studio открытым. Настройки действуют для '+model.name+' · '+model.layout+'.</p><div class="modalfoot"><button class="btn dark" data-close>Готово</button></div>')
  $('autoSwitch').disabled=!windows
  $('autoWrite').disabled=!windows
+ $('holdGame').disabled=!windows
+ $('holdGame').setAttribute('aria-describedby','holdHint')
+ btn('holdGame',()=>{
+    config.hold=!config.hold
+    $('holdGame').setAttribute('aria-checked',String(config.hold))
+    saveRules(false)
+ })
  for(const [i,r] of config.rules.entries()){
     const row=document.createElement('div');row.className='ruleEntry'
     const name=document.createElement('span');name.textContent=r.name;name.title=r.name
@@ -151,10 +175,10 @@ function gameDialog(){
     config.rules.push({name,profile:$('ruleProfile').value});saveRules();gameDialog()
  })
  btn('autoSwitch',()=>{config.enabled=!config.enabled;saveRules();gameDialog()})
- $('restoreGame').onchange=e=>{config.restore=e.target.checked;saveRules()}
+ $('restoreGame').onchange=e=>{config.restore=e.target.checked;saveRules(false)}
  $('autoWrite').onchange=e=>{
    if(!e.target.checked){config.hardware=false;saveRules();return}
-   show('Разрешить автоматическую запись?','keyboard','<p>При смене игры Studio будет без повторного подтверждения отправлять чувствительность и включённые в сохранённый профиль разделы. Настройка продолжит действовать после перезапуска.</p><p class="note">Экспортируйте прежние настройки. На некоторых прошивках запись меняет память, поэтому избегайте частых переключений. Для остановки выключите ползунок или поставьте автоматику на паузу в трее.</p>'+footer('Разрешить'))
+   show('Разрешить автоматическую запись?','keyboard','<p>При смене игры Studio будет без повторного подтверждения отправлять чувствительность и включённые в сохранённый профиль разделы. Настройка продолжит действовать после перезапуска.</p><p class="note">Экспортируйте прежние настройки. На некоторых прошивках запись меняет память, поэтому избегайте частых переключений. Для остановки выключите ползунок или выберите «Приостановить смену профилей» в меню значка Studio.</p>'+footer('Разрешить'))
    btn('accept',()=>{config.hardware=true;saveRules();gameDialog()})
  }
 }

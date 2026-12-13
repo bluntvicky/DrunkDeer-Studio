@@ -41,3 +41,22 @@
 .systemStatus.problem{color:var(--active);background:var(--peach)}
 #systemPrefs .textLink{padding-left:0}
 @media(max-width:480px){.systemRow .smallnote{padding-right:0}}
+
+.holdRule{margin:14px 0;padding:14px 16px 12px;border-radius:14px;background:var(--soft)}
+.holdRule strong{font-size:14px;line-height:1.35}
+.holdRule .toggle{flex-shrink:0}
+.holdRule .smallnote{margin:7px 0 0;line-height:1.5}
+:lang(zh-CN){font-family:Onest,"Microsoft YaHei UI","Noto Sans CJK SC",sans-serif}
+
+
+#modal:has(#holdGame){width:610px;max-width:94vw}
+#modal:has(#holdGame) #modalBody{padding-block:20px}
+#modal:has(#holdGame) .modalhead{margin-bottom:6px}
+#modal:has(#holdGame) .modalfoot{margin-top:12px}
+#modal:has(#holdGame) .smallnote{margin-block:7px;line-height:1.45}
+#modal:has(#holdGame) .row{padding-block:7px}
+#modal:has(#holdGame) label{margin-block:12px}
+#modal:has(#holdGame) .ruleEntry{padding-block:4px}
+#modal:has(#holdGame) .holdRule{padding-block:5px;margin-block:9px}
+#modal:has(#holdGame) .holdRule .row{border:0;padding-bottom:0}
+#save[aria-busy=true]{opacity:.64;cursor:progress}

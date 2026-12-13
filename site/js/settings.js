@@ -3,13 +3,13 @@ import {icon} from './art.js'
 import {isMeasuring,activeGame} from './session.js'
 import {inUse,device} from './usb.js'
 import {model,fullName} from './keyboard.js'
-import {en,t} from './language.js'
+import {lang,t} from './language.js'
 
 const repo='https://github.com/bluntvicky/DrunkDeer-Studio'
 let editsPending=()=>false
-const current='3.3.1',read=k=>localStorage.getItem('dd31.'+k),save=(k,v)=>safeSave('dd31.'+k,v)
+const current='3.4.0',read=k=>localStorage.getItem('dd31.'+k),save=(k,v)=>safeSave('dd31.'+k,v)
 const enabled=k=>read(k)==='1',channel=()=>read('channel')==='beta'?'beta':'stable'
-const when=ms=>new Date(+ms).toLocaleString(en?'en-GB':'ru-RU',{dateStyle:'short',timeStyle:'short'})
+const when=ms=>new Date(+ms).toLocaleString(lang==='zh'?'zh-CN':lang==='en'?'en-GB':'ru-RU',{dateStyle:'short',timeStyle:'short'})
 const on=(key,fn)=>{if($(key))$(key).onclick=fn}
 const ext=(url,title,symbol='external')=>'<a target="_blank" rel="noopener noreferrer" class="ddLink" href="'+url+'">'+icon(symbol)+title+icon('external')+'</a>'
 const item=(id,title,symbol)=>'<button class="ddLink" id="'+id+'">'+icon(symbol)+title+icon('chevron')+'</button>'
@@ -77,7 +77,7 @@ function support(){
 }
 function settings(){
  show(t('Настройки Studio','Studio settings'),'sliders',
- '<div class="ddPair"><span>'+t('Язык','Language')+'</span><select id="lang"><option value="ru">Русский</option><option value="en">English</option></select></div>'+
+ '<div class="ddPair"><span>'+t('Язык','Language')+'</span><select id="lang"><option translate="no" value="ru">Русский</option><option value="en">English</option><option value="zh">简体中文</option></select></div>'+
  toggle('appearance',t('Тёмная тема','Dark theme'),document.documentElement.classList.contains('dark'))+
  toggle('reconnect',t('Подключать разрешённую клавиатуру','Reconnect authorized keyboard'),localStorage.getItem('studio.reconnect')!=='off')+
  toggle('motion',t('Уменьшить анимацию','Reduce motion'),enabled('motion'))+
@@ -87,9 +87,9 @@ function settings(){
  item('rulesPage',t('Автопереключение','Game switching'),'target')+
  item('privacy',t('Конфиденциальность','Privacy'),'eye')+
  item('about',t('О приложении','About'),'info'))
- $('lang').value=en?'en':'ru'
+ $('lang').value=lang
  $('lang').onchange=()=>{
-   if(editsPending()||inUse()||isMeasuring()){$('lang').value=en?'en':'ru';toast(t('Сначала завершите замер и редактирование.','Finish recording or writing first.'));return}
+   if(editsPending()||inUse()||isMeasuring()){$('lang').value=lang;toast(t('Сначала завершите замер и редактирование.','Finish recording or writing first.'));return}
    save('lang',$('lang').value);location.reload()
  }
  on('appearance',()=>{$('theme').click();settings()})
@@ -99,9 +99,9 @@ function settings(){
  on('openUpdates',updates);on('backups',copies);on('rulesPage',()=>$('games').click())
  on('privacy',()=>show(t('Конфиденциальность','Privacy'),'eye',
   note(t('Профили и их копии хранятся в этом браузере. Диагностика запускается с согласия на каждый тест. Сводные результаты остаются в памяти окна.','This browser stores your profiles and backups. Measurements require permission for each session. Results stay in window memory.'))+
-  note(t('При включённой автоматике Windows проверяет имя программы активного окна. История ввода не сохраняется. Проверка обновлений обращается к GitHub без отправки настроек клавиатуры.','Windows checks the active executable for game switching. Input history is not saved. Update checks contact GitHub without sending keyboard settings.'))+
+  note(t('Для смены профиля Studio проверяет активное окно. Если включено удержание профиля, Windows также проверяет, запущена ли выбранная игра. История ввода не сохраняется. При проверке обновлений настройки клавиатуры не отправляются на GitHub.','Studio checks the active app for game switching. When you keep a game profile, Windows also checks whether that game is running. No input history is saved. Update checks contact GitHub without sending keyboard settings.'))+
   item('eraseCopies',t('Удалить резервные копии','Delete local backups'),'trash')))
- on('about',()=>show('DrunkDeer Studio','info','<div class="ddHero"><img src="images/mark.svg" alt=""><strong>Studio '+current+'</strong>'+note(t('Независимый проект. Не связан с производителем DrunkDeer.','Independent project. Unaffiliated with DrunkDeer.'))+'</div>'+
+ on('about',()=>show('DrunkDeer Studio','info','<div class="ddHero"><img src="images/mark.svg" alt=""><strong>Studio '+current+'</strong>'+note(t('Фанатский проект. Мы не связаны с производителем DrunkDeer.','A fan project, independent of DrunkDeer.'))+'</div>'+
   ext('NOTICES.txt',t('Лицензии','Licenses'),'info')+ext(repo,'GitHub','star')+ext(repo+'/releases',t('История изменений','Release history'),'refresh')+
   ext('https://drunkdeer-antler.com/drunk/index.html',t('Открыть Antler на сайте производителя','Open Antler on the vendor website'),'keyboard')+
   note(t('Закройте соединение USB в Studio перед открытием другого конфигуратора.','Disconnect USB in Studio before using a different configurator.'))))

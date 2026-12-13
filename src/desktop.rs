@@ -1,6 +1,8 @@
 //! Windows tray, launch and optional foreground application matching.
 //! Only the basename of the active executable is compared in memory.
 use super::{Ordering, PAUSE, URL};
+#[path = "tray_menu.rs"]
+mod tray_menu;
 use std::{
     env,
     mem::{size_of, zeroed},
@@ -8,6 +10,7 @@ use std::{
     process::Command,
     ptr::null,
 };
+pub use tray_menu::{chinese, set_appearance};
 type H = isize;
 type WndProc = unsafe extern "system" fn(H, u32, usize, isize) -> isize;
 #[repr(C)]
@@ -146,6 +149,63 @@ pub fn active_basename() -> Option<String> {
             .map(|n| n.to_string_lossy().into_owned())
     }
 }
+// Check a single configured game, in this Windows session only. No process
+// names, paths or IDs leave the native side. None means "could not check".
+pub fn game_running(name: &str) -> Option<bool> {
+    #[repr(C)]
+    struct ProcessEntry {
+        size: u32,
+        usage: u32,
+        id: u32,
+        heap: usize,
+        module: u32,
+        threads: u32,
+        parent: u32,
+        priority: i32,
+        flags: u32,
+        file: [u16; 260],
+    }
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn CreateToolhelp32Snapshot(flags: u32, pid: u32) -> H;
+        fn Process32FirstW(snapshot: H, entry: *mut ProcessEntry) -> i32;
+        fn Process32NextW(snapshot: H, entry: *mut ProcessEntry) -> i32;
+        fn ProcessIdToSessionId(pid: u32, session: *mut u32) -> i32;
+    }
+    unsafe {
+        let mut me = 0;
+        if ProcessIdToSessionId(std::process::id(), &mut me) == 0 {
+            return None;
+        }
+        let snapshot = CreateToolhelp32Snapshot(2, 0);
+        if snapshot == -1 {
+            return None;
+        }
+        let mut process: ProcessEntry = zeroed();
+        process.size = size_of::<ProcessEntry>() as u32;
+        let mut ok = Process32FirstW(snapshot, &mut process);
+        let mut found = None;
+        while ok != 0 {
+            let len = process.file.iter().position(|&x| x == 0).unwrap_or(260);
+            if len == name.len()
+                && String::from_utf16_lossy(&process.file[..len]).eq_ignore_ascii_case(name)
+            {
+                let mut session = 0;
+                if ProcessIdToSessionId(process.id, &mut session) != 0 && me == session {
+                    found = Some(true);
+                    break;
+                }
+            }
+            ok = Process32NextW(snapshot, &mut process);
+        }
+        if ok == 0 && std::io::Error::last_os_error().raw_os_error() == Some(18) {
+            found = Some(false);
+        }
+        CloseHandle(snapshot);
+        found
+    }
+}
+
 // The hidden tray window is our single-instance endpoint for this desktop.
 // Never treat another service listening on our port as an instance of Studio.
 const CLASS: &str = "DrunkDeerStudio3";
@@ -356,15 +416,14 @@ unsafe fn notify(hwnd: H, op: u32) -> bool {
     if n.icon == 0 {
         n.icon = LoadIconW(0, 32512 as *const u16);
     }
-    let text = wide(if PAUSE.load(Ordering::SeqCst) {
-        "DrunkDeer Studio · Пауза"
-    } else {
-        "DrunkDeer Studio"
-    });
+    let text = wide(tray_menu::tooltip());
     n.tip[..text.len()].copy_from_slice(&text);
     Shell_NotifyIconW(op, &mut n) != 0
 }
 unsafe extern "system" fn window(hwnd: H, msg: u32, w: usize, l: isize) -> isize {
+    if (msg == 0x2b || msg == 0x2c) && tray_menu::paint(hwnd, msg, l) {
+        return 1;
+    }
     if msg == ACTIVATE {
         open(hwnd, w == 1);
         return 0;
@@ -380,22 +439,7 @@ unsafe extern "system" fn window(hwnd: H, msg: u32, w: usize, l: isize) -> isize
         if l == 0x205 {
             let menu = CreatePopupMenu();
             let paused = PAUSE.load(Ordering::SeqCst);
-            for (i, s) in [
-                "Открыть Studio",
-                "Открыть в браузере",
-                if paused {
-                    "Возобновить автопереключение"
-                } else {
-                    "Приостановить автоматику и тесты"
-                },
-                "Обновления Studio",
-                "Выйти из Studio",
-            ]
-            .iter()
-            .enumerate()
-            {
-                AppendMenuW(menu, 0, i + 1, wide(s).as_ptr());
-            }
+            tray_menu::populate(menu);
             let mut pt = zeroed();
             GetCursorPos(&mut pt);
             SetForegroundWindow(hwnd);
@@ -521,6 +565,21 @@ mod tests {
         fn UnregisterClassW(name: *const u16, instance: H) -> i32;
     }
 
+    #[test]
+    fn matches_only_the_running_game_name() {
+        let name = std::env::current_exe().unwrap();
+        assert_eq!(
+            game_running(
+                &name
+                    .file_name()
+                    .unwrap()
+                    .to_string_lossy()
+                    .to_ascii_uppercase()
+            ),
+            Some(true)
+        );
+        assert_eq!(game_running("studio-absent-game-135-438.exe"), Some(false));
+    }
     // Test the same Windows message path as a second shortcut launch, without
     // opening a browser, installing a tray icon, or contacting a running copy.
     #[test]

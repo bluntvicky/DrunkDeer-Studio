@@ -28,6 +28,7 @@ Page custom OptionsPage ReadOptions
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "Russian"
 !insertmacro MUI_LANGUAGE "English"
+!insertmacro MUI_LANGUAGE "SimpChinese"
 
 LangString PageTitle ${LANG_RUSSIAN} "Дополнительные параметры"
 LangString PageTitle ${LANG_ENGLISH} "Additional options"
@@ -47,6 +48,16 @@ LangString CloseText ${LANG_RUSSIAN} "Сначала закрой Studio чер�
 LangString CloseText ${LANG_ENGLISH} "Quit Studio from the system tray first, then try again."
 LangString LongPath ${LANG_RUSSIAN} "Для автозапуска выбери папку с более коротким путём."
 LangString LongPath ${LANG_ENGLISH} "Choose a shorter installation path to use Windows startup."
+
+LangString PageTitle ${LANG_SIMPCHINESE} "其他选项"
+LangString PageIntro ${LANG_SIMPCHINESE} "选择你喜欢的 Studio 启动方式。"
+LangString DesktopText ${LANG_SIMPCHINESE} "创建桌面快捷方式"
+LangString MenuText ${LANG_SIMPCHINESE} "在开始菜单中创建快捷方式"
+LangString AutoText ${LANG_SIMPCHINESE} "登录 Windows 时启动 Studio"
+LangString MinText ${LANG_SIMPCHINESE} "启动时最小化"
+LangString Explain ${LANG_SIMPCHINESE} "以后也可以在“设置 → 系统”中更改自动启动选项。"
+LangString CloseText ${LANG_SIMPCHINESE} "请先通过系统托盘图标退出 Studio，然后重试。"
+LangString LongPath ${LANG_SIMPCHINESE} "要启用自动启动，请选择更短的安装路径。"
 
 Var DesktopOption
 Var MenuOption

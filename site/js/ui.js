@@ -1,6 +1,6 @@
 import {icon} from './art.js'
 export const $=id=>document.getElementById(id)
-export const mm=v=>v.toFixed(1).replace('.',',')
+export const mm=v=>document.documentElement.lang==='ru'?v.toFixed(1).replace('.',','):v.toFixed(1)
 export const copy=obj=>JSON.parse(JSON.stringify(obj))
 export const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n))
 export const round=v=>Math.round(v*10)/10

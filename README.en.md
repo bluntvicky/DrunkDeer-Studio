@@ -2,6 +2,8 @@
 
 [Download Studio](https://github.com/bluntvicky/DrunkDeer-Studio/releases/latest) · [Руководство на русском](README.ru.md) · [Ask for help](https://github.com/bluntvicky/DrunkDeer-Studio/issues/new/choose)
 
+Studio is an independent fan project, unaffiliated with DrunkDeer. Choose Russian, English or [Simplified Chinese](README.zh-CN.md) under **Settings → Language**.
+
 Start with a game you know. If you often use Space and ZXC in a MOBA, try giving them a shared color and a lighter touch. You can try the layout and colors on screen before you connect a keyboard.
 
 ![Lighting for a game profile on the A75](docs/studio-en.png)
@@ -48,7 +50,7 @@ Prefer a tab? Open [your local Studio page](http://127.0.0.1:17876/) in Chrome o
 
 In **MOBA**, QWER, Space, ZXC and D/F start at 0.8 mm. Numbers 1–6 start at 0.9 mm. If you keep hitting Space by mistake, select it under **Sensitivity** and raise its threshold a little. You now need to press it a bit further. Try guided tuning on up to 16 selected keys to find a comfortable setting.
 
-Choose **Save** to keep changes in the current preset. A dot marks the presets you've customized. Each layout has its own profiles.
+**Save** applies the profile to the connected keyboard and keeps it in the current preset, even with live preview off. Without a keyboard it saves on this computer. A dot marks the presets you've customized. Each layout has its own profiles.
 
 | What you want to do | How to do it |
 | --- | --- |
@@ -81,9 +83,11 @@ G65 Lite supports firmware effects only. X60 Future has a light strip. A75 Ultra
 
 ## Preview changes on the keyboard
 
+**Save** applies sensitivity and lighting, plus configured remaps, modes and supported knob settings. The **For games** switches only control automatic game writes. If USB fails, your draft stays available. Some commands may have reached the keyboard, so check the result after reconnecting.
+
 After connecting, open **Live preview** next to **Save**. Start with **Lighting** alone and check which profile you'll return to. Confirming immediately applies the selected sections to the whole keyboard. You can now watch your changes as you drag the sliders. Automatic game switching pauses during preview.
 
-- **Happy with the result?** Save it. This becomes the starting point for your next edit.
+- **Happy with the result?** Save it. This also applies sections you left out of the preview. If you only wanted to preview lighting, discard changes before leaving.
 - **Changed your mind?** Choose **Discard changes**, turn off live preview or disconnect with the Studio button to restore the saved Studio settings. Switching profiles drops unsaved edits.
 - **Lost the connection?** Reconnect the same keyboard in the same browser and choose **Restore settings**. Check the physical keyboard yourself. Two devices may share a model and firmware version. On X60, undoing a strip preview turns the strip off if the saved profile had no strip mode.
 
@@ -97,7 +101,11 @@ After connecting, open **Live preview** next to **Save**. Start with **Lighting*
 
 **RT Plus.** In **Modes**, compare Last Win and RDT in the help card. Choose a mode, Ctrl-click two keys and click **Add**. Turning RT Plus off hides up to five saved pairs. On a standard A75, enable both **Remap** and **Modes** to write RT Plus. Check the primary layer and your game's rules first. RDT thresholds vary by model. In high precision mode with RT on, zero travel may be encoded as 0.01 mm. Turbo turns off RT Plus and sensor monitoring and limits lighting.
 
-**Game switching.** Link an active Windows game to a saved profile in Settings. Automatic writing to the keyboard needs separate permission. Both choices persist. Avoid frequent switching on firmware that saves each write to memory.
+### Keep your game profile on a second monitor
+
+In **Game switching**, link the game executable to a saved profile and enable **Keep the profile until the game closes**. Wait for the game to activate once. You can now minimize it or use another display. Studio keeps the first game profile until that process ends, even when another game opens. Pick the actual game executable, since launchers can keep running after you quit a game.
+
+Leave this option off to follow the foreground window as before. Restoring the previous profile and writing automatically to USB have separate switches. In the tray, **Pause profile switching** also ends the current measurement. You can start a new one after resuming. In game-only tests, switching away pauses measurement even when the profile stays active.
 
 **Diagnostics.** Choose a duration from 5 to 120 minutes and where to count key presses. Studio asks for consent each time. The all-apps option includes activity in other windows. Stop before typing passwords. A minimized browser may miss fast presses.
 

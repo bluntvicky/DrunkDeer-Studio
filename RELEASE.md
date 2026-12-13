@@ -1,27 +1,31 @@
-## Studio 3.3.1 для Windows
+## Studio 3.4.0
 
-Теперь можно выбрать, откуда открывать Studio и как она будет запускаться вместе с Windows.
+**Играешь на двух мониторах?** В «Автопереключении» включи «Сохранять профиль до выхода из игры». Теперь можно ответить в чате или свернуть игру, а подсветка и чувствительность останутся прежними. По умолчанию профиль по-прежнему следует за активным окном.
 
-**Хочешь ярлык на рабочем столе?** Если Studio уже установлена, нажми правой кнопкой на её значок рядом с часами и выбери «Выйти из Studio». [Скачай установщик](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v3.3.1/DrunkDeer-Studio-Setup-x64.exe), оставь прежнюю папку и на шаге «Дополнительные параметры» отметь рабочий стол, меню «Пуск» или оба варианта. Удалять прежнюю версию не нужно.
+**«Сохранить» теперь применяет настройки и без живого режима.** При подключённой клавиатуре Studio записывает чувствительность, подсветку и настроенные дополнительные функции. Без USB профиль сохраняется на компьютере. Живой режим нужен, чтобы видеть правки сразу. Разделы, которые ты не выбрал для предпросмотра, тоже применятся при сохранении.
 
-- В **«Настройки → Система»** можно включить автозапуск, запуск свёрнутым и выбрать, что произойдёт при закрытии окна. Автозапуск по умолчанию выключен.
-- Повторный запуск через ярлык возвращает открытое окно Studio. Если оно закрыто, а значок остался в трее, редактор откроется снова.
-- При обновлении автозапуск сохраняется. Новый установщик также обновляет программу удаления, которая уберёт ярлыки Studio и её запись автозапуска.
+- Добавили упрощённый китайский язык. Выбрать его можно в настройках.
+- Обновили меню рядом с часами. Оно подстраивается под тему Studio. «Приостановить смену профилей» также завершит текущий замер.
+- [Руководство со скриншотами](https://github.com/bluntvicky/DrunkDeer-Studio/blob/v3.4.0/README.ru.md) подскажет, как настроить переключение и проверить результат.
 
-Обновление из приложения заменяет только саму Studio. Оно не создаст ярлыков и не откроет окно с предложением их добавить. Для ярлыков и новой программы удаления один раз запусти установщик.
-
-**Играешь с автопереключением профилей?** Сверни окно кнопкой «−». Крестик закрывает редактор, а для USB и смены профилей он нужен.
-
-[Руководство со скриншотами](https://github.com/bluntvicky/DrunkDeer-Studio/blob/v3.3.1/README.ru.md) · [Версия без установки](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v3.3.1/DrunkDeer-Studio-Portable-x64.zip)
+Перед первой записью сохрани настройки в Antler. Studio не считывает прежние пороги с клавиатуры. Проверки USB проводились на симуляции.
 
 ---
 
-## Studio 3.3.1 for Windows
+## English
 
-Choose your desktop and Start menu shortcuts during setup. If you already use Studio, quit through the tray icon, [run the installer](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v3.3.1/DrunkDeer-Studio-Setup-x64.exe) in the same folder and pick your shortcuts under **Additional options**. This also updates the uninstaller. An in-app update replaces only the app and won't prompt you to create shortcuts.
+Enable **Keep the profile until the game closes** in Game switching to keep your lighting and sensitivity on another monitor. Leave it off to follow the active window.
 
-In **Settings → System**, choose whether Studio should start at sign-in, start minimized or stay in the tray when you close the editor. Startup is off by default. Updates keep your choice. The new uninstaller removes Studio's shortcuts and startup entry.
+**Save** now applies your profile to a connected keyboard even with live preview off. Preview controls which edits appear instantly. Save also applies settings excluded from preview. Back up your keyboard in Antler first. Without USB, profiles stay local.
 
-Opening a shortcut again brings back the editor. Use **Minimize** during games to keep USB and profile switching active.
+The tray menu follows your theme. Pausing profile switching also ends the current measurement. Simplified Chinese is available in Settings.
 
-[English guide](https://github.com/bluntvicky/DrunkDeer-Studio/blob/v3.3.1/README.en.md) · [Portable ZIP](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v3.3.1/DrunkDeer-Studio-Portable-x64.zip)
+---
+
+## 简体中文
+
+在“自动切换配置”中开启“保持当前配置，直到游戏退出”。切换到另一台显示器时，灯光和灵敏度将保持不变。此选项默认关闭。
+
+连接键盘后，即使未开启实时预览，点击“保存”也会写入配置，包括未选中预览的项目。首次写入前，请先在 Antler 中备份原有设置。未连接键盘时，配置仅保存在电脑上。
+
+新增简体中文。托盘菜单会跟随主题，暂停切换配置时也会结束当前测量。[简体中文指南](https://github.com/bluntvicky/DrunkDeer-Studio/blob/v3.4.0/README.zh-CN.md)

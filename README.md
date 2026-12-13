@@ -1,10 +1,12 @@
 # DrunkDeer Studio
 
-**[Скачать для Windows](https://github.com/bluntvicky/DrunkDeer-Studio/releases/latest/download/DrunkDeer-Studio-Setup-x64.exe)** · [Подробное руководство](README.ru.md) · [English guide](README.en.md) · [Что нового](https://github.com/bluntvicky/DrunkDeer-Studio/releases/latest)
+**[Скачать для Windows](https://github.com/bluntvicky/DrunkDeer-Studio/releases/latest/download/DrunkDeer-Studio-Setup-x64.exe)** · [Подробное руководство](README.ru.md) · [English guide](README.en.md) · [简体中文](README.zh-CN.md) · [Что нового](https://github.com/bluntvicky/DrunkDeer-Studio/releases/latest)
+
+**DrunkDeer Studio — фанатский проект.** Нам нравятся клавиатуры DrunkDeer. В штатном редакторе нам не хватало гибких игровых профилей и простого способа увидеть, как меняется подсветка. Так появилась Studio. Мы развиваем её независимо от производителя.
 
 Хочешь, чтобы в игре клавиши отзывались на лёгкое касание, а при наборе текста пробел не срабатывал случайно? В Studio можно настроить каждую клавишу и сохранить два разных профиля. У каждого будет своя подсветка, так что по цвету сразу видно, какой профиль включён.
 
-Studio работает локально, без регистрации. Интерфейс есть на русском и английском. Это независимый проект для клавиатур DrunkDeer.
+Studio работает локально, без регистрации. Интерфейс доступен на русском, английском и упрощённом китайском.
 
 ![Профиль MOBA на белой A75. На схеме видно, как будут подсвечены игровые клавиши](docs/studio-ru.png)
 
@@ -18,7 +20,9 @@ Studio работает локально, без регистрации. Инт�
 
 **Уже пользуешься Studio и хочешь ярлык?** В меню значка рядом с часами выбери «Выйти из Studio». Запусти установщик поверх текущей версии и отметь нужные галочки. Удалять прежнюю версию не нужно.
 
-Для первой пробы выбери модель и поиграй с цветами прямо на схеме. Клавиатуру можно подключить позже.
+**Играешь на двух мониторах?** В «Автопереключении» включи [«Сохранять профиль до выхода из игры»](README.ru.md#hold). Тогда можно отвечать на сообщения на втором экране, а подсветка и чувствительность в игре останутся прежними.
+
+**Что делает «Сохранить»?** С подключённой клавиатурой кнопка сохраняет профиль и применяет настройки по USB. Без подключения она сохраняет профиль на компьютере. «Живой режим» пригодится, когда хочется видеть каждую правку сразу.
 
 > **Перед первой записью на клавиатуру** сохрани свои настройки в [Antler](https://drunkdeer-antler.com/drunk/index.html) и закрой его. Studio открывает локальный профиль. При записи она заменит выбранные настройки на всей клавиатуре. [Как попробовать только подсветку](README.ru.md#live).
 
@@ -28,7 +32,7 @@ Studio работает локально, без регистрации. Инт�
 
 ## English
 
-Tune individual keys, match the lighting to your keyboard and switch profiles when a game opens. Studio runs locally on Windows 10 and 11 x64. No account is needed.
+Studio is an independent fan project with no affiliation to DrunkDeer. Tune individual keys, match the lighting to your keyboard and switch profiles when a game opens. Studio runs locally on Windows 10 and 11 x64. No account is needed.
 
 [Windows installer](https://github.com/bluntvicky/DrunkDeer-Studio/releases/latest/download/DrunkDeer-Studio-Setup-x64.exe) · [Portable ZIP](https://github.com/bluntvicky/DrunkDeer-Studio/releases/latest/download/DrunkDeer-Studio-Portable-x64.zip) · [First connection and safe preview](README.en.md) · [Get help](https://github.com/bluntvicky/DrunkDeer-Studio/issues/new/choose)
 
@@ -42,7 +46,7 @@ node --test tests/protocol.mjs
 cargo build --release --locked
 ```
 
-Run `python server.py` with Python 3.8+ to work on the web interface. Use one server at a time. The Windows app embeds the site at build time and accepts `--web` or `--no-browser`. With the server stopped, check a Windows build with `python tools/smoke.py target/release/DrunkDeer-Studio.exe`. To exercise the help cards, start the server, install Python Playwright and its Chromium browser, then run `python tests/help.py`.
+Run `python server.py` with Python 3.8+ to work on the web interface. Use one server at a time. The Windows app embeds the site at build time and accepts `--web` or `--no-browser`. With the server stopped, check a Windows build with `python tools/smoke.py target/release/DrunkDeer-Studio.exe`. To exercise the help cards, start the server, install Python Playwright and its Chromium browser, then run `python tests/help.py` and `python tests/desktop.py`. The latter simulates USB and game switching.
 
 [Как выпустить обновление](PUBLISH.md) · [Приватность / Privacy](PRIVACY.md) · [Безопасность / Security](SECURITY.md) · [MIT](LICENSE) · [Компоненты / Credits](site/NOTICES.txt) · [Onest](site/fonts/Onest-LICENSE.txt)
 

@@ -15,6 +15,7 @@ export function previewLight(light){
  audition=light
  queuePreview()
 }
+let saving=false
 let app,session=null,timer,running=null,error='',recovering=false
 const recoveryKey=()=> 'studio.rollback.'+model.id
 const hasRecovery=()=>!!localStorage.getItem(recoveryKey())
@@ -24,17 +25,20 @@ const sectionList=parts=>Object.keys(sectionNames).filter(k=>parts[k]).map(k=>se
 export const previewing=()=>!!session
 export const pendingRecovery=()=>!!device.info&&!session&&hasRecovery()
 export const previewBase=()=>session?.id
-export const savingHardware=()=>!!running||recovering
+export const savingHardware=()=>saving||!!running||recovering
 export function syncStatus(){
  const online=!!device.info
  $('sync').setAttribute('aria-checked',String(!!session))
- $('sync').disabled=recovering
+ $('sync').disabled=recovering||saving
+ $('save').disabled=recovering||saving
+ $('save').title=online?'Сохранить профиль и применить настройки на клавиатуре':'Сохранить профиль на этом компьютере'
+ $('save').setAttribute('aria-busy',String(saving))
  const current={sense:'sense',light:'light',map:$('layer')?.value==='3'?'knobs':'map',extra:'plus'}[document.body.dataset.view]
  const excluded=current&&session&&!session.parts[current]
- $('syncText').textContent=recovering?t('Возврат…','Restoring…'):pendingRecovery()?t('Вернуть настройки','Restore settings'):
-   error?t('Ошибка USB','USB error'):session?(running||timer?t('Применяю…','Applying…'):excluded?t('Раздел только на экране','Section on screen only'):t('На клавиатуре','Live on device')):
+ $('syncText').textContent=saving?'Записываю…':recovering?t('Возврат…','Restoring…'):pendingRecovery()?t('Вернуть настройки','Restore settings'):
+   error?t('Ошибка USB','USB error'):session?(running||timer?t('Применяю…','Applying…'):excluded?t('Применится при сохранении','Applies on save'):t('На клавиатуре','Live on device')):
    online?t('Живой режим','Live preview'):t('Только на экране','Screen only')
- $('syncText').title=error||(session?sectionList(session.parts):t('Изменения в реальном времени по USB','Real-time changes over USB'))
+ $('syncText').title=error||(session?sectionList(session.parts):t('Включи для мгновенного просмотра. «Сохранить» применяет настройки и без живого режима.','Turn on for instant previews. Save also applies settings without live preview.'))
  if($('rgbStatus'))$('rgbStatus').textContent=session?.parts.light||error?$('syncText').textContent:t('Только на экране','Screen only')
  $('syncArea').classList.toggle('warn',!!error||pendingRecovery())
 }
@@ -114,6 +118,38 @@ export function refreshPreviewBase(id,profile){
    record.base=session.base
    safeSave(key,JSON.stringify(record))
  }
+}
+// Manual Save and automatic game switching have different scopes. “For games”
+// does not opt a section out of explicit saves. Never reset untouched layers.
+export async function saveToKeyboard(){
+ if(saving||recovering)return false
+ if(pendingRecovery()){recover();return false}
+ if(!device.info)return true
+ const preview=session
+ saving=true
+ syncStatus()
+ try{
+   if(!await flushPreview()||preview!==session||!device.info)return false
+   const target=copy(app.get()),{map,plus}=target.studio
+   const base=app.saved().studio
+   const knobs=hasKnob()&&(map.knobEnabled||map.knobs.some(Boolean)||!same(map.knobs,base.map.knobs))
+   const modes=plus.enabled||plus.kind!=='off'||plus.turbo||plus.match!==255||!same(plus,base.plus)
+   const remaps=map.enabled||map.layers.some(x=>Object.keys(x).length)||!same(map.layers,base.map.layers)
+   const parts={sense:true,light:true,map:!!remaps,knobs,plus:modes}
+   // A flushed preview already wrote these sections. Do not duplicate flash writes.
+   if(preview)for(const k of Object.keys(parts))if(preview.parts[k])parts[k]=false
+   if(parts.plus&&!device.info.modern&&(plus.kind!=='off'||device.info.lw||device.info.rdt))parts.map=true
+   if(Object.values(parts).some(Boolean)){
+      plan(target,device.info,parts)
+      await send(target,parts)
+   }
+   error=''
+   return !!device.info&&preview===session
+ }catch(e){
+   error=e.message
+   message('Не удалось записать профиль на клавиатуру',error)
+   return false
+ }finally{saving=false;syncStatus()}
 }
 export function commitPreview(){
  if(!session)return
@@ -216,7 +252,7 @@ export function initPreview(api){
  })
  document.addEventListener('studio-disconnect',disconnected)
  window.addEventListener('beforeunload',event=>{
-    if(running||recovering||session&&(hasRecovery()||app.dirty())){
+    if(savingHardware()||session&&(hasRecovery()||app.dirty())){
       event.preventDefault();event.returnValue=true
     }
  })

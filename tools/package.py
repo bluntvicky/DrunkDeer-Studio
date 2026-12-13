@@ -43,7 +43,7 @@ def package(binary, signing_key):
     run(nsis, "/V2" if os.name == "nt" else "-V2", "installer.nsi")
     with zipfile.ZipFile(OUT/PORTABLE, "w", zipfile.ZIP_DEFLATED, compresslevel=8) as z:
         z.write(OUT/APP, APP)
-        for f in ["README.md", "README.ru.md", "README.en.md", "LICENSE", "site/NOTICES.txt",
+        for f in ["README.md", "README.ru.md", "README.en.md", "README.zh-CN.md", "LICENSE", "site/NOTICES.txt",
                   "site/fonts/Onest-LICENSE.txt", "PRIVACY.md", "SECURITY.md", "PUBLISH.md"]:
             z.write(ROOT/f, f)
         for screenshot in sorted((ROOT / "docs").glob("*.png")):

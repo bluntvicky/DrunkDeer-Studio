@@ -11,7 +11,7 @@ import {initEditor,refresh,resetEditor,chooseModel,askFinish} from './editor.js'
 import {label,buildBoard} from './keyboard.js'
 import {$,mm,copy,clamp,round,toast,show,modal,close,finishDialog,footer,message,safeSave} from './ui.js'
 import {device,connect,autoConnect} from './usb.js'
-import {initPreview,queuePreview,previewBase,previewing,pendingRecovery,savingHardware,commitPreview,refreshPreviewBase,flushPreview,restore,leavePreview,syncStatus} from './live.js'
+import {initPreview,queuePreview,previewBase,previewing,pendingRecovery,savingHardware,saveToKeyboard,commitPreview,refreshPreviewBase,flushPreview,restore,leavePreview,syncStatus} from './live.js'
 import {startWizard} from './wizard.js'
 
 let storeKey,base,paint,builtIns
@@ -214,18 +214,18 @@ function localProfile(profile){
  delete p.caseIndex
  return p
 }
-async function readyToSave(){
+async function readyToSave(write=false){
  const revision=JSON.stringify(data),chosen=id
- if(!await flushPreview()||chosen!==id||revision!==JSON.stringify(data))return false
+ if(!await (write?saveToKeyboard():flushPreview())||chosen!==id||revision!==JSON.stringify(data))return false
  return true
 }
-function savedSuccessfully(saveColor=pickedCase===data.caseIndex||savedCase!==data.caseIndex){
+function savedSuccessfully(saveColor=pickedCase===data.caseIndex||savedCase!==data.caseIndex,written=false){
  savedCase=data.caseIndex
  if(saveColor&&safeSave('finish.'+model.id,savedCase))caseKnown=true
  pickedCase=null
  commitPreview()
  renderNav();render()
- toast('Изменения сохранены в профиле')
+ toast(written?'Профиль сохранён и применён на клавиатуре':device.info?'Изменения сохранены в профиле':'Профиль сохранён на компьютере')
 }
 function add(profile,imported,background=false){
  const p=localProfile(profile);p.showname=uniqueName(p.showname)
@@ -279,7 +279,11 @@ function saveAs(manage=false,imported=null,background=null){
  }
 }
 $('save').onclick=async()=>{
- if(!await readyToSave())return
+ const online=!!device.info
+ if(online)document.body.inert=true
+ try{
+    if(!await readyToSave(true))return
+ }finally{if(online)document.body.inert=false}
  snapshot('save')
  const profile=localProfile(data)
  if(builtIn()){
@@ -289,7 +293,7 @@ $('save').onclick=async()=>{
     entry().profile=profile
     if(!persist(id,data.caseIndex)){entry().profile=prev;return}
  }
- savedSuccessfully()
+ savedSuccessfully(undefined,online)
 }
 $('new').onclick=$('create').onclick=()=>saveAs()
 $('import').onclick=()=>$('file').click()
@@ -324,7 +328,7 @@ function theme(){
  $('theme').setAttribute('aria-label',$('theme').title)
 }
 theme()
-$('theme').onclick=()=>{document.documentElement.classList.toggle('dark');theme();safeSave('dd.theme',document.documentElement.classList.contains('dark')?'dark':'light')}
+$('theme').onclick=()=>{document.documentElement.classList.toggle('dark');theme();document.dispatchEvent(new Event('studio-theme'));safeSave('dd.theme',document.documentElement.classList.contains('dark')?'dark':'light')}
 $('menu').onclick=$('mobileProfile').onclick=()=>document.body.classList.add('drawer')
 $('shade').onclick=()=>document.body.classList.remove('drawer')
 function initBoard(){
@@ -437,7 +441,10 @@ function render(){
  })
  $('mark').setAttribute('transform','translate(0 '+(36+27*Number($('actRange').value))+')')
  $('state').innerHTML=icon(dirty()?'edit':builtIn()?'layers':'ok')+'<span></span>'
- $('state').querySelector('span').textContent=data.showname+(dirty()?' · Черновик':builtIns.modified(id)?t(' · Свои настройки',' · Customized'):builtIn()?' · Встроенный':' · Сохранён')
+ const name=document.createElement('span')
+ name.translate=false
+ name.textContent=builtIn()?translatedLabel(data.showname):data.showname
+ $('state').querySelector('span').append(name,(dirty()?' · Черновик':builtIns.modified(id)?t(' · Свои настройки',' · Customized'):builtIn()?' · Встроенный':' · Сохранён'))
  if(dirty()){
    const b=document.createElement('button');b.className='restore';b.textContent=t('Сбросить изменения','Discard changes');b.title=t('Вернуть последние сохранённые настройки','Restore last saved settings')
    b.onclick=restore
@@ -494,7 +501,7 @@ $('help').onclick=()=>show('Как пользоваться студией','hel
  '<p><strong>1. Выберите профиль.</strong> Модель можно выбрать вверху. При подключении по USB раскладка меняется по ответу устройства. Для A75 ISO уточните страну. Студия открывает локальный профиль. Текущие пороги из памяти клавиатуры не считываются.</p>'+
  '<p><strong>2. Настройте клавиши.</strong> Щёлкните клавишу, выберите группу или удерживайте Ctrl, Shift или ⌘ для добавления и удаления отдельных клавиш. На сенсорном экране касание меняет выделение одной клавиши. «Значения» покажут пороги на схеме. Диапазон или прочерк означает разные значения в группе. Ползунок меняет параметр сразу на всех выделенных клавишах.</p>'+
  '<p><strong>3. Пройдите тест.</strong> Для проверки привычного усилия выберите до 16 клавиш и откройте «Умную настройку». Без USB доступна оценка по времени удержания и ошибкам.</p>'+
- '<p><strong>4. Сохраните результат.</strong> «Сохранить» обновляет открытый профиль. «Сбросить изменения» отменяет несохранённые правки. В меню «⋯» встроенного профиля можно создать копию, экспортировать JSON или восстановить исходные настройки.</p>'+
- '<p><strong>5. Подключите клавиатуру.</strong> Используйте Chrome или Edge на компьютере с клавиатурой. Сохраните прежние настройки в Antler. Включите «Живой режим» и выберите разделы. Настройки этих разделов изменяются сразу на всей клавиатуре. Перед закрытием нажмите «Сохранить» или «Сбросить изменения».</p>'+
+ '<p><strong>4. Сохраните результат.</strong> «Сохранить» обновляет профиль и отправляет настройки на подключённую клавиатуру. Если клавиатура отключена, профиль останется на компьютере. «Сбросить изменения» отменяет несохранённые правки. В меню «⋯» встроенного профиля можно создать копию, экспортировать JSON или восстановить исходные настройки.</p>'+
+ '<p><strong>5. Подключите клавиатуру.</strong> Используйте Chrome или Edge на компьютере с клавиатурой. Сохраните прежние настройки в Antler. Чтобы видеть изменения сразу, включите «Живой режим» и выберите разделы для предпросмотра. Перед закрытием нажмите «Сохранить» или «Сбросить изменения».</p>'+
  '<p class="note">Независимый локальный редактор. Команды проверены на имитации USB. Ссылка на сайт Antler есть в настройках.</p>'+
  '<div class="modalfoot"><button class="btn dark" data-close>Понятно</button></div>')
