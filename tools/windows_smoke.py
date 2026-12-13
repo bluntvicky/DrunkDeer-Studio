@@ -1,5 +1,6 @@
 """Exercise the real Windows installer in a disposable GitHub-hosted VM."""
 import ctypes
+import filecmp
 import json
 import os
 from pathlib import Path
@@ -83,9 +84,10 @@ desktop, menu = shortcut(0x10), shortcut(2)
 assert not desktop.exists() and not menu.exists()
 assert read(RUN, NAME) is None and read(PREFS, "CloseToTray") is None
 assert read(UNINSTALL, "DisplayName") is None
-SETUP.parent.mkdir(exist_ok=True)
-shutil.copyfile(Path("target/release") / APP, SETUP.parent / APP)
-run([r"C:\Program Files (x86)\NSIS\makensis.exe", "/V2", "installer.nsi"])
+if sys.argv[1:] != ["--packaged"]:
+    SETUP.parent.mkdir(exist_ok=True)
+    shutil.copyfile(Path("target/release") / APP, SETUP.parent / APP)
+    run([r"C:\Program Files (x86)\NSIS\makensis.exe", "/V2", "installer.nsi"])
 with tempfile.TemporaryDirectory() as temp:
     folder = Path(temp) / "Studio test"
     exe = folder / APP
@@ -93,6 +95,7 @@ with tempfile.TemporaryDirectory() as temp:
     run(f'"{SETUP}" /S /D={folder}')
     assert desktop.is_file() and menu.is_file() and exe.is_file()
     assert read(RUN, NAME) is None
+    assert filecmp.cmp(exe, SETUP.parent / APP, shallow=False)
     exercise(exe)
     assert read(RUN, NAME) == f'"{exe}" --autostart --minimized'
     run(f'"{SETUP}" /S')
@@ -103,4 +106,20 @@ with tempfile.TemporaryDirectory() as temp:
     assert not exe.exists() and not desktop.exists() and not menu.exists()
     assert read(RUN, NAME) is None and read(PREFS, "CloseToTray") is None
     assert read(UNINSTALL, "DisplayName") is None
-    print("Windows shortcuts, sign-in, tray preferences, reinstall and uninstall passed")
+    # A previous installer stored the path only in DisplayIcon.
+    shutil.copyfile(SETUP.parent / APP, exe)
+    with winreg.CreateKey(winreg.HKEY_CURRENT_USER, UNINSTALL) as key:
+        winreg.SetValueEx(key, "DisplayIcon", 0, winreg.REG_SZ, str(exe))
+        winreg.SetValueEx(key, "DisplayName", 0, winreg.REG_SZ, "DrunkDeer Studio")
+    run(f'"{SETUP}" /S')
+    assert read(UNINSTALL, "InstallLocation") == str(folder)
+    assert desktop.is_file() and menu.is_file()
+    # A reinstall should respect the user's saved choice of either shortcut.
+    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, UNINSTALL, 0, winreg.KEY_SET_VALUE) as key:
+        winreg.SetValueEx(key, "DesktopShortcut", 0, winreg.REG_DWORD, 0)
+    desktop.unlink()
+    run(f'"{SETUP}" /S')
+    assert not desktop.exists() and menu.is_file()
+    run(f'"{folder / "Uninstall.exe"}" /S _?={folder}')
+    assert not menu.exists() and not exe.exists()
+    print("Windows shortcuts, sign-in, tray preferences, legacy upgrade and uninstall passed")
