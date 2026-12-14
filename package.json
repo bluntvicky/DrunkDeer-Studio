@@ -1,1 +1,9 @@
-{"private":true,"type":"module","scripts":{"test":"node --test tests/protocol.mjs"}}
+{
+  "name": "drunkdeer-studio",
+  "description": "Тесты клавиш, подсветки и профилей DrunkDeer Studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/protocol.mjs"
+  }
+}

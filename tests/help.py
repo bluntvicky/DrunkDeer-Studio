@@ -1,4 +1,8 @@
-"""Optional UI checks with a local Studio server and Playwright Chromium."""
+"""Help cards, keyboard navigation and mode controls in the editor.
+
+Start Studio first, then run python tests/help.py with Playwright Chromium.
+CHROMIUM_PATH selects a locally installed Chromium browser.
+"""
 import os
 from playwright.sync_api import sync_playwright, expect
 

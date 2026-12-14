@@ -1,3 +1,4 @@
+// Run npm test from the project folder. These checks use no USB devices.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {codec,legacyPairs} from '../site/js/protocol.js'

@@ -1,5 +1,8 @@
-"""Run with Studio serving localhost and CHROMIUM_PATH or Playwright Chromium.
-A fake A75 and foreground window isolate the browser checks from real USB devices.
+"""Profile switching, lighting and saving changes to a simulated A75.
+
+Start Studio first, then run python tests/desktop.py with Playwright Chromium.
+CHROMIUM_PATH selects a locally installed Chromium browser. The test simulates
+the foreground window and USB device, so it leaves the physical keyboard alone.
 """
 import json
 import os
