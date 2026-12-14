@@ -35,7 +35,7 @@ def package(binary, signing_key):
     if os.getenv("GITHUB_REF_TYPE") == "tag" and os.getenv("GITHUB_REF_NAME") != "v" + VERSION:
         raise SystemExit("Tag does not match Cargo.toml")
     public = run("openssl", "pkey", "-in", signing_key, "-pubout", "-outform", "DER", stdout=subprocess.PIPE).stdout
-    if public[:12].hex() != "302a300506032b6570032100" or public[12:].hex() != (ROOT/"src/update-key.hex").read_text().strip():
+    if public[:12].hex() != "302a300506032b6570032100" or public[12:].hex() != (ROOT/"src/update-public-key.hex").read_text().strip():
         raise SystemExit("Signing key does not match pinned public key")
     if binary.resolve() != (OUT/APP).resolve():
         shutil.copyfile(binary, OUT/APP)

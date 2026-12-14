@@ -1,6 +1,7 @@
 #![cfg_attr(not(any(windows, test)), allow(dead_code))]
-//! Only signed portable Windows builds from this specific GitHub repository
-//! are eligible for replacement. No executable paths or URLs come from HTTP clients.
+//! In-app updates for Windows. The client chooses the repository and file name.
+//! The embedded public key verifies the release manifest. Its size and SHA-256
+//! checks bind the downloaded executable to that signed manifest.
 use ed25519_dalek::{Signature, VerifyingKey};
 use semver::Version;
 use serde_json::{json, Value};
@@ -13,7 +14,7 @@ use std::{
 
 const CURRENT: &str = env!("CARGO_PKG_VERSION");
 const PROJECT: &str = "bluntvicky/DrunkDeer-Studio";
-const PUBLIC_KEY: &str = include_str!("update-key.hex");
+const PUBLIC_KEY: &str = include_str!("update-public-key.hex");
 const BINARY: &str = "DrunkDeer-Studio.exe";
 const LIMIT: usize = 32 * 1024 * 1024;
 type Reply<T> = Result<T, &'static str>;

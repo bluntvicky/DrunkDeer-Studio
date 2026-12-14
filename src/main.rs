@@ -1,4 +1,7 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
+//! Studio serves the editor on this computer at 127.0.0.1:17876.
+//! On Windows, desktop handles the tray and game detection, system manages
+//! startup preferences, and update verifies new versions before installation.
 use std::{
     io::{self, BufRead, BufReader, Read, Write},
     net::{TcpListener, TcpStream},

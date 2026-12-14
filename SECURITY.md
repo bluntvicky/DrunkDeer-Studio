@@ -6,7 +6,7 @@
 
 ## Как проверяется обновление
 
-Studio обращается к репозиторию `bluntvicky/DrunkDeer-Studio` и проверяет подпись файла `update.json` открытым ключом из `src/update-key.hex`. Затем сверяет проект, версию, платформу, размер и SHA-256 файла программы. После успешной проверки приложение предлагает перезапуск. Текст описания релиза отображается как обычный текст.
+Studio обращается к репозиторию `bluntvicky/DrunkDeer-Studio` и проверяет подпись файла `update.json` открытым ключом из `src/update-public-key.hex`. Затем сверяет проект, версию, платформу, размер и SHA-256 файла программы. После успешной проверки приложение предлагает перезапуск. Текст описания релиза отображается как обычный текст.
 
 Подпись Ed25519 защищает сведения об обновлении, включая контрольные суммы установщика и архива ZIP. У исполняемых файлов пока нет подписи Windows Authenticode. При откате Studio использует предыдущий EXE и контрольную сумму из той же папки. Поэтому важно, кто может менять в ней файлы.
 
@@ -23,7 +23,7 @@ Studio обращается к репозиторию `bluntvicky/DrunkDeer-Stud
 
 Download from [this project's releases](https://github.com/bluntvicky/DrunkDeer-Studio/releases), keep Studio in a folder only you can write to, and back up your keyboard before the first write.
 
-**How updates are checked.** Studio reads release information from `bluntvicky/DrunkDeer-Studio`. It verifies the Ed25519 signature over the exact bytes of `update.json` using the public key in `src/update-key.hex`, then checks the project, target, version, byte count and SHA-256 before replacing the EXE. Release notes are displayed as plain text. The signed manifest includes hashes for the installer and portable ZIP. The Windows files do not have Authenticode signatures. Rollback uses the previous EXE and a local digest. Protect the folder containing both.
+**How updates are checked.** Studio reads release information from `bluntvicky/DrunkDeer-Studio`. It verifies the Ed25519 signature over the exact bytes of `update.json` using the public key in `src/update-public-key.hex`, then checks the project, target, version, byte count and SHA-256 before replacing the EXE. Release notes are displayed as plain text. The signed manifest includes hashes for the installer and portable ZIP. The Windows files do not have Authenticode signatures. Rollback uses the previous EXE and a local digest. Protect the folder containing both.
 
 **Local access.** The Rust server listens only on loopback. It checks Host and requires the local origin and a custom header for interface commands. Software already running as your Windows user can send local requests. Keep the server off the public internet.
 
