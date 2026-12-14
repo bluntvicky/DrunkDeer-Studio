@@ -1,34 +1,36 @@
 # DrunkDeer Studio
 
-**[Скачать для Windows](https://github.com/bluntvicky/DrunkDeer-Studio/releases/latest/download/DrunkDeer-Studio-Setup-x64.exe)** · [Подробное руководство](docs/README.ru.md) · [English guide](docs/README.en.md) · [简体中文](docs/README.zh-CN.md) · [Что нового](https://github.com/bluntvicky/DrunkDeer-Studio/releases/latest)
+**[Скачать для Windows 10 и 11 (64 бита)](https://github.com/bluntvicky/DrunkDeer-Studio/releases/latest/download/DrunkDeer-Studio-Setup-x64.exe)** · [Версия без установки](https://github.com/bluntvicky/DrunkDeer-Studio/releases/latest/download/DrunkDeer-Studio-Portable-x64.zip) · [Что нового](https://github.com/bluntvicky/DrunkDeer-Studio/releases/latest)
 
-**DrunkDeer Studio — фанатский проект.** Нам нравятся клавиатуры DrunkDeer. В штатном редакторе нам не хватало гибких игровых профилей и простого способа увидеть, как меняется подсветка. Так появилась Studio. Мы развиваем её независимо от производителя.
+[Руководство на русском](docs/README.ru.md) · [English guide](docs/README.en.md) · [简体中文指南](docs/README.zh-CN.md)
 
-Хочешь, чтобы в игре клавиши отзывались на лёгкое касание, а при наборе текста пробел не срабатывал случайно? В Studio можно настроить каждую клавишу и сохранить два разных профиля. У каждого будет своя подсветка, так что по цвету сразу видно, какой профиль включён.
+В Studio можно настроить чувствительность каждой клавиши, подобрать подсветку и сохранить всё вместе в профиле. Например, для игры можно сделать WASD чувствительнее и выделить их цветом. Когда закроешь игру, Studio сможет вернуть привычную раскладку и подсветку для работы.
 
-Studio работает локально, без регистрации. Интерфейс доступен на русском, английском и упрощённом китайском.
+**DrunkDeer Studio — независимый фанатский проект.** Нам нравятся клавиатуры DrunkDeer. В штатном редакторе нам не хватало гибких игровых профилей и простого способа примерить подсветку. Поэтому мы сделали Studio. Программа работает на твоём компьютере без регистрации. Интерфейс доступен на русском, английском и упрощённом китайском.
 
 ![Профиль MOBA на белой A75. На схеме видно, как будут подсвечены игровые клавиши](docs/screenshots/ru/studio.png)
 
-## С чего начать
+## Первый запуск
 
-| Что хочется сделать | Что выбрать |
+1. **Открой скачанный установщик.** Выбери, где нужны ярлыки. Если скачал ZIP, распакуй его и запусти `DrunkDeer-Studio.exe`.
+2. **Попробуй редактор на экране.** Выбери модель клавиатуры и открой «Подсветку». Нажми на клавишу и выбери цвет. Для нескольких клавиш удерживай Ctrl.
+3. **Сохрани прежние настройки** в [Antler](https://drunkdeer-antler.com/drunk/index.html) и закрой его. В Studio нажми «Подключить», выбери клавиатуру и сверь модель. [Подробная инструкция](docs/README.ru.md#connect).
+
+> **Перед первым сохранением проверь весь профиль.** Studio не считывает прежнюю чувствительность с клавиатуры. Кнопка «Сохранить» запишет настройки на подключённое устройство даже при выключенном живом режиме. Без подключения профиль останется на компьютере.
+
+## Частые вопросы
+
+| Что хочется сделать | Куда нажать |
 | --- | --- |
-| Установить Studio на Windows 10 или 11 x64 | [Установщик](https://github.com/bluntvicky/DrunkDeer-Studio/releases/latest/download/DrunkDeer-Studio-Setup-x64.exe). В нём можно выбрать ярлыки на рабочем столе и в меню «Пуск». |
-| Попробовать без установки | [Версия в ZIP](https://github.com/bluntvicky/DrunkDeer-Studio/releases/latest/download/DrunkDeer-Studio-Portable-x64.zip). Распакуй архив и открой `DrunkDeer-Studio.exe`. |
-| Открыть в браузере | Запусти Studio и перейди на [локальную страницу](http://127.0.0.1:17876/) в Chrome или Edge. |
+| [Сразу видеть цвет на клавиатуре](docs/README.ru.md#live) | Включи «Живой режим» и для первой пробы оставь только подсветку. |
+| [Сохранить свои настройки для игры](docs/README.ru.md#profiles) | Выбери профиль, настрой клавиши и нажми «Сохранить». Создавать копию необязательно. |
+| [Перейти на второй монитор без смены подсветки](docs/README.ru.md#hold) | В «Автопереключении» включи «Сохранять профиль до выхода из игры». |
+| [Добавить ярлык после установки](docs/README.ru.md#windows) | Через значок у часов выбери «Выйти из Studio». Ещё раз запусти установщик и отметь нужный ярлык. |
+| Открыть Studio в браузере | Оставь программу запущенной и открой [локальную страницу](http://127.0.0.1:17876/) в Chrome или Edge. |
 
-**Уже пользуешься Studio и хочешь ярлык?** В меню значка рядом с часами выбери «Выйти из Studio». Запусти установщик поверх текущей версии и отметь нужные галочки. Удалять прежнюю версию не нужно.
+## Нужна помощь?
 
-**Играешь на двух мониторах?** В «Автопереключении» включи [«Сохранять профиль до выхода из игры»](docs/README.ru.md#hold). Тогда можно отвечать на сообщения на втором экране, а подсветка и чувствительность в игре останутся прежними.
-
-**Что делает «Сохранить»?** С подключённой клавиатурой кнопка сохраняет профиль и применяет настройки по USB. Без подключения она сохраняет профиль на компьютере. «Живой режим» пригодится, когда хочется видеть каждую правку сразу.
-
-> **Перед первой записью на клавиатуру** сохрани свои настройки в [Antler](https://drunkdeer-antler.com/drunk/index.html) и закрой его. Studio открывает локальный профиль. При записи она заменит выбранные настройки на всей клавиатуре. [Как попробовать только подсветку](docs/README.ru.md#live).
-
-## Подскажи, как сделать Studio удобнее
-
-Если что-то не получается, [опиши, на каком шаге возникла проблема](https://github.com/bluntvicky/DrunkDeer-Studio/issues/new/choose). Можно писать по-русски или по-английски. Идеи для новых профилей и примеры любимых раскладок тоже пригодятся.
+[Задай вопрос или предложи идею](https://github.com/bluntvicky/DrunkDeer-Studio/issues/new/choose). Достаточно указать модель клавиатуры и описать, что ты хотел сделать и что получилось. Страница открыта для всех, поэтому проверь, нет ли личных данных на скриншотах.
 
 ## English
 
@@ -36,10 +38,8 @@ Studio is an independent fan project with no affiliation to DrunkDeer. Tune indi
 
 [Windows installer](https://github.com/bluntvicky/DrunkDeer-Studio/releases/latest/download/DrunkDeer-Studio-Setup-x64.exe) · [Portable ZIP](https://github.com/bluntvicky/DrunkDeer-Studio/releases/latest/download/DrunkDeer-Studio-Portable-x64.zip) · [First connection and safe preview](docs/README.en.md) · [Get help](https://github.com/bluntvicky/DrunkDeer-Studio/issues/new/choose)
 
-## Для разработчиков · Development
-
 <details>
-<summary>Где что лежит в проекте</summary>
+<summary>Для разработчиков · Устройство проекта, сборка и тесты</summary>
 
 | Папка | Содержимое |
 | --- | --- |
@@ -52,8 +52,6 @@ Studio is an independent fan project with no affiliation to DrunkDeer. Tune indi
 | `tests/` | Тесты протокола и интерфейса |
 | `.github/` | Автоматические проверки, публикация версий и формы обратной связи |
 
-</details>
-
 Сервер написан на Rust. Для сборки нужны Rust 1.88+ и системный компоновщик. В Windows подойдут MSVC и Windows SDK. Для тестов JavaScript нужен Node.js 22+.
 
 ```sh
@@ -62,8 +60,15 @@ node --test tests/protocol.mjs
 cargo build --release --locked
 ```
 
-Run `python tools/server.py` with Python 3.8+ to work on the web interface. Use one server at a time. The Windows app embeds the site at build time and accepts `--web` or `--no-browser`. With the server stopped, check a Windows build with `python tools/smoke.py target/release/DrunkDeer-Studio.exe`. To exercise the help cards, start the server, install Python Playwright and its Chromium browser, then run `python tests/help.py` and `python tests/desktop.py`. The latter simulates USB and game switching.
+Для работы с интерфейсом запусти `python tools/server.py` из корня проекта. Подойдёт Python 3.8 или новее. Если Studio уже запущена, предварительно закрой её, чтобы освободить порт. В приложении для Windows интерфейс встроен в программу. Доступны параметры запуска `--web` и `--no-browser`.
 
-[Как выпустить обновление](docs/PUBLISH.md) · [Приватность / Privacy](docs/PRIVACY.md) · [Безопасность / Security](SECURITY.md) · [MIT](LICENSE) · [Компоненты / Credits](site/NOTICES.txt) · [Onest](site/fonts/Onest-LICENSE.txt)
+- Для проверки готовой сборки закрой Studio и выполни `python tools/smoke.py target/release/DrunkDeer-Studio.exe`.
+- Для проверки интерфейса запусти сервер, установи Playwright для Python и Chromium. Выполни `python tests/help.py` и `python tests/desktop.py`. Второй тест имитирует подключение клавиатуры и переключение между окнами.
+
+[Как выпустить обновление](docs/PUBLISH.md) · [Компоненты / Credits](site/NOTICES.txt) · [Onest](site/fonts/Onest-LICENSE.txt)
+
+</details>
+
+[Приватность / Privacy](docs/PRIVACY.md) · [Безопасность / Security](SECURITY.md) · [Лицензия MIT](LICENSE)
 
 Лицензия MIT распространяется на собственный код Studio. Прошивки, приложение Antler и графика производителя в проект не входят.
