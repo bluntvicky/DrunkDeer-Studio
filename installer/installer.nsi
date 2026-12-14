@@ -12,13 +12,13 @@ OutFile "..\dist\DrunkDeer-Studio-Setup-x64.exe"
 InstallDir "$LOCALAPPDATA\Programs\DrunkDeer Studio"
 InstallDirRegKey HKCU "${APPKEY}" "InstallLocation"
 RequestExecutionLevel user
-Icon "..\assets\icon.ico"
-UninstallIcon "..\assets\icon.ico"
+Icon "..\assets\studio.ico"
+UninstallIcon "..\assets\studio.ico"
 SetCompressor /SOLID lzma
 !define MUI_ABORTWARNING
 !define MUI_FINISHPAGE_RUN "${EXE}"
-!define MUI_ICON "..\assets\icon.ico"
-!define MUI_UNICON "..\assets\icon.ico"
+!define MUI_ICON "..\assets\studio.ico"
+!define MUI_UNICON "..\assets\studio.ico"
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_DIRECTORY
 Page custom OptionsPage ReadOptions

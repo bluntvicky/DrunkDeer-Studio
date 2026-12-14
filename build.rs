@@ -31,13 +31,13 @@ fn main() {
         bundled,
     )
     .unwrap();
-    println!("cargo:rerun-if-changed=assets/icon.ico");
+    println!("cargo:rerun-if-changed=assets/studio.ico");
     if !env::var("TARGET").unwrap().contains("windows") {
         return;
     }
     let out = PathBuf::from(env::var("OUT_DIR").unwrap());
     let rc = out.join("studio.rc");
-    fs::write(&rc, "101 ICON \"assets/icon.ico\"\n").unwrap();
+    fs::write(&rc, "101 ICON \"assets/studio.ico\"\n").unwrap();
     let msvc = env::var("TARGET").unwrap().ends_with("msvc");
     let obj = out.join(if msvc { "icon.res" } else { "icon.o" });
     let result = if msvc {
