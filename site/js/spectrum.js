@@ -48,7 +48,11 @@ const recipes=[
  ['Ледник','Glacier','diagonal',['#0927ff','#00b9ff','#a2f5ff','#ffffff']],
  ['Ретро','Retro','vertical',['#6010ff','#cd007b','#ff3043','#ff9600']],
  ['Графит','Graphite','horizontal',['#ededff','#272733','#000000','#000000','#ff1600']],
- ['Лаванда','Lavender','radial',['#ffa0e7','#ad5dff','#644bff','#738cff']]
+ ['Лаванда','Lavender','radial',['#ffa0e7','#ad5dff','#644bff','#738cff']],
+ ['Медовый чай','Honey tea','radial',['#fff5b0','#ffb100','#e25800','#431600']],
+ ['Коралловый риф','Coral reef','diagonal',['#001e48','#00a6af','#08ffbd','#ff724d','#fe1144']],
+ ['Лайм','Lime','split',['#caff00','#56ed00','#042e18','#000000','#a500ff']],
+ ['Полночь','Midnight','horizontal',['#030722','#1723bd','#b3dcff','#2114a6','#000011']]
 ]
 // White uses the original high-chroma values. Other finishes change both
 // temperature and contrast, alternating the tint at successive stops.

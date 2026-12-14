@@ -1,7 +1,7 @@
 import {initHelp,tip} from './help.js'
 import {t,translatedLabel} from './language.js'
 import {builtInProfiles} from './builtins.js'
-import {initSettings,snapshot} from './settings.js'
+import {initSettings,snapshot,beforeUpgrade} from './settings.js'
 import {tuneTemplates,visibleGroups,initialSelection,useFinish,storedFinish} from './themes.js'
 import {initSession,isMeasuring,endStats} from './session.js'
 import {icon,switchArt} from './art.js'
@@ -169,7 +169,7 @@ function profileMenu(v){
 function confirmReset(v){
  const key=v.id,store=builtIns,active=key===id
  const name=translatedLabel(v.profile.showname)
- const notice=active&&previewing()?t('В живом режиме выбранные разделы также изменятся на клавиатуре.','Live preview will also update the enabled sections on your keyboard.'):''
+ const notice=active&&previewing()?t('В Live-режиме выбранные разделы также изменятся на клавиатуре.','Live mode will also update the enabled sections on your keyboard.'):''
  show(t('Восстановить профиль?','Restore profile?'),'undo',
    '<p>'+t('Профиль «','The profile “')+'<strong id="resetName"></strong>'+t('» вернётся к исходным настройкам Studio. Сохранённые правки и черновик этого профиля будут удалены.','” will return to its original Studio settings. This removes its saved changes and draft.')+'</p>'+
    '<p class="note">'+t('Сбросятся чувствительность, подсветка, группы, назначения и режимы. Другие профили, отдельные сцены и привязки игр сохранятся.','This resets sensitivity, lighting, groups, remaps and modes. Other profiles, saved scenes and game rules are kept.')+'</p>'+
@@ -257,7 +257,7 @@ function saveAs(manage=false,imported=null,background=null){
  if(manage){
    $('clone').onclick=()=>saveAs()
    $('delete').onclick=()=>{
-      if(previewing())return toast('Перед удалением выключите живой режим.')
+      if(previewing())return toast('Перед удалением выключите Live-режим.')
       show('Удалить профиль?','trash','<p>Профиль и его черновик исчезнут из этого браузера.</p>'+footer('Удалить'))
       $('accept').onclick=()=>{snapshot('delete');user=user.filter(p=>p.id!==id);close();choose('b2')}
    }
@@ -483,6 +483,7 @@ document.addEventListener('studio-disconnect',()=>{
  setupPending=false
  if(modal.open&&$('firstFinish'))close()
 })
+beforeUpgrade()
 boot(model.id)
 initSettings(context)
 if(localStorage.getItem("studio.reconnect")!=="off")autoConnect(boot)
@@ -502,6 +503,6 @@ $('help').onclick=()=>show('Как пользоваться студией','hel
  '<p><strong>2. Настройте клавиши.</strong> Щёлкните клавишу, выберите группу или удерживайте Ctrl, Shift или ⌘ для добавления и удаления отдельных клавиш. На сенсорном экране касание меняет выделение одной клавиши. «Значения» покажут пороги на схеме. Диапазон или прочерк означает разные значения в группе. Ползунок меняет параметр сразу на всех выделенных клавишах.</p>'+
  '<p><strong>3. Пройдите тест.</strong> Для проверки привычного усилия выберите до 16 клавиш и откройте «Умную настройку». Без USB доступна оценка по времени удержания и ошибкам.</p>'+
  '<p><strong>4. Сохраните результат.</strong> «Сохранить» обновляет профиль и отправляет настройки на подключённую клавиатуру. Если клавиатура отключена, профиль останется на компьютере. «Сбросить изменения» отменяет несохранённые правки. В меню «⋯» встроенного профиля можно создать копию, экспортировать JSON или восстановить исходные настройки.</p>'+
- '<p><strong>5. Подключите клавиатуру.</strong> Используйте Chrome или Edge на компьютере с клавиатурой. Сохраните прежние настройки в Antler. Чтобы видеть изменения сразу, включите «Живой режим» и выберите разделы для предпросмотра. Перед закрытием нажмите «Сохранить» или «Сбросить изменения».</p>'+
+ '<p><strong>5. Подключите клавиатуру.</strong> Используйте Chrome или Edge на компьютере с клавиатурой. Сохраните прежние настройки в Antler. Чтобы видеть изменения сразу, включите «Live-режим» и выберите разделы для предпросмотра. Перед закрытием нажмите «Сохранить» или «Сбросить изменения».</p>'+
  '<p class="note">Независимый локальный редактор. Команды проверены на имитации USB. Ссылка на сайт Antler есть в настройках.</p>'+
  '<div class="modalfoot"><button class="btn dark" data-close>Понятно</button></div>')

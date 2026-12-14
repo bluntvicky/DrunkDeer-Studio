@@ -50,7 +50,7 @@
  <div class="footNav">
    <button id="settings"><i data-i="sliders"></i>Настройки</button>
    <button id="support"><i data-i="heart"></i>Поддержать проект</button>
-   <button id="version"><i data-i="refresh"></i><span id="versionText">Studio 3.4.0</span><i data-i="chevron"></i></button>
+   <button id="version"><i data-i="refresh"></i><span id="versionText">Studio 4.0.0</span><i data-i="chevron"></i></button>
  </div>
 </aside>
 <main>
@@ -72,6 +72,7 @@
       <div id="userGroups"></div><div id="tool"></div><button id="numbers" aria-pressed="false" title="Показать пороги в миллиметрах"><i data-i="eye"></i><span>Значения</span></button>
     </div>
     <div class="viewport"><div class="keyboard" id="keyboard" role="group" aria-describedby="multiHint" aria-label="Клавиши DrunkDeer A75"></div></div>
+    <div id="paintBar" hidden></div>
     <div class="boardfoot">
      <div class="selectedKeys">
       <div id="selection" aria-live="polite"></div><button id="deselect" title="Снять выделение" aria-label="Снять выделение" class="icon" data-i="x"></button>
@@ -111,8 +112,9 @@
   <section class="actions">
     <div id="state"></div>
     <div id="syncArea">
-     <button id="syncText" title="Разделы живого предпросмотра"></button>
-     <button role="switch" aria-label="На клавиатуре" aria-checked="false" class="toggle" id="sync"></button>
+     <button id="syncText" aria-describedby="syncHint"></button>
+     <button role="switch" aria-label="Live-режим" aria-describedby="syncHint" aria-checked="false" class="toggle" id="sync"></button>
+     <div id="syncHint" role="tooltip" hidden></div>
     </div>
     <button class="btn dark" id="save"><i data-i="save"></i>Сохранить</button>
   </section>

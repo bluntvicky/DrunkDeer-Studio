@@ -36,10 +36,12 @@ export function syncStatus(){
  const current={sense:'sense',light:'light',map:$('layer')?.value==='3'?'knobs':'map',extra:'plus'}[document.body.dataset.view]
  const excluded=current&&session&&!session.parts[current]
  $('syncText').textContent=saving?'Записываю…':recovering?t('Возврат…','Restoring…'):pendingRecovery()?t('Вернуть настройки','Restore settings'):
-   error?t('Ошибка USB','USB error'):session?(running||timer?t('Применяю…','Applying…'):excluded?t('Применится при сохранении','Applies on save'):t('На клавиатуре','Live on device')):
-   online?t('Живой режим','Live preview'):t('Только на экране','Screen only')
- $('syncText').title=error||(session?sectionList(session.parts):t('Включи для мгновенного просмотра. «Сохранить» применяет настройки и без живого режима.','Turn on for instant previews. Save also applies settings without live preview.'))
- if($('rgbStatus'))$('rgbStatus').textContent=session?.parts.light||error?$('syncText').textContent:t('Только на экране','Screen only')
+   error?t('Ошибка USB','USB error'):session?(running||timer?t('Применяю…','Applying…'):excluded?t('Применится при сохранении','Applies on save'):t('Live-режим · Вкл.','Live mode · On')):
+   t('Live-режим · Выкл.','Live mode · Off')
+ $('sync').setAttribute('aria-label',t('Live-режим','Live mode'))
+ const hint=t('Все изменения в выбранных разделах сразу передаются на клавиатуру.','All changes in the selected sections are sent to the keyboard immediately.')
+ $('syncHint').textContent=error||(hint+(session?' '+sectionList(session.parts):' '+t('Когда режим выключен, нажми «Сохранить».','When live mode is off, click Save.')))
+ if($('rgbStatus'))$('rgbStatus').textContent=session?.parts.light||error?$('syncText').textContent:t('Live-режим · Выкл.','Live mode · Off')
  $('syncArea').classList.toggle('warn',!!error||pendingRecovery())
 }
 function changes(a,b,allowed){
@@ -205,7 +207,7 @@ async function configure(){
  if(recovering||running)return
  if(pendingRecovery())return recover()
  if(session){
-   show('Живой режим','keyboard','<p class="note">'+sectionList(session.parts)+'</p><p>Чтобы сменить разделы, выключите живой режим и включите его снова. Несохранённые изменения будут сброшены.</p>'+footer('Выключить и сбросить'))
+   show('Live-режим','keyboard','<p class="note">'+sectionList(session.parts)+'</p><p>Чтобы сменить разделы, выключите Live-режим и включите его снова. Несохранённые изменения будут сброшены.</p>'+footer('Выключить и сбросить'))
    $('accept').onclick=()=>{close();leavePreview()}
    return
  }
@@ -218,12 +220,12 @@ async function configure(){
  if(activeGame())return toast('Сначала завершите игру.')
  const base=app.saved(),info=device.info
  const fields=Object.entries(sectionNames).filter(([k])=>k!=='knobs'||hasKnob()&&info.fw>=63)
- show('Живой режим · '+model.name,'keyboard',
+ show('Live-режим · '+model.name,'keyboard',
    '<p>После включения Studio сразу применит выбранные разделы ко всей клавиатуре. Затем изменения будут видны при каждом действии.</p>'+
    '<div class="note">'+fields.map(([k,label])=>'<label class="sectionCheck"><input data-section="'+k+'" type="checkbox" '+(['sense','light'].includes(k)?'checked':'')+'>'+label+'</label>').join('')+'</div>'+
    '<p>«Сбросить изменения» вернёт профиль Studio <b id="baseName"></b>. Настройки из памяти устройства не считываются. Сначала сделайте копию в Antler.</p>'+
    '<p class="smallnote">Прошивка может сохранить изменения сразу. Перед закрытием окна используйте «Сохранить» или «Сбросить изменения». При обрыве связи возврат доступен после повторного подключения. Автопереключение игр на время правок приостановлено.</p>'+
-   '<p class="warn" id="wError"></p>'+footer('Включить живой режим'))
+   '<p class="warn" id="wError"></p>'+footer('Включить Live-режим'))
  $('baseName').textContent=base.showname
  const checks=[...document.querySelectorAll('[data-section]')]
  const get=()=>Object.fromEntries(checks.map(c=>[c.dataset.section,c.checked]))
@@ -244,6 +246,24 @@ async function configure(){
 }
 export function initPreview(api){
  app=api
+ const area=$('syncArea'),hint=$('syncHint')
+ function positionHint(){
+    if(hint.hidden)return
+    const r=area.getBoundingClientRect()
+    const left=Math.max(10,Math.min(innerWidth-hint.offsetWidth-10,(r.left+r.right-hint.offsetWidth)/2))
+    hint.style.left=left+'px'
+    hint.style.top=(r.top>=hint.offsetHeight+16?r.top-hint.offsetHeight-8:r.bottom+8)+'px'
+ }
+ const reveal=()=>{hint.hidden=false;positionHint()}
+ const hide=()=>{hint.hidden=true}
+ area.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')reveal()})
+ area.addEventListener('pointerleave',hide)
+ area.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))reveal()})
+ area.addEventListener('focusout',hide)
+ area.addEventListener('click',hide)
+ window.addEventListener('keydown',e=>{if(e.key==='Escape')hide()})
+ window.addEventListener('resize',positionHint)
+ window.addEventListener('scroll',positionHint,true)
  $('syncText').onclick=configure
  $('sync').onclick=()=>session?leavePreview():configure()
  document.addEventListener('studio-device',()=>{

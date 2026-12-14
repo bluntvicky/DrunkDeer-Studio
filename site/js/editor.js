@@ -1,5 +1,6 @@
 import {tip,fieldLabel,dismissTip} from './help.js'
 import {stylesPanel,paintTools,wireStyles} from './lighting.js'
+import {initPainting,paintBar,painting,resetPainting} from './painting.js'
 import {t,translatedLabel} from './language.js'
 import {finish,finishes,visibleGroups,builtInGroups,setGroupEdit,resetBuiltInGroups} from './themes.js'
 import {statsPanel,depthPanel} from './session.js'
@@ -48,7 +49,7 @@ export function chooseModel(){
  document.querySelectorAll('[data-model]').forEach(b=>b.onclick=()=>{
     const n=+b.dataset.model
     close()
-    if(app.editing()&&!(connected?.iso&&n===model.id))return toast('Сохраните или сбросьте изменения и выключите живой режим.')
+    if(app.editing()&&!(connected?.iso&&n===model.id))return toast('Сохраните или сбросьте изменения и выключите Live-режим.')
     if(connected)connected.model=n
     if(n>=751&&n<=753)safeSave('current_iso',n)
     if(n===model.id)app.render()
@@ -61,6 +62,7 @@ function switchTab(name){
 }
 export function initEditor(api){
  app=api
+ initPainting(app)
  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab))
  document.addEventListener('studio-device',e=>{
     app.render()
@@ -68,6 +70,7 @@ export function initEditor(api){
  })
 }
 export function resetEditor(){
+ resetPainting()
  layer=0;knob=0;category=1;query='';dragging=null;pulses=[]
  buttons=keys()
 }
@@ -95,7 +98,8 @@ export function refresh(data,selection){
      b.title=label(id)+' → '+text
    }
  }
- if(dragging)return
+ if(dragging||painting())return
+ paintBar(light&&l.mode===21&&customAllowed()?l:null)
  dismissTip()
  $('userGroups').innerHTML='<button id="groupPickerBtn">'+icon('layers')+'<span>Группы</span></button>'
  on('groupPickerBtn',groupPicker)
@@ -199,13 +203,18 @@ function lights(l){
  (l.mode!==1?slider('brightness','Яркость',l.brightness):'')+
  (mode.speed?slider('speed','Скорость',l.speed):'')+
  (mode.color&&!custom?'<div class="swatches">'+(mode.multi?'<button data-color="0" title="Спектр" class="rainbow" aria-pressed="'+(l.color===0)+'"></button>':'')+palette.map((c,j)=>'<button title="'+c+'" style="--paint:'+c+'" aria-pressed="'+(l.color===j+1)+'" data-color="'+(j+1)+'"></button>').join('')+'</div><p class="hint">Встроенный эффект использует цвета прошивки.</p>':'')+
- (custom?paintTools(l,app.selection().length):'')+
+ (custom?paintTools(l,app.selection().length):customAllowed()?'<button id="startPainting" class="btn secondary">'+icon('brush')+t('Раскрасить клавиши','Paint keys')+'</button>':'')+
  (model.id===603?'<button class="textLink" id="strip">Световая полоса X60 '+icon('external')+'</button>':'')+'</section>'+
  (customAllowed()?stylesPanel(l,custom):'<section class="panel card colorsPanel"><h2>Эффекты G65 Lite</h2><p class="hint">Для этой модели доступны штатные эффекты. Поклавишная карта RGB в драйвере отсутствует.</p></section>')+'</div>'
  $('effect').onchange=e=>edit('light',v=>{v.mode=+e.target.value;if(effect(v.mode).color&&!effect(v.mode).multi&&!v.color)v.color=1;if(v.mode===21)v.color=0})
  for(const k of ['brightness','speed','saturation'])drag(k,(val,combine)=>edit('light',v=>v[k]=val,combine))
  document.querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>edit('light',v=>v.color=+b.dataset.color))
  if(customAllowed())wireStyles(app,l,edit,appearance)
+ on('startPainting',()=>{
+    edit('light',v=>{v.mode=21;v.color=0})
+    $('paintBar').querySelector('[data-tool=brush]').click()
+    $('paintBar').scrollIntoView({block:'nearest'})
+ })
  on('strip',()=>{
     const t=l.strip||{mode:0,brightness:9,speed:5,color:0}
     show('Световая полоса X60','sun','<label>Эффект<select id="stripMode">'+options(['Отключена','Бегущие огни','Неон','Статика','Дыхание'].map((a,i)=>[i,a]),t.mode)+'</select></label>'+

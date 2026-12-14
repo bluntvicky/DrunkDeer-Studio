@@ -3,11 +3,11 @@ import {icon} from './art.js'
 import {isMeasuring,activeGame} from './session.js'
 import {inUse,device} from './usb.js'
 import {model,fullName} from './keyboard.js'
-import {lang,t} from './language.js'
+import {lang,t,translatedLabel} from './language.js'
 
 const repo='https://github.com/bluntvicky/DrunkDeer-Studio'
 let editsPending=()=>false
-const current='3.4.0',read=k=>localStorage.getItem('dd31.'+k),save=(k,v)=>safeSave('dd31.'+k,v)
+const current='4.0.0',read=k=>localStorage.getItem('dd31.'+k),save=(k,v)=>safeSave('dd31.'+k,v)
 const enabled=k=>read(k)==='1',channel=()=>read('channel')==='beta'?'beta':'stable'
 const when=ms=>new Date(+ms).toLocaleString(lang==='zh'?'zh-CN':lang==='en'?'en-GB':'ru-RU',{dateStyle:'short',timeStyle:'short'})
 const on=(key,fn)=>{if($(key))$(key).onclick=fn}
@@ -21,9 +21,20 @@ function listCopies(){
  try{const a=JSON.parse(read('copies'));if(Array.isArray(a))return a.slice(0,10)}catch{}
  return []
 }
-export function snapshot(reason){
+function localData(){
  const map={}
  for(const key of Object.keys(localStorage))if(scoped.test(key))map[key]=localStorage.getItem(key)
+ return map
+}
+// Kept outside the rolling list so normal saves never evict the pre-upgrade copy.
+export function beforeUpgrade(){
+ if(read('before4')!==null)return
+ const map=localData()
+ const old=Object.keys(map).some(k=>k.startsWith('studio.profile.')||k==='studio.a75.ansi.v1'||k.startsWith('studio.rgb.')||k.startsWith('games.'))
+ save('before4',JSON.stringify(old?{ms:Date.now(),reason:'before4',map}:null))
+}
+export function snapshot(reason){
+ const map=localData()
  const all=[{reason,ms:Date.now(),map},...listCopies()].slice(0,10)
  while(all.length){
     try{localStorage.setItem('dd31.copies',JSON.stringify(all));return true}
@@ -34,11 +45,16 @@ export function snapshot(reason){
 }
 function copies(){
  const list=listCopies()
+ try{
+    const pinned=JSON.parse(read('before4'))
+    if(pinned?.reason==='before4'&&pinned.map&&Number.isFinite(pinned.ms))list.unshift(pinned)
+ }catch{}
  show(t('Резервные копии','Backups'),'layers',
    note(t('До 10 локальных копий профилей, подсветки и правил игр. Данные диагностики в них не входят.','Up to 10 local copies of profiles, lights and game rules. No diagnostic data.'))+
    '<button class="btn primary" id="takeCopy">'+icon('plus')+t('Создать копию','Back up now')+'</button><div id="copyList"></div>')
  on('takeCopy',()=>{if(snapshot('manual'))copies()})
  const reasons={manual:t('Вручную','Manual'),reset:t('До сброса','Before reset'),save:t('До сохранения','Before save'),delete:t('До удаления','Before deletion'),import:t('До импорта','Before import'),update:t('До обновления','Before update'),restore:t('До восстановления','Before restore')}
+ reasons.before4=t('До обновления до 4.0','Before the 4.0 update')
  for(const copy of list){
    const b=document.createElement('button');b.className='ddLink'
    b.textContent=(reasons[copy.reason]||'Studio')+' · '+when(copy.ms)
@@ -84,6 +100,7 @@ function settings(){
  (caps.install?item('systemPage',t('Система','System'),'sliders'):'')+
  item('openUpdates',t('Обновления','Updates'),'refresh')+
  item('backups',t('Резервные копии','Backups'),'layers')+
+ item('deviceReport',t('Данные клавиатуры','Keyboard details'),'keyboard')+
  item('rulesPage',t('Автопереключение','Game switching'),'target')+
  item('privacy',t('Конфиденциальность','Privacy'),'eye')+
  item('about',t('О приложении','About'),'info'))
@@ -93,6 +110,7 @@ function settings(){
    save('lang',$('lang').value);location.reload()
  }
  on('appearance',()=>{$('theme').click();settings()})
+ on('deviceReport',deviceReport)
  on('reconnect',()=>{safeSave('studio.reconnect',localStorage.getItem('studio.reconnect')==='off'?'on':'off');settings()})
  on('motion',()=>{save('motion',+!enabled('motion'));document.body.classList.toggle('still',enabled('motion'));settings()})
  on('systemPage',systemSettings)
@@ -270,7 +288,7 @@ export function initSettings(app){
  document.addEventListener('click',e=>{
    if(e.target.closest?.('#eraseCopies')){
      show(t('Удалить все копии?','Remove all backups?'),'trash',note(t('Текущие профили сохранятся.','Current profiles will remain.'))+footer(t('Удалить','Delete')))
-     on('accept',()=>{localStorage.removeItem('dd31.copies');close()})
+     on('accept',()=>{localStorage.removeItem('dd31.copies');save('before4','null');close()})
    }
  })
  document.addEventListener('studio-notice',e=>{
@@ -303,3 +321,37 @@ export function initSettings(app){
 }
 function historyReplace(){window.history.replaceState(null,'',location.pathname+location.search)}
 
+
+// This is a local view of the last verified identity reply. No new USB request,
+// keystrokes, serial numbers, or values from a Studio profile are included.
+function deviceReport(){
+ const title=t('Данные клавиатуры','Keyboard details')
+ const info=device.info
+ if(!info||info.model!==model.id){
+    show(title,'keyboard',note(t('Подключи клавиатуру по USB кнопкой в шапке. Здесь появятся режимы, которые она сообщила при подключении.','Connect using the USB button at the top to see the modes reported by your keyboard.')))
+    return
+ }
+ const effects=model.effects.filter(e=>![1,20,21].includes(e.num)).map(e=>translatedLabel(e.name))
+ const data={source:'device-identity',readAt:new Date(info.readAt).toISOString(),
+    model:fullName(model),firmware:'0.'+info.digits,
+    reference:{source:'studio-catalog',effects},
+    modes:{'Rapid Trigger':info.rt,'Turbo':info.turbo,'Last Win':info.lw,'RDT':info.rdt}}
+ const row=(name,value)=>'<div class="ddPair"><span>'+name+'</span><b>'+value+'</b></div>'
+ show(title,'keyboard',
+   note(t('Последний ответ клавиатуры','Last keyboard reply')+' · '+when(info.readAt))+
+   row(data.model,t('Прошивка ','Firmware ')+data.firmware)+
+   Object.entries(data.modes).map(([name,value])=>row(name,value?t('Вкл.','On'):t('Выкл.','Off'))).join('')+
+   note(t('Это текущие режимы. В ответе нет заводских сцен, цветов клавиш и порогов срабатывания. Отчёт не подходит для восстановления настроек.',
+          'These are the current modes. The reply does not contain factory scenes, key colors or actuation points. This report cannot restore settings.'))+
+   '<details id="catalogEffects"><summary>'+t('Эффекты из каталога Studio','Effects in the Studio catalog')+'</summary>'+
+   note(t('Справочный список для модели. Версия прошивки может влиять на доступность эффектов.','Model reference only. Availability depends on firmware.'))+
+   note(effects.join(' · '))+'</details>'+
+   item('exportReport',t('Скачать отчёт в JSON','Download JSON report'),'export'))
+ on('exportReport',()=>{
+    const a=document.createElement('a')
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
+    a.download='DrunkDeer-'+model.id+'-status.json'
+    a.click()
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000)
+ })
+}

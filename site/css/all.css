@@ -1,5 +1,10 @@
 [hidden]{display:none!important}
 #device{padding:7px 9px;margin-left:-9px;border-radius:11px}
+@media(max-width:450px){
+ .top,#device{min-width:0}
+ #device strong{white-space:normal;line-height:1.15;text-align:left;font-size:13px}
+ #device.connected:before{flex:none}
+}
 #device:hover,.utilities button:hover,.textLink:hover,#userGroups button:hover,#tool button:hover{background:var(--soft)}
 #device i:last-child svg{width:15px;height:15px}
 .utilities{display:grid;gap:4px;padding-top:12px;border-top:1px solid var(--line);margin:0 0 12px}
@@ -125,8 +130,9 @@ body[data-view=stats] #keyboard .key[aria-pressed=true]:after{outline:2px solid 
 #syncArea,#watch,.depthRead{display:flex;align-items:center;gap:8px}
 #syncArea{color:var(--muted);font-size:13px}
 #syncArea:has([aria-checked=true]),#syncArea.warn{color:var(--active)}
-#syncText{color:inherit;font:inherit}
-#syncText:hover{text-decoration:underline;text-underline-offset:3px}
+#syncText{color:inherit;font:inherit;text-decoration:underline dotted;text-underline-offset:4px;text-decoration-thickness:1px}
+#syncText:hover,#syncText:focus-visible{color:var(--active)}
+#syncHint{position:fixed;z-index:20;max-width:min(294px,100vw - 20px);padding:11px 14px;border:1px solid var(--stroke);border-radius:11px;background:var(--panel);box-shadow:0 6px 21px var(--shade);color:var(--text);font-size:13px;font-weight:450;line-height:1.45;pointer-events:none;text-align:left;white-space:normal}
 #watch{padding:7px 12px;color:var(--muted);border-radius:10px;font-size:13px}
 #watch svg{width:17px;height:17px}
 #watch:hover{background:var(--soft)}

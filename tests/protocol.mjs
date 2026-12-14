@@ -205,12 +205,12 @@ test('invalid edits cannot replace an existing group',async()=>{
  }finally{delete globalThis.localStorage}
 })
 
-test('12 distinct styles for each of the 7 cases, including unlit keys',()=>{
- assert.equal(styleCount,12)
+test('16 distinct styles for each of the 7 cases, including unlit keys',()=>{
+ assert.equal(styleCount,16)
  const all=new Set()
  for(let n=0;n<7;n++){
    const recipes=stylesFor(n)
-   assert.equal(recipes.length,12)
+   assert.equal(recipes.length,styleCount)
    for(const {colors,pattern} of recipes){
      assert(directions.includes(pattern))
      assert(colors.length>=2&&colors.length<=5&&colors.every(isHex))
@@ -224,7 +224,7 @@ test('12 distinct styles for each of the 7 cases, including unlit keys',()=>{
    assert.equal(recipes[7].colors.at(-1),'#000000')
    assert.equal(recipes[10].colors[2],'#000000')
  }
- assert.equal(all.size,84)
+ assert.equal(all.size,7*styleCount)
 })
 test('RGB picker round trips, neutral values and saturation',()=>{
  for(const swatch of ['#000000','#ffffff','#808080','#ff0000','#00ff00','#0000ff','#5432f1','#c30f97'])
@@ -262,7 +262,7 @@ test('profile validation keeps old profiles and rejects malformed RGB layers',as
    const old=readOptions(profile).light
    assert.equal(old.saturation,100)
    assert.deepEqual(colorStops(old),[l.a,l.b])
-   for(const item of [{style:12},{style:-1},{style:0,stops:[l.a,l.b]},{stops:{}},{stops:[l.a]},
+   for(const item of [{style:styleCount},{style:-1},{style:0,stops:[l.a,l.b]},{stops:{}},{stops:[l.a]},
      {stops:[l.a,'bad']},{stops:Array(6).fill(l.a)},{saturation:150.1},{saturation:-1},{pattern:'unsafe'}])
      assert.throws(()=>readOptions({...profile,light:{...l,...item}}))
    Object.assign(l,{style:0,saturation:75,pattern:'diagonal',paint:{44:'#010203'}})
@@ -353,4 +353,60 @@ test('the help example simulates two distinct activations without reading a devi
    assert.equal(sampleStroke(2500).limit.toFixed(1),'1.4')
    assert.equal(sampleStroke(5000).depth,0)
  }finally{delete globalThis.localStorage}
+})
+
+test('saved scenes stay separate across 19 layouts, case colors and profiles',async()=>{
+ const saved=new Map()
+ globalThis.document={getElementById:()=>({addEventListener(){}})}
+ globalThis.localStorage={getItem:k=>saved.get(k)??null,setItem:(k,v)=>saved.set(k,v)}
+ try{
+   const keyboard=await import('../site/js/keyboard.js')
+   const {optionsFor,readOptions,customAllowed}=await import('../site/js/profile.js')
+   const {useFinish}=await import('../site/js/themes.js')
+   const {library,applyScene,usePreset,storeScene,overrideFor}=await import('../site/js/scenes.js')
+   for(const model of catalog){
+     keyboard.configure(model.id)
+     useFinish(1)
+     assert.equal(library().length,0)
+     assert.equal(customAllowed(),model.id!==650)
+     if(!customAllowed())continue
+     const profile=optionsFor(4),l=profile.light
+     const [first,last]=[keyboard.physical[0],keyboard.physical.at(-1)]
+     const item={preset:0,finish:1}
+     usePreset(l,0)
+     l.paint={[first]:'#000000',[last]:'#102abc'}
+     l.palettes={1:Array(6).fill('#d50000')}
+     l.brightness=3
+     assert.ok(storeScene(item,l))
+     assert.ok(storeScene({title:'Mine'},l))
+     useFinish(2)
+     assert.equal(overrideFor(library(),0),undefined)
+     const next=optionsFor(3).light
+     usePreset(next,0)
+     assert.deepEqual(next.paint,{})
+     useFinish(1)
+     usePreset(next,0)
+     assert.equal(next.role,3)
+     assert.deepEqual(next.paint,l.paint)
+     assert.equal(next.brightness,3)
+     assert.deepEqual(next.palettes,l.palettes)
+     next.paint[first]='#012345'
+     assert.equal(overrideFor(library(),0).light.paint[first],'#000000')
+     assert.ok(storeScene(item,null))
+     usePreset(next,0,true)
+     assert.deepEqual(next.paint,{})
+     assert.equal(next.saturation,100)
+     assert.equal(next.brightness,7)
+     assert.equal(library().length,1)
+     applyScene(next,library()[0])
+     assert.equal(next.role,3)
+     assert.deepEqual(next.paint,l.paint)
+     assert.deepEqual(readOptions(profile).light.palettes,l.palettes)
+     for(const invalid of [{preset:styleCount},{customScene:'x'.repeat(37)},{palettes:{1:['#ffffff']}},
+         {palettes:{7:Array(6).fill('#00aa00')}},{palettes:{2:Array(6).fill('invalid')}}]){
+       assert.throws(()=>readOptions({...profile,light:{...l,...invalid}}))
+     }
+   }
+   useFinish(0)
+ }finally{delete globalThis.document;delete globalThis.localStorage}
 })

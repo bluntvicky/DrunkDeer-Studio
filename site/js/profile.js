@@ -61,6 +61,23 @@ export function readOptions(raw){
     if(!Array.isArray(l.stops)||l.stops.length<2||l.stops.length>5||!l.stops.every(hex))fail()
     out.light.stops=l.stops.slice()
  }
+ // The scene reference survives changes to the gradient. Older profiles only have style.
+ if(l.preset!=null){
+    if(!integer(l.preset,0,styleCount-1))fail()
+    out.light.preset=l.preset
+ }
+ if(l.customScene!=null){
+    if(typeof l.customScene!=='string'||!l.customScene.trim()||l.customScene.length>36||l.preset!=null)fail()
+    out.light.customScene=l.customScene
+ }
+ if(l.palettes!=null){
+    if(!isObj(l.palettes))fail()
+    out.light.palettes={}
+    for(const [key,colors] of Object.entries(l.palettes)){
+       if(!/^[0-6]$/.test(key)||!Array.isArray(colors)||colors.length!==6||!colors.every(hex))fail()
+       out.light.palettes[key]=colors.slice()
+    }
+ }
  if(l.saturation!=null){
     if(!integer(l.saturation,0,150))fail()
     out.light.saturation=l.saturation

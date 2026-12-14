@@ -10,9 +10,11 @@
 
 Перед очисткой данных браузера открой меню «⋯» рядом с нужным профилем и нажми «Экспортировать». Сохрани файл JSON. При очистке браузер удалит профили и их резервные копии, а скачанный файл останется у тебя. Настройки запуска и закрытия хранятся отдельно в Windows для твоей учётной записи. Управлять ими можно в разделе «Настройки → Система».
 
+Перед переходом на 4.0 Studio отдельно сохраняет копию прежних профилей, сцен и правил игр в браузере. В настройках можно удалить все резервные копии, включая эту. Отчёт «Данные клавиатуры» формируется локально из последнего ответа устройства и каталога Studio. JSON сохраняется только по твоей команде.
+
 ## Что будет с несохранёнными изменениями?
 
-Пока включён живой режим, Studio хранит в браузере исходный профиль, выбранные разделы, код модели и версию прошивки. Это помогает вернуть настройки после обрыва USB. Запись исчезает, когда ты сохраняешь результат, успешно возвращаешь настройки или явно отказываешься от восстановления. Новые несохранённые правки при закрытии окна теряются.
+Пока включён Live-режим, Studio хранит в браузере исходный профиль, выбранные разделы, код модели и версию прошивки. Это помогает вернуть настройки после обрыва USB. Запись исчезает, когда ты сохраняешь результат, успешно возвращаешь настройки или явно отказываешься от восстановления. Новые несохранённые правки при закрытии окна теряются.
 
 ## Когда Studio видит нажатия?
 
@@ -39,7 +41,7 @@ Studio works without an account. There is no developer telemetry.
 
 **Where are my settings?** The server listens only on `127.0.0.1:17876`. Your browser stores profiles, scenes, case finish, game rules, up to 12 recent colors, 12 favorites and ten backups for that address. Export important profiles before clearing site data. Clearing it also removes backups. Windows keeps startup and tray preferences separately for your user account.
 
-**What happens if I lose the connection?** Live preview keeps a recovery copy in browser storage with the original profile, selected sections, device model code and firmware version. Saving, successfully restoring or explicitly dismissing recovery removes it. Unsaved edits are lost when you close the editor.
+**What happens if I lose the connection?** Live mode keeps a recovery copy in browser storage with the original profile, selected sections, device model code and firmware version. Saving, successfully restoring or explicitly dismissing recovery removes it. Unsaved edits are lost when you close the editor.
 
 **When does Studio see key presses?** Travel monitoring and diagnostics read per-key depth over USB with permission for each session. The five-minute monitor pauses when the window loses focus and clears readings when stopped. Timed tests run for 5–120 minutes. Summaries stay in window memory. Studio does not install system keyboard hooks or store typed text or keystroke sequences. The all-apps option counts presses in other windows. Stop before typing passwords.
 

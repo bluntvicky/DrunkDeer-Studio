@@ -1,31 +1,27 @@
-## Что нового в Studio 3.4.0
+## Подсветка в Studio 4.0
 
-**Играешь на двух мониторах?** В «Автопереключении» включи «Сохранять профиль до выхода из игры». Теперь можно ответить в чате или свернуть игру, а подсветка и чувствительность останутся прежними. По умолчанию профиль по-прежнему следует за активным окном.
+Открой «Подсветку», выбери цвет под клавиатурой и проведи по клавишам. Ластик вернёт цвет сцены, пипетка возьмёт оттенок с любой клавиши. Ctrl+Z отменяет весь мазок.
 
-**«Сохранить» теперь применяет настройки и без живого режима.** При подключённой клавиатуре Studio записывает чувствительность, подсветку и настроенные дополнительные функции. Без USB профиль сохраняется на компьютере. Живой режим нужен, чтобы видеть правки сразу. Разделы, которые ты не выбрал для предпросмотра, тоже применятся при сохранении.
+- В палитре можно менять все шесть цветов. Сброс палитры оставит рисунок на месте.
+- Добавились «Медовый чай», «Коралловый риф», «Лайм» и «Полночь». Теперь у каждого цвета корпуса 16 сцен.
+- «Сохранить как новую» создаёт отдельную раскраску. «Обновить сцену» меняет выбранный вариант. Вернуться к исходному можно кнопкой «К оригиналу».
+- У Live-режима появилась подсказка при наведении. Когда он выключен, «Сохранить» по-прежнему применяет профиль к подключённой клавиатуре.
+- Меню рядом с часами стало компактнее. В настройках можно скачать отчёт о режимах по последнему ответу клавиатуры.
 
-- Чтобы переключить интерфейс на упрощённый китайский, открой «Настройки → Язык» и выбери «简体中文».
-- Меню рядом с часами теперь использует ту же светлую или тёмную тему, что и Studio. «Приостановить смену профилей» также завершит текущий замер.
-- [Руководство со скриншотами](https://github.com/bluntvicky/DrunkDeer-Studio/blob/v3.4.0/README.ru.md) подскажет, как настроить переключение и проверить результат.
+При первом запуске после обновления Studio сохранит прежние профили, сцены и правила игр в «Настройки → Резервные копии», если в браузере достаточно места.
 
-Перед первой записью сохрани настройки в Antler. Studio не считывает прежние пороги с клавиатуры. Проверки USB проводились на симуляции.
+Поклавишная раскраска доступна на поддерживаемых раскладках, кроме G65 Lite. Изменения встроенных сцен хранятся в Studio. Отчёт не содержит заводских пресетов. USB проверен на симуляторе.
 
----
+[Руководство с примерами](https://github.com/bluntvicky/DrunkDeer-Studio/blob/v4.0.0/docs/README.ru.md#lighting)
 
 ## English
 
-Enable **Keep the profile until the game closes** in Game switching to keep your lighting and sensitivity on another monitor. Leave it off to follow the active window.
+Choose a swatch and drag across keys. Use the eraser to reveal the scene underneath, the eyedropper to sample a color and Ctrl+Z to undo a stroke. Save your own scenes, edit a preset or restore its original colors. Four new scenes bring the total to 16. Hover over Live mode for help. The Windows tray menu is smaller. Settings includes a local keyboard status report.
 
-**Save** now applies your profile to a connected keyboard even with live preview off. Preview controls which edits appear instantly. Save also applies settings excluded from preview. Back up your keyboard in Antler first. Without USB, profiles stay local.
-
-The tray menu follows your theme. Pausing profile switching also ends the current measurement. Simplified Chinese is available in Settings.
-
----
+G65 Lite supports firmware effects only. USB tests used a simulated keyboard. [Guide](https://github.com/bluntvicky/DrunkDeer-Studio/blob/v4.0.0/docs/README.en.md)
 
 ## 简体中文
 
-在“自动切换配置”中开启“保持当前配置，直到游戏退出”。切换到另一台显示器时，灯光和灵敏度将保持不变。此选项默认关闭。
+选择色块后拖动即可给按键上色。橡皮擦可恢复场景颜色，取色器可复制按键颜色，Ctrl+Z 可撤销一笔。现在可以保存自己的场景，修改内置场景并恢复默认。新增四个场景，共 16 个。将鼠标悬停在实时预览上即可查看提示。托盘菜单更紧凑，可在设置中下载键盘状态报告。
 
-连接键盘后，即使未开启实时预览，点击“保存”也会写入配置，包括未选中预览的项目。首次写入前，请先在 Antler 中备份原有设置。未连接键盘时，配置仅保存在电脑上。
-
-新增简体中文。托盘菜单会跟随主题，暂停切换配置时也会结束当前测量。[简体中文指南](https://github.com/bluntvicky/DrunkDeer-Studio/blob/v3.4.0/README.zh-CN.md)
+G65 Lite 仅支持固件灯效。USB 测试使用模拟键盘。[使用指南](https://github.com/bluntvicky/DrunkDeer-Studio/blob/v4.0.0/docs/README.zh-CN.md)

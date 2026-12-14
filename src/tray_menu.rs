@@ -17,21 +17,21 @@ const MENU: [[&str; 8]; 3] = [
     [
         "Открыть Studio",
         "Открыть в браузере",
-        "Приостановить смену профилей",
-        "Обновления Studio",
-        "Выйти из Studio",
+        "Пауза смены профилей",
+        "Обновления",
+        "Выйти",
         "Продолжить смену профилей",
-        "Текущий замер тоже завершится",
-        "Новый замер можно начать в Studio",
+        "Замер тоже остановится",
+        "Новый замер запускается в Studio",
     ],
     [
         "Open Studio",
         "Open in browser",
         "Pause profile switching",
-        "Studio updates",
-        "Quit Studio",
+        "Updates",
+        "Quit",
         "Resume profile switching",
-        "This also ends the current test",
+        "Also ends the current test",
         "Start a new test in Studio",
     ],
     [
@@ -238,8 +238,9 @@ pub unsafe fn paint(host: H, msg: u32, l: isize) -> bool {
         if r.kind != 1 || !(1..=5).contains(&r.id) {
             return false;
         }
-        r.width = px(285) as u32;
-        r.height = px(if r.id == 3 { 61 } else { 39 }) as u32;
+        let style = CURRENT.with(|state| state.get().0);
+        r.width = px([226, 202, 178][style % 3]) as u32;
+        r.height = px(if r.id == 3 { 44 } else { 30 }) as u32;
         return true;
     }
     let d = &*(l as *const Draw);
@@ -271,31 +272,31 @@ pub unsafe fn paint(host: H, msg: u32, l: isize) -> bool {
     text(
         dc,
         Rect {
-            left: r.left + px(16),
+            left: r.left + px(10),
             ..r
         },
         item.icon,
         accent,
-        px(16),
+        px(14),
         true,
     );
-    r.left += px(46);
+    r.left += px(34);
     r.right -= px(8);
     if !item.hint.is_empty() {
         text(
             dc,
             Rect {
-                top: r.top + px(19),
+                top: r.top + px(15),
                 ..r
             },
             item.hint,
             muted,
-            px(12),
+            px(11),
             false,
         );
-        r.bottom -= px(18);
+        r.bottom -= px(14);
     }
-    text(dc, r, item.label, ink, px(15), false);
+    text(dc, r, item.label, ink, px(13), false);
     true
 }
 #[cfg(test)]

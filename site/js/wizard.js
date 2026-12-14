@@ -131,7 +131,7 @@ export function startWizard(device,data,selected,accept){
        '<p>'+goalNames[bias]+' · '+(analog?'измерение датчиков':'оценка по ритму, без замера хода')+'</p>'+
        '<table><thead><tr><th>Клавиша</th><th>'+(analog?'Пик':'Удержание')+'</th><th>Ошибки</th><th>Порог, мм</th></tr></thead><tbody>'+rows+'</tbody></table>'+
        '<p class="smallnote">'+(analog?'Порог равен примерно '+[38,54,72][bias]+'% медианного пика трёх нажатий.':'Базовый порог для этой цели — '+['0,9','1,3','1,7'][bias]+' мм. При медиане удержания до 85 мс порог снижается на 0,1 мм, свыше 210 мс — повышается на 0,1 мм.')+
-       ' Ошибки добавляют до 0,3 мм. Учитывается запас хода для Rapid Trigger.</p><p class="note">Если в живом режиме разрешена чувствительность, пороги изменятся сразу и на клавиатуре.</p>'+
+       ' Ошибки добавляют до 0,3 мм. Учитывается запас хода для Rapid Trigger.</p><p class="note">Если в Live-режиме разрешена чувствительность, пороги изменятся сразу и на клавиатуре.</p>'+
        '<div class="modalfoot"><button class="btn secondary" id="again">Повторить</button><button class="btn primary" id="accept">Применить к профилю</button></div>')
      $('again').onclick=()=>startWizard(device,data,new Set(ids),accept)
      $('accept').onclick=()=>{close();accept(ids,results.map(r=>r.ap));toast('Пороги применены к профилю.')}

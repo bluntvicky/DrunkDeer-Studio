@@ -14,7 +14,7 @@ Back up your current settings in [Antler](https://drunkdeer-antler.com/drunk/ind
 
 On Windows 10 or 11 x64, run the [installer](https://github.com/bluntvicky/DrunkDeer-Studio/releases/latest/download/DrunkDeer-Studio-Setup-x64.exe). On **Additional options**, choose a desktop shortcut, a Start menu shortcut, both or neither. Both boxes start checked. Starting at sign-in is optional and off by default. You can install for your account without administrator rights.
 
-**Already using Studio?** Right-click its icon next to the clock, choose **Выйти из Studio** (Quit Studio), then run the installer in your existing folder. This lets you change your shortcuts and updates the uninstaller. An in-app update replaces the app itself and leaves your shortcuts alone.
+**Already using Studio?** Right-click its icon next to the clock, choose **Quit**, then run the installer in your existing folder. This lets you change your shortcuts and updates the uninstaller. An in-app update replaces the app itself and leaves your shortcuts alone.
 
 To try Studio without installing, extract the [portable ZIP](https://github.com/bluntvicky/DrunkDeer-Studio/releases/latest/download/DrunkDeer-Studio-Portable-x64.zip) into a folder you own and open `DrunkDeer-Studio.exe`. Download from the project's releases page. The files don't have a Windows Authenticode certificate.
 
@@ -52,14 +52,14 @@ Prefer a tab? Open [your local Studio page](http://127.0.0.1:17876/) in Chrome o
 
 In **MOBA**, QWER, Space, ZXC and D/F start at 0.8 mm. Numbers 1–6 start at 0.9 mm. If you keep hitting Space by mistake, select it under **Sensitivity** and raise its threshold a little. You now need to press it a bit further. Try guided tuning on up to 16 selected keys to find a comfortable setting.
 
-**Save** applies the profile to the connected keyboard and keeps it in the current preset, even with live preview off. Without a keyboard it saves on this computer. A dot marks the presets you've customized. Each layout has its own profiles.
+**Save** applies the profile to the connected keyboard and keeps it in the current preset, even with live mode off. Without a keyboard it saves on this computer. A dot marks the presets you've customized. Each layout has its own profiles.
 
 | What you want to do | How to do it |
 | --- | --- |
 | Undo the latest edits | **Discard changes** returns to the last saved version. |
 | Try a variation | Choose **⋯ → Save as a copy**. This includes pending edits in the open profile. |
 | Move a profile to a different computer | Choose **⋯ → Export**. The JSON file also includes pending edits in the open profile. |
-| Start over | Confirm **⋯ → Restore original settings**. This clears your edits and custom groups in that preset. Other profiles, scenes, case finish and game rules stay as they were. Live preview applies the enabled sections of the open profile immediately. |
+| Start over | Confirm **⋯ → Restore original settings**. This clears your edits and custom groups in that preset. Other profiles, scenes, case finish and game rules stay as they were. Live mode applies the enabled sections of the open profile immediately. |
 
 ### Add V to Space + ZXC
 
@@ -71,15 +71,19 @@ The trash icon removes a group from the current profile. **Restore original grou
 
 ## Try a lighting style
 
-Each of the twelve styles has palettes for seven case finishes. Click a key on the layout to try the Ripple and Laser effects. Their colors come from the firmware.
+Each of the sixteen styles has palettes for seven case finishes. Click a key on the layout to try the Ripple and Laser effects. Their colors come from the firmware.
 
-1. Select keys or a group and open **Brush color · RGB**. Drag across the color field to watch the layout change. To see the effect on the keyboard too, turn on **Live preview** with **Lighting** selected before opening the picker.
+Select a swatch below the layout to start painting. Drag to paint several keys. Ctrl+Z undoes one stroke. The eraser reveals the scene underneath. The eyedropper samples a key and switches back to the brush. Pick a swatch and click **Edit color #** to customize it. **Reset palette** leaves painted keys alone.
+
+1. Select keys or a group and open **Selection color · RGB**. Drag across the color field to watch the layout change. To see the effect on the keyboard too, turn on **Live mode** with **Lighting** selected before opening the picker.
 2. Click a key inside the picker to sample its color, type a HEX value or enter RGB values from 0 to 255. Star a color to keep it handy.
 3. **Apply color** keeps this edit in your draft. **Cancel** or Escape restores the previous color. Click **Save** in the profile to keep the result.
 
 For a gradient, choose a direction and click a color stop to edit it. Use − and + for two to five stops, or try **Generate colors**. Saturation changes the background. Hand-painted keys keep their colors until you clear them.
 
-Choose **Save scene** to reuse the lighting. Open another profile for this layout and pick the scene in **My scenes**. The new profile keeps its own groups. Individual colors follow the key positions.
+Choose **Save as new** to reuse the lighting. **Update scene** replaces the selected library entry. For a built-in scene, **Restore original** restores that model and case color. Your other profiles keep their saved colors. Open another profile for this layout and pick the scene in **My scenes**. The new profile keeps its own groups. Individual colors follow the key positions.
+
+In **Settings → Keyboard details**, download the last reported modes as JSON. The list of effects comes from the Studio catalog. This file cannot restore firmware presets. Studio keeps a separate local snapshot of your previous profiles, scenes and game rules when upgrading to 4.0 if storage is available.
 
 G65 Lite supports firmware effects only. X60 Future has a light strip. A75 Ultra and Master knob settings require firmware 0.63 or later.
 
@@ -87,10 +91,10 @@ G65 Lite supports firmware effects only. X60 Future has a light strip. A75 Ultra
 
 **Save** applies sensitivity and lighting, plus configured remaps, modes and supported knob settings. The **For games** switches only control automatic game writes. If USB fails, your draft stays available. Some commands may have reached the keyboard, so check the result after reconnecting.
 
-After connecting, open **Live preview** next to **Save**. Start with **Lighting** alone and check which profile you'll return to. Confirming immediately applies the selected sections to the whole keyboard. You can now watch your changes as you drag the sliders. Automatic game switching pauses during preview.
+After connecting, open **Live mode** next to **Save**. Start with **Lighting** alone and check which profile you'll return to. Confirming immediately applies the selected sections to the whole keyboard. You can now watch your changes as you drag the sliders. Automatic game switching pauses during preview.
 
 - **Happy with the result?** Save it. This also applies sections you left out of the preview. If you only wanted to preview lighting, discard changes before leaving.
-- **Changed your mind?** Choose **Discard changes**, turn off live preview or disconnect with the Studio button to restore the saved Studio settings. Switching profiles drops unsaved edits.
+- **Changed your mind?** Choose **Discard changes**, turn off live mode or disconnect with the Studio button to restore the saved Studio settings. Switching profiles drops unsaved edits.
 - **Lost the connection?** Reconnect the same keyboard in the same browser and choose **Restore settings**. Check the physical keyboard yourself. Two devices may share a model and firmware version. On X60, undoing a strip preview turns the strip off if the saved profile had no strip mode.
 
 **Save or discard before closing.** Firmware may store changes immediately. Unplugging halfway through a write can leave partial changes. A closed window can't send the commands to undo them.

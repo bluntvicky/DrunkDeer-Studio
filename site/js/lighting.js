@@ -1,24 +1,14 @@
-import {$,copy,show,close,footer,safeSave,toast} from './ui.js'
+import {$,show,close,footer,toast} from './ui.js'
 import {t,translatedLabel} from './language.js'
-import {model,physical,indices,groups as shortcuts} from './keyboard.js'
+import {model,physical,indices,coords,groups as shortcuts} from './keyboard.js'
 import {fieldLabel} from './help.js'
 import {icon} from './art.js'
 import {finish,finishIndex,visibleGroups,builtInGroups} from './themes.js'
-import {customColor,colorStops,optionsFor,readOptions,tones} from './profile.js'
+import {customColor,colorStops,tones} from './profile.js'
 import {stylesFor,directions,harmony,interpolate} from './spectrum.js'
 import {pickRGB,remember} from './picker.js'
 
-// The old finish palettes remain in themes.js for the original role maps.
-// These brighter samples are shortcuts for painting individual keys.
-const swatches=[
- ['#eb480b','#ffa600','#f0cd62','#25bf85','#6264ff','#f44385'],
- ['#2e36ff','#a001fa','#fc1260','#ff6f00','#01d09d','#00beff'],
- ['#00c7ff','#442aff','#aa55ff','#00ff70','#ff285e','#ffc919'],
- ['#0089f7','#007862','#86dc14','#f72832','#ff9100','#c450f7'],
- ['#e00061','#8524db','#3858ff','#00d5c6','#ff745d','#fada45'],
- ['#00ddf6','#0745ed','#00c55e','#8600ff','#fa1e95','#ff9c00'],
- ['#00ae50','#41e513','#24cace','#5652ff','#ff5212','#ffd623']
-]
+import {library,applyScene,presetFor,linkScene,usePreset,storeScene,overrideFor} from './scenes.js'
 const labels=[
  ['Кремового','cream'],['Белого','white'],['Чёрного','black'],['Серого','gray'],
  ['Розового','pink'],['Синего','blue'],['Зелёного','green']
@@ -37,24 +27,36 @@ function chip(color,index){
  const label=t('Цвет ','Color ')+(index+1)+' · '+color.toUpperCase()
  return '<button class="paintChip" data-stop="'+index+'" title="'+label+'" aria-label="'+label+'" style="--paint:'+color+'"></button>'
 }
+// Each band follows one physical row, including wide keys and the ISO variants.
+function thumbnail(light){
+ const sample=tones(light)
+ return model.rows.map((row,i)=>{
+    const colors=row.map(([id])=>customColor(sample,id)+' '+(coords[id][0]*100).toFixed(1)+'%')
+    return 'linear-gradient(90deg,'+colors.join(',')+') 0 '+i*100/(model.rows.length-1)+'%/100% '+(100/model.rows.length+1.5)+'% no-repeat'
+ }).join(',')
+}
 function styleButtons(l,custom){
+ const list=library()
  return stylesFor(finishIndex()).map(({ru,en,pattern,colors},i)=>{
    const name=t(ru,en)
+   const saved=overrideFor(list,i)
    const colorsList=(pattern==='split'?[...colors.slice(1).reverse(),...colors]:colors).join(',')
-   const background=pattern==='radial'?'radial-gradient(ellipse,'+colorsList+')':'linear-gradient('+
+   const background=saved?thumbnail(saved.light):pattern==='radial'?'radial-gradient(ellipse,'+colorsList+')':'linear-gradient('+
      (pattern==='vertical'?180:pattern==='diagonal'?125:90)+'deg,'+colorsList+')'
-   const active=custom&&l.style===i&&l.pattern!=='roles'&&l.pattern!=='solid'
-   return '<button class="sceneBtn" data-scene="'+i+'" title="'+name+'" aria-pressed="'+active+'"><i style="background:'+background+'"></i><span>'+name+'</span></button>'
+   const active=custom&&presetFor(l)===i
+   const badge=saved?'<b title="'+t('Изменено','Edited')+'">'+icon('edit')+'</b>':''
+   return '<button class="sceneBtn" data-scene="'+i+'" title="'+name+'" aria-pressed="'+active+'"><i style="background:'+background+'">'+badge+'</i><span>'+name+'</span></button>'
  }).join('')
 }
 export function stylesPanel(l,custom){
  const stops=colorStops(l),solid=l.pattern==='solid',grouped=l.pattern==='roles'
  const directionsList=['roles',...directions,'zone','solid',...(l.pattern==='wave'?['wave']:[])]
- return '<section class="panel card colorsPanel"><div class="title">'+icon('spark')+'<h2>'+t('Стиль подсветки','Lighting style')+'</h2>'+
-   '<div class="spacer"></div><button class="textLink" id="myStyles">'+icon('folder')+t('Мои сцены','My scenes')+'</button></div>'+
+ return '<section class="panel card colorsPanel"><div class="title sceneHead">'+icon('spark')+'<h2>'+t('Сцены','Scenes')+'</h2>'+
+   '<div class="spacer"></div><button class="textLink" id="myStyles">'+icon('folder')+t('Мои сцены','My scenes')+'</button>'+
+   (custom?'<button class="textLink" id="saveStyle">'+icon('plus')+t('Сохранить как новую','Save as new')+'</button>':'')+'</div>'+
+   (custom?'<div id="sceneActions" hidden></div>':'')+
    '<div class="scenes">'+styleButtons(l,custom)+'</div>'+
-   '<div class="styleTools"><button class="textLink" id="generate">'+icon('refresh')+t('Подобрать цвета','Generate colors')+'</button>'+
-   (custom?'<button class="textLink" id="saveStyle">'+icon('save')+t('Сохранить сцену','Save scene')+'</button>':'')+'</div>'+
+   '<div class="styleTools"><button class="textLink" id="generate">'+icon('refresh')+t('Подобрать цвета','Generate colors')+'</button></div>'+
    (custom?'<div class="paintLine"><select id="pattern" aria-label="'+t('Рисунок','Pattern')+'">'+directionsList.map(k=>'<option value="'+k+'" '+(l.pattern===k?'selected':'')+'>'+names[k]+'</option>').join('')+'</select>'+
     (grouped?'<button class="rolepalette" id="palette" title="'+paletteTitle()+'">'+finish()[3].map(c=>'<i style="background:'+c+'"></i>').join('')+'</button>':
     '<div class="stopRow">'+(solid?stops.slice(0,1):stops).map(chip).join('')+
@@ -64,10 +66,9 @@ export function stylesPanel(l,custom){
     '<p class="hint">'+t('Выбери стиль для поклавишной подсветки.','Choose a style for per-key lighting.')+'</p>')+'</section>'
 }
 export function paintTools(l,count){
- const title=t('Цвет кисти','Brush color')
+ const title=t('Цвет выделения','Selection color')
  return '<div class="lightRange">'+fieldLabel('saturation',t('Насыщенность','Saturation'))+
    '<input type="range" min="0" max="150" value="'+l.saturation+'" id="saturation" style="--pct:'+l.saturation/1.5+'%"><output>'+l.saturation+'%</output></div>'+
-   '<div class="caseTones"><span>'+paletteTitle()+'</span><div class="swatches">'+swatches[finishIndex()].map(c=>'<button data-ink="'+c+'" title="'+c+'" style="--paint:'+c+'" aria-pressed="'+(l.brush===c)+'"></button>').join('')+'</div></div>'+
    '<label class="formline">'+t('Клавиши','Keys')+'<select id="paintTarget"></select></label>'+
    '<div class="brushTools"><button id="brush" title="'+title+'" aria-label="'+title+'"><i style="background:'+l.brush+'"></i>'+title+' · RGB</button>'+
    '<button class="mini" id="paint">'+t('Применить цвет','Apply color')+'</button></div>'+
@@ -80,6 +81,7 @@ function pin(l,key,c){
  l.fixed=['a','b','accent','brush'].filter(k=>k===key||l.fixed.includes(k))
 }
 function setStops(l,colors){
+ if(l.style!=null&&l.customScene==null)l.preset=l.style
  l.style=null
  l.stops=colors
 }
@@ -88,6 +90,8 @@ function assignKeys(l,ids,c){
  for(const id of ids)l.paint[id]=c
 }
 function chooseStyle(l,style,colors,pattern){
+ delete l.preset
+ delete l.customScene
  l.mode=21;l.color=0;l.pattern=pattern;l.style=style;l.stops=style==null?colors:null
  l.saturation=100
  pin(l,'accent',colors[1])
@@ -104,8 +108,7 @@ export function wireStyles(app,l,edit,appearance){
     chooseStyle(v,null,harmony(finishIndex()),pattern)
  })
  document.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>change(v=>{
-    const i=+b.dataset.scene,style=stylesFor(finishIndex())[i]
-    chooseStyle(v,i,style.colors,style.pattern)
+    usePreset(v,+b.dataset.scene)
  }))
  if(l.mode!==21)return
  if(physical.every(i=>l.paint[i])){
@@ -114,7 +117,8 @@ export function wireStyles(app,l,edit,appearance){
     hint.textContent=t('Все клавиши окрашены вручную. Чтобы увидеть стиль, нажми «Сбросить цвета» → «Убрать окраску».','All keys are hand-painted. Choose Reset colors → Remove paint to see the style.')
     document.querySelector('.colorsPanel').append(hint)
  }
- $('saveStyle').onclick=()=>saveStyle(l)
+ $('saveStyle').onclick=()=>saveStyle(l,change)
+ sceneActions(l,change,app.render)
  const ids=app.selection(),target=$('paintTarget')
  const studio=app.get().studio
  const base=builtInGroups(l.role)
@@ -140,7 +144,6 @@ export function wireStyles(app,l,edit,appearance){
  }
  const paint=color=>{remember(color);change(v=>assignKeys(v,ids,color))}
  $('paint').onclick=()=>paint(l.brush)
- document.querySelectorAll('[data-ink]').forEach(b=>b.onclick=()=>paint(b.dataset.ink))
  $('unpaint').disabled=!ids.some(i=>l.paint[i])
  $('unpaint').onclick=()=>change(v=>ids.forEach(i=>delete v.paint[i]))
  $('clearPaint').onclick=()=>{
@@ -149,7 +152,10 @@ export function wireStyles(app,l,edit,appearance){
      '<div class="modalfoot"><button class="btn secondary" id="removePaint">'+t('Убрать окраску','Remove paint')+'</button><button class="btn primary" id="backRoles">'+t('По группам','By group')+'</button></div>')
     $('removePaint').disabled=!Object.keys(l.paint).length
     $('removePaint').onclick=()=>{close();change(v=>v.paint={})}
-    $('backRoles').onclick=()=>{close();change(v=>{v.paint={};v.pattern='roles';v.saturation=100})}
+    $('backRoles').onclick=()=>{close();change(v=>{
+       v.paint={};v.pattern='roles';v.saturation=100;v.style=null;v.stops=null
+       delete v.customScene;delete v.preset
+    })}
  }
  $('pattern').onchange=e=>change(v=>v.pattern=e.target.value)
  if($('palette'))$('palette').onclick=appearance
@@ -173,50 +179,69 @@ export function wireStyles(app,l,edit,appearance){
  }
 }
 
-// Custom scenes belong to the layout, not to an individual profile. Never
-// import another profile's automation switches, gaming role or X60 strip.
-const libraryKey=()=>'studio.rgb.scenes.'+model.id
-function library(){
- let entries=[]
- try{
-   const raw=JSON.parse(localStorage.getItem(libraryKey())||'[]')
-   if(!Array.isArray(raw))return []
-   for(const item of raw){
-     if(typeof item?.title!=='string'||!item.title.trim()||item.title.length>36||item.light?.mode!==21)continue
-     try{
-       const light=readOptions({...optionsFor(),light:item.light}).light
-       entries.push({title:item.title,light})
-     }catch{continue}
-   }
- }catch{return []}
- return entries
-}
-function saveStyle(l){
+
+function sceneActions(l,change,render){
+ const preset=presetFor(l),isBase=preset!=null
  const list=library()
+ if(!isBase&&!list.some(item=>item.title&&item.title===l.customScene))return
+ const item=isBase?{preset,finish:finishIndex()}:{title:l.customScene}
+ const style=isBase?stylesFor(finishIndex())[preset]:null
+ const name=isBase?t(style.ru,style.en):l.customScene
+ const row=$('sceneActions')
+ row.hidden=false
+ row.innerHTML='<strong translate="no"></strong>'+
+    '<button class="textLink" id="updateScene">'+icon('save')+t('Обновить сцену','Update scene')+'</button>'+
+    (isBase?'<button class="textLink" id="resetScene">'+icon('undo')+t('К оригиналу','Restore original')+'</button>':'')
+ row.firstChild.textContent=name
+ row.firstChild.title=name
+ const confirm=restore=>{
+    const title=restore?t('Вернуть исходную сцену?','Restore the original scene?'):t('Обновить сцену?','Update scene?')
+    const note=restore?
+       t('Вернутся исходный градиент и яркость. Ручная окраска в этой сцене исчезнет. Свои сцены и сохранённые профили останутся без изменений.',
+         'Restore the gradient and brightness and remove manual paint for this scene. Saved profiles and your other scenes stay unchanged.'):
+       t('Новые цвета и рисунок заменят эту сцену в библиотеке. Сохранённые профили останутся без изменений.',
+         'Replace this scene in your library with the current colors and painting. Saved profiles stay unchanged.')
+    show(title,restore?'undo':'save','<p id="sceneLabel" translate="no"></p><p>'+note+'</p>'+
+       (isBase?'<p>'+t('Только для этой модели и цвета корпуса.','Only for this model and case color.')+'</p>':'')+
+       footer(restore?t('Восстановить','Restore'):t('Обновить','Update')))
+    $('sceneLabel').textContent=name
+    $('accept').onclick=()=>{
+       if(!storeScene(item,restore?null:l))return
+       close()
+       if(restore)change(v=>usePreset(v,preset,true))
+       render()
+       toast(restore?t('Возвращена исходная сцена','Original scene restored'):t('Сцена обновлена','Scene updated'))
+    }
+ }
+ $('updateScene').onclick=()=>confirm(false)
+ if(isBase)$('resetScene').onclick=()=>confirm(true)
+}
+const personal=()=>library().filter(item=>item.title)
+function saveStyle(l,change){
  show(t('Сохранить сцену','Save scene'),'save',
    '<label>'+t('Название сцены','Scene name')+'<input type="text" id="styleName" maxlength="36" autocomplete="off"></label>'+
    '<p>'+t('Сцена будет доступна в других профилях этой модели в текущем браузере.','The scene is available in other profiles of this model in this browser.')+'</p>'+
    '<p class="warn" id="styleError" role="alert"></p>'+footer(t('Сохранить сцену','Save scene')))
  const input=$('styleName')
  input.focus()
- input.onkeydown=e=>{if(e.key==='Enter')$('accept').click()}
+ input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('accept').click()}
  $('accept').onclick=()=>{
     const title=input.value.trim()
-    if(!title||list.some(item=>item.title.toLowerCase()===title.toLowerCase())){
+    if(!title||personal().some(item=>item.title.toLowerCase()===title.toLowerCase())){
        $('styleError').textContent=t('Введи новое название.','Enter a new name.');return
     }
-    const light=copy(l)
-    if(!safeSave(libraryKey(),JSON.stringify([{title,light},...list])))return
+    if(!storeScene({title},l))return
     close()
+    change(v=>linkScene(v,{title}))
     toast(t('Сцена сохранена','Scene saved'))
  }
 }
 function openLibrary(change){
- const list=library()
+ const list=personal()
  show(t('Мои сцены','My scenes'),'folder','<div id="styleList"></div><p>'+
-  t('Выбор сцены заменит текущую подсветку и ручные цвета. Группы останутся от открытого профиля.','A scene replaces the current lighting and painted colors. The active profile keeps its own groups.')+'</p>')
- if(!list.length)$('styleList').textContent=t('Выбери стиль и нажми «Сохранить сцену».','Choose a style and click Save scene.')
- for(const [index,item] of list.entries()){
+  t('Выбери сцену, измени цвета и нажми «Обновить сцену». Группы клавиш останутся от открытого профиля.','Choose a scene, edit the colors and click Update scene. Key groups stay with the current profile.')+'</p>')
+ if(!list.length)$('styleList').textContent=t('Раскрась клавиши и нажми «Сохранить как новую».','Paint some keys and click Save as new.')
+ for(const item of list){
     const row=document.createElement('div')
     row.className='row'
     const b=document.createElement('button')
@@ -224,16 +249,11 @@ function openLibrary(change){
     b.translate=false
     b.textContent=item.title
     const stripe=document.createElement('i')
-    const sample=tones(item.light)
-    const stops=physical.map(id=>customColor(sample,id))
-    stripe.style.background='linear-gradient(90deg,'+stops.join(',')+')'
+    stripe.style.background=thumbnail(item.light)
     b.append(stripe)
     b.onclick=()=>{
        close()
-       change(v=>{
-          const {role,strip}=v
-          Object.assign(v,copy(item.light),{role,strip,enabled:true})
-       })
+       change(v=>applyScene(v,item))
     }
     const x=document.createElement('button')
     x.className='icon'
@@ -244,7 +264,9 @@ function openLibrary(change){
        show(t('Удалить сцену?','Delete scene?'),'trash','<p id="removeStyleName" translate="no"></p>'+footer(t('Удалить','Delete')))
        $('removeStyleName').textContent=item.title
        $('accept').onclick=()=>{
-          if(safeSave(libraryKey(),JSON.stringify(list.filter((_,i)=>i!==index))))openLibrary(change)
+          if(!storeScene({title:item.title},null))return
+          if($('sceneActions')?.querySelector('strong')?.textContent===item.title&&!$('resetScene'))$('sceneActions').hidden=true
+          openLibrary(change)
        }
     }
     row.append(b,x)

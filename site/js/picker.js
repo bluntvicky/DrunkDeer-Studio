@@ -22,7 +22,7 @@ const channel=(name,max)=>'<label>'+name+'<input autocomplete="off" type="text" 
 
 // Dragging updates only a temporary RGB map. Closing, including Escape, discards
 // that map. The caller commits the final value in a single undoable edit.
-export function pickRGB({light,ids,caption,initial,update,accept}){
+export function pickRGB({light,ids,caption,initial,update,accept,context,action}){
  let color=initial.toLowerCase(),[h,s,v]=hsv(color)
  let frame=0,activePointer=null,dirty=false
  const old=Object.fromEntries([...$('keyboard').querySelectorAll('.key')].map(k=>[k.dataset.id,k.style.getPropertyValue('--led')]))
@@ -41,7 +41,7 @@ export function pickRGB({light,ids,caption,initial,update,accept}){
    '<div class="rgbHistory">'+t('Избранное','Favorites')+'<div id="favorites"></div></div>'+
    '<div class="rgbHistory">'+t('Недавние','Recent')+'<div id="recent"></div></div></div></div>'+
   '<div class="modalfoot"><span class="rgbContext"></span><button class="btn secondary" data-close>'+t('Отмена','Cancel')+'</button>'+
-  '<button class="btn primary" id="rgbApply">'+t('Применить цвет','Apply color')+'</button></div></div>',
+  '<button class="btn primary" id="rgbApply">'+(action||t('Применить цвет','Apply color'))+'</button></div></div>',
   ()=>{
     cancelAnimationFrame(frame)
     if(dirty){
@@ -54,9 +54,9 @@ export function pickRGB({light,ids,caption,initial,update,accept}){
  board.style.setProperty('--case',finish()[1])
  board.setAttribute('aria-label',fullName(model))
  const keySet=new Set(ids)
- root.querySelector('.rgbContext').textContent=ids.length?
+ root.querySelector('.rgbContext').textContent=context||(ids.length?
     t('Выбрано ','Selected ')+ids.length+' · '+ids.slice(0,5).map(label).join(' ')+(ids.length>5?' …':''):
-    t('Цвета стиля','Style colors')
+    t('Цвета стиля','Style colors'))
  let shown=light
  const paint=buildBoard(id=>choose(customColor(shown,id)),board)
  paint(keySet)

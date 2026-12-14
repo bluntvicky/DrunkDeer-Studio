@@ -34,7 +34,7 @@ async function identify(){
  const active=matches.find(x=>String(x.id)===localStorage.getItem('current_iso'))||matches.find(x=>x.id===model.id)||matches[0]
  const digits=String(b[8])+b[7],fw=Number(digits)
  if(!fw||b[8]===255||b[7]===255)throw Error('Не удалось определить версию прошивки.')
- return {sig,model:active.id,iso:matches.length>1,fw,digits,high:fw>=active.high,modern:active.modern,rt:!!b[16],turbo:!!b[15],rdt:!!b[18],lw:!!b[19],match:!!b[30],matchMode:b[31],replace:!!b[32]}
+ return {sig,model:active.id,iso:matches.length>1,fw,digits,high:fw>=active.high,modern:active.modern,rt:!!b[16],turbo:!!b[15],rdt:!!b[18],lw:!!b[19],match:!!b[30],matchMode:b[31],replace:!!b[32],readAt:Date.now()}
 }
 function display(){
  const online=!!device.info
