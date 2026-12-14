@@ -1,4 +1,4 @@
-name: Test and release Studio
+name: Studio для Windows
 on:
   push:
     branches: [main]
@@ -11,42 +11,52 @@ permissions:
 
 jobs:
   test:
+    name: Проверка Studio
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v6
+      - name: Исходный код Studio
+        uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - run: cargo test --locked
-      - run: node --test tests/protocol.mjs
-      - run: cargo build --locked --release
-      - run: python tools/smoke.py target/release/DrunkDeer-Studio.exe
+      - name: Тесты приложения
+        run: cargo test --locked
+      - name: Клавиши, профили и подсветка
+        run: node --test tests/protocol.mjs
+      - name: Сборка приложения для Windows
+        run: cargo build --locked --release
+      - name: Запуск приложения и проверка локального сервера
+        run: python tools/smoke.py target/release/DrunkDeer-Studio.exe
 
-      - name: Test Windows setup, startup and uninstall
+      - name: Установка, автозапуск и удаление
         shell: pwsh
         run: |
           if (!(Test-Path 'C:\Program Files (x86)\NSIS\makensis.exe')) { choco install nsis -y --no-progress }
           python tools/windows_smoke.py
 
   publish:
+    name: Публикация обновления
     needs: test
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && vars.STUDIO_AUTO_RELEASE == 'true' && github.repository == 'bluntvicky/DrunkDeer-Studio'
     runs-on: windows-latest
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v6
+      - name: Исходный код Studio
+        uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Check release tools
+      - name: Проверка инструментов сборки
         shell: pwsh
         run: |
           if (!(Test-Path 'C:\Program Files (x86)\NSIS\makensis.exe')) { choco install nsis -y --no-progress }
           openssl version
-      - run: cargo build --locked --release
-      - run: python tools/package.py
+      - name: Сборка приложения для Windows
+        run: cargo build --locked --release
+      - name: Установщик, архив ZIP и подпись обновления
+        run: python tools/package.py
         env:
           STUDIO_SIGNING_KEY: ${{ secrets.STUDIO_SIGNING_KEY }}
-      - name: Publish signed update
+      - name: Публикация на GitHub
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash

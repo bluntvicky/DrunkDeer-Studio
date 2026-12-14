@@ -1,12 +1,12 @@
 ---
-name: Не нашёл свою клавиатуру / Request a keyboard layout
-about: Расскажи о своей модели или отличиях раскладки. / Tell us how your keyboard differs from the preview.
+name: Моей клавиатуры нет в списке / Missing keyboard
+about: Модель не нашлась или клавиши на экране расположены иначе. / Missing model or incorrect layout.
 title: ""
 ---
 
 ### Какая у тебя клавиатура? / Which keyboard do you use?
 
-Напиши модель и раскладку. Если знаешь версию прошивки, добавь и её.
+Можно просто написать название с коробки. Если знаешь раскладку и версию прошивки, добавь и их.
 Include the model, layout and firmware version if you know it.
 
 ### Что показывает Studio? / What does Studio show?
