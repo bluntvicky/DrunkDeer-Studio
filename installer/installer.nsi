@@ -32,8 +32,8 @@ Page custom OptionsPage ReadOptions
 
 LangString PageTitle ${LANG_RUSSIAN} "Дополнительные параметры"
 LangString PageTitle ${LANG_ENGLISH} "Additional options"
-LangString PageIntro ${LANG_RUSSIAN} "Выбери, откуда тебе удобнее открывать Studio."
-LangString PageIntro ${LANG_ENGLISH} "Choose how you want to open Studio."
+LangString PageIntro ${LANG_RUSSIAN} "Выбери ярлыки и реши, запускать ли Studio вместе с Windows."
+LangString PageIntro ${LANG_ENGLISH} "Choose shortcuts and whether Studio starts when you sign in."
 LangString DesktopText ${LANG_RUSSIAN} "Создать ярлык на рабочем столе"
 LangString DesktopText ${LANG_ENGLISH} "Create a desktop shortcut"
 LangString MenuText ${LANG_RUSSIAN} "Создать ярлык в меню «Пуск»"
@@ -50,7 +50,7 @@ LangString LongPath ${LANG_RUSSIAN} "Для автозапуска выбери 
 LangString LongPath ${LANG_ENGLISH} "Choose a shorter installation path to use Windows startup."
 
 LangString PageTitle ${LANG_SIMPCHINESE} "其他选项"
-LangString PageIntro ${LANG_SIMPCHINESE} "选择你喜欢的 Studio 启动方式。"
+LangString PageIntro ${LANG_SIMPCHINESE} "选择要创建的快捷方式，并决定是否在登录时启动 Studio。"
 LangString DesktopText ${LANG_SIMPCHINESE} "创建桌面快捷方式"
 LangString MenuText ${LANG_SIMPCHINESE} "在开始菜单中创建快捷方式"
 LangString AutoText ${LANG_SIMPCHINESE} "登录 Windows 时启动 Studio"
