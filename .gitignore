@@ -1,14 +1,19 @@
+# Сборки Studio, установщики и архивы
 /target/
 /dist/
-__pycache__/
-*.pyc
+*.exe
+*.zip
+
+# Ключи подписи и настройки этого компьютера
 *.pem
 *.key
 *.p12
-*.exe
-*.zip
-*.log
 .env
 .env.*
+
+# Временные файлы и настройки редакторов
+__pycache__/
+*.pyc
+*.log
 .vscode/
 .idea/
