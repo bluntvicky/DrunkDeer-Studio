@@ -1,21 +1,30 @@
+import {supportsRead,readFromDevice,hexRGB} from './readback.js'
 import {$,toast,message,modal} from './ui.js'
 import {codec,filters,legacyPairs} from './protocol.js'
 import {model,identify as matchModel,physical,fullName} from './keyboard.js'
 import {useRT,tones,customColor,defaultsForLayer,effect,hasKnob,readOptions,command} from './profile.js'
-let hid=null,request=null,writing=false,choosing=false,tracking=null,stopping=null
-export const device={info:null,track,stop}
+let hid=null,request=null,reading=false,writing=false,choosing=false,tracking=null,stopping=null
+export const device={info:null,track,stop,lastSent:{}}
 const send=(d,packet)=>d.sendReport(4,packet)
 function receive(event){
  if(event.reportId!==4||!event.data.byteLength||event.target!==hid)return
  const v=event.data,b=new Uint8Array(v.buffer,v.byteOffset,v.byteLength)
  if((b[0]===183||b[0]===253&&b[1]===6)&&tracking){tracking.frame(b);return}
- if(request&&b[0]===request.op)request.end(null,b)
+ if(request?.parse){
+    const task=request
+    try{
+       const result=task.parse(b)
+       if(result!==undefined)task.end(null,result)
+    }catch(e){task.end(e)}
+    return
+ }
+ if(request&&b[0]===request.op&&!(b[0]===253&&[8,10,11].includes(b[1])))request.end(null,b)
 }
-function exchange(packet){
+function exchange(packet,parse){
  if(!hid?.opened||request||tracking)throw Error('Соединение занято или потеряно.')
  const d=hid
  return new Promise((resolve,reject)=>{
-    const task={op:packet[0],end:(err,reply)=>{
+    const task={op:packet[0],parse,end:(err,reply)=>{
        if(request!==task)return
        clearTimeout(timer);request=null
        if(err)reject(err);else resolve(reply)
@@ -43,7 +52,7 @@ function display(){
  $('status').textContent=online?'Подключена · 0.'+device.info.digits:'Не подключена'
  $('connect').querySelector('span').textContent=online?'Отключить':'Подключить'
  $('connect').title=online?'Отключить клавиатуру':'Подключить клавиатуру по USB'
- $('connect').disabled=choosing||writing
+ $('connect').disabled=choosing||reading||writing
 
 }
 async function disconnect(){
@@ -51,7 +60,7 @@ async function disconnect(){
  request?.end(Error('USB-соединение прервано.'))
  if(tracking)tracking.fail('Связь с клавиатурой прервана.')
  await stop()
- hid=null;device.info=null;display()
+ hid=null;device.info=null;device.lastSent={};display()
  document.dispatchEvent(new Event('studio-disconnect'))
  if(d){d.removeEventListener('inputreport',receive);if(d.opened)await d.close().catch(()=>{})}
  releaseLock()
@@ -71,7 +80,7 @@ async function takeLock(){
 function releaseLock(){unlock?.();unlock=null}
 const known=d=>filters.some(f=>f.vendorId===d.vendorId&&f.productId===d.productId)
 export async function connect(boot,auto){
- if(choosing||writing||auto&&(hid||modal.open))return
+ if(choosing||reading||writing||auto&&(hid||modal.open))return
  if(hid){await disconnect();return}
  if(!navigator.hid?.requestDevice||!window.isSecureContext)return message('Нужен WebHID','Откройте локальный адрес в Chrome или Edge на компьютере с клавиатурой. Редактор и тест по ритму доступны без USB.')
  choosing=true;display()
@@ -107,7 +116,7 @@ export function autoConnect(boot){
 }
 navigator.hid?.addEventListener('disconnect',e=>{if(e.device===hid){disconnect();toast('Клавиатура отключена')}})
 function track(onFrame,onError){
- if(!hid?.opened||!device.info||device.info.turbo||writing||request||stopping||tracking)return onError('Данные датчиков сейчас недоступны. Проверьте подключение и отключите Turbo.')
+ if(!hid?.opened||!device.info||device.info.turbo||reading||writing||request||stopping||tracking)return onError('Данные датчиков сейчас недоступны. Проверьте подключение и отключите Turbo.')
  const d=hid,modern=device.info.modern,scale=modern?200:device.info.high?100:10,pack=codec(device.info)
  let parts=0,timeout,again
  const values=new Float32Array(126)
@@ -216,7 +225,58 @@ window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 window.addEventListener('beforeunload',event=>{if(writing){event.preventDefault();event.returnValue=true}})
 display()
 
-export const inUse=()=>!!(request||writing||choosing||tracking||stopping)
+export const inUse=()=>!!(request||reading||writing||choosing||tracking||stopping)
+// Serialize a complete read against live edits, game switching and sensor polling.
+// An interrupted read never updates the profile or returns a partial table.
+export async function readKeyboard(kind,signal){
+ const previous=device.info,d=hid
+ if(inUse()||!d?.opened||previous?.model!==model.id||!supportsRead(previous,kind))throw Error('unavailable')
+ reading=true;display()
+ try{
+    const check=()=>{
+       if(signal?.aborted||d!==hid||device.info!==previous||model.id!==previous.model)throw Error('cancelled')
+    }
+    check()
+    const info=await identify()
+    check()
+    if(previous.sig!==info.sig||previous.fw!==info.fw||previous.model!==info.model||!supportsRead(info,kind))throw Error('changed')
+    const values=await readFromDevice(info,kind,physical,({packet,receive})=>{
+       check()
+       return exchange(packet,receive)
+    })
+    check()
+    return {source:'device',time:Date.now(),values}
+ }finally{reading=false;display()}
+}
+
+// Record exactly the transmitted units after acknowledgement, only for this connection.
+function rememberSent(packets,info){
+ const time=Date.now(),result={...device.lastSent}
+ const colors={},travel={},op=info.modern?253:182
+ const scale=info.modern?200:info.high?100:10
+ for(const p of packets){
+    if(p[0]===op&&[1,4,5].includes(p[1])){
+       const field=({1:'action_point',4:'downstroke',5:'upstroke'})[p[1]]
+       const width=info.modern?30:59,start=width*p[info.modern?2:3]
+       for(let i=0;i<width&&start+i<126;i++){
+          const n=info.modern?p[3+i*2]+256*p[4+i*2]:p[4+i]
+          const key=travel[start+i]??={}
+          key[field]=n/scale
+       }
+    }
+    if(p[0]===174){
+       const custom=p[7]===255
+       result.effect={source:'studio-sent',time,values:{effectCode:p[4],speed:p[5],brightness:p[6],colorIndex:custom?null:p[7]}}
+       delete result.rgb
+       if(custom)for(let j=8;j<60&&p[j]!==255;j+=4){
+          if(p[j]>=128)colors[p[j]-128]=hexRGB(p.slice(j+1,j+4))
+       }
+    }
+ }
+ if(physical.every(i=>colors[i]))result.rgb={source:'studio-sent',time,values:colors}
+ if(physical.every(i=>travel[i]))result.sense={source:'studio-sent',time,values:Object.fromEntries(physical.map(i=>[i,travel[i]]))}
+ device.lastSent=result
+}
 export async function automaticWrite(profile,parts){
  if(!device.info||inUse())throw Error('Клавиатура занята или отключена.')
  const previous=device.info
@@ -232,7 +292,9 @@ export async function automaticWrite(profile,parts){
        if(ack.length<3||p[0]===160&&(ack[1]!==2||ack[2]!==4)||p[0]===181&&(ack.length<11||!!ack[8]!==flags.rapidTriggerMode))throw Error('Неожиданный ответ на команду.')
     }
     device.info=await identify()
+    if(device.info.sig!==info.sig||device.info.model!==info.model||device.info.fw!==info.fw)throw Error('Устройство изменилось.')
     if((parts.sense||parts.plus)&&device.info.rt!==flags.rapidTriggerMode)throw Error('Не подтверждён режим Rapid Trigger.')
+    rememberSent(packets,info)
  }catch(err){
     if(started)await disconnect()
     throw Error((started?'Возможна частичная запись. ':'')+err.message)

@@ -10,7 +10,7 @@
 
 Перед очисткой данных браузера открой меню «⋯» рядом с нужным профилем и нажми «Экспортировать». Сохрани файл JSON. При очистке браузер удалит профили и их резервные копии, а скачанный файл останется у тебя. Настройки запуска и закрытия хранятся отдельно в Windows для твоей учётной записи. Управлять ими можно в разделе «Настройки → Система».
 
-Перед переходом на 4.0 Studio отдельно сохраняет копию прежних профилей, сцен и правил игр в браузере. В настройках можно удалить все резервные копии, включая эту. Отчёт «Данные клавиатуры» формируется локально из последнего ответа устройства и каталога Studio. JSON сохраняется только по твоей команде.
+Перед переходом на 4.0 Studio отдельно сохраняет копию прежних профилей, сцен и правил игр в браузере. В настройках можно удалить все резервные копии, включая эту. В «Данных клавиатуры» Studio хранит в памяти окна последние успешно отправленные параметры света и чувствительности до отключения устройства. По кнопке «Считать» Studio запрашивает выбранные данные по USB. Отчёт включает эти значения и справочник эффектов. JSON сохраняется только по твоей команде.
 
 ## Что будет с несохранёнными изменениями?
 
@@ -40,6 +40,8 @@
 Studio works without an account. There is no developer telemetry.
 
 **Where are my settings?** The server listens only on `127.0.0.1:17876`. Your browser stores profiles, scenes, case finish, game rules, up to 12 recent colors, 12 favorites and ten backups for that address. Export important profiles before clearing site data. Clearing it also removes backups. Windows keeps startup and tray preferences separately for your user account.
+
+**Keyboard details.** During this connection Studio keeps the latest sent colors, effect and sensitivity in memory. Read requests are optional. A downloaded JSON report includes these settings, successful reads and a reference list of effects.
 
 **What happens if I lose the connection?** Live mode keeps a recovery copy in browser storage with the original profile, selected sections, device model code and firmware version. Saving, successfully restoring or explicitly dismissing recovery removes it. Unsaved edits are lost when you close the editor.
 

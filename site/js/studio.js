@@ -14,7 +14,7 @@ import {device,connect,autoConnect} from './usb.js'
 import {initPreview,queuePreview,previewBase,previewing,pendingRecovery,savingHardware,saveToKeyboard,commitPreview,refreshPreviewBase,flushPreview,restore,leavePreview,syncStatus} from './live.js'
 import {startWizard} from './wizard.js'
 
-let storeKey,base,paint,builtIns
+let storeKey,base,paint,builtIns,sharedMap=null
 const fields=['action_point','downstroke','upstroke']
 const keyRT=k=>k.upstroke>0||k.downstroke>0
 const valid=(n,min)=>typeof n==='number'&&Number.isFinite(n)&&n>=min&&n<=2&&round(n)===n
@@ -50,6 +50,10 @@ function boot(n){
  base=factory.find(p=>p.id==='b0').profile
  const invalid=()=>toast('Не удалось восстановить часть локальных профилей. Проверьте сохранённые копии.')
  builtIns=builtInProfiles(factory,saved.builtIns,validate,invalid)
+ sharedMap=null
+ if(saved.sharedMap){
+    try{sharedMap=readOptions({...optionsFor(),map:saved.sharedMap}).map}catch{invalid()}
+ }
  try{
  for(const v of saved.user||[])if(/^u[0-9a-f-]+$/.test(v.id))user.push({id:v.id,profile:validate(v.profile),art:'folder'})
  for(const entry of entries()){
@@ -75,8 +79,15 @@ function boot(n){
 const entries=()=>builtIns.entries().concat(user)
 const entry=()=>entries().find(v=>v.id===id)
 const builtIn=()=>id.startsWith('b')
-const persist=(selected=previewBase()||id,caseIndex=savedCase,profiles=builtIns.saved())=>safeSave(storeKey,JSON.stringify({id:selected,user,caseIndex,builtIns:profiles}))
-const original=()=>({...entry().profile,caseIndex:savedCase})
+// Shared bindings live alongside the profiles for just this physical layout.
+// The original maps remain intact until the user explicitly edits them locally.
+const persist=(selected=previewBase()||id,caseIndex=savedCase,profiles=builtIns.saved(),shared=sharedMap)=>safeSave(storeKey,JSON.stringify({id:selected,user,caseIndex,builtIns:profiles,sharedMap:shared}))
+function effective(p){
+ if(!sharedMap)return p
+ return {...p,studio:{...p.studio,map:{...sharedMap,shared:true}}}
+}
+const effectiveEntries=()=>entries().map(v=>({...v,profile:effective(v.profile)}))
+const original=()=>({...effective(entry().profile),caseIndex:savedCase})
 const dirty=()=>!!data&&(previewBase()&&id!==previewBase()||JSON.stringify(data)!==JSON.stringify(original()))
 const editing=()=>!!(dirty()||previewing()||pendingRecovery()||savingHardware())
 function changed(){
@@ -150,8 +161,8 @@ function renderNav(){
 }
 function profileMenu(v){
  const active=v.id===id
- const source=active?data:v.profile
- const draft=active&&JSON.stringify(localProfile(data))!==JSON.stringify(v.profile)
+ const source=active?data:effective(v.profile)
+ const draft=active&&JSON.stringify(localProfile(data))!==JSON.stringify(localProfile(effective(v.profile)))
  const status=builtIns.modified(v.id)?t('Свои настройки','Customized'):t('Исходные настройки','Original settings')
  const action=(key,art,title)=>'<button class="ddLink" id="'+key+'">'+icon(art)+title+icon('right')+'</button>'
  show(translatedLabel(v.profile.showname),v.art,
@@ -173,11 +184,12 @@ function confirmReset(v){
  show(t('Восстановить профиль?','Restore profile?'),'undo',
    '<p>'+t('Профиль «','The profile “')+'<strong id="resetName"></strong>'+t('» вернётся к исходным настройкам Studio. Сохранённые правки и черновик этого профиля будут удалены.','” will return to its original Studio settings. This removes its saved changes and draft.')+'</p>'+
    '<p class="note">'+t('Сбросятся чувствительность, подсветка, группы, назначения и режимы. Другие профили, отдельные сцены и привязки игр сохранятся.','This resets sensitivity, lighting, groups, remaps and modes. Other profiles, saved scenes and game rules are kept.')+'</p>'+
+   (sharedMap?'<p>'+t('Общие назначения останутся во всех профилях.','Shared bindings will stay in use across profiles.')+'</p>':'')+
    (notice?'<p class="warn">'+notice+'</p>':'')+footer(t('Восстановить','Restore')))
  $('resetName').textContent=name
  $('accept').onclick=()=>finishDialog(async()=>{
     if(store!==builtIns||active!==(key===id))return
-    const defaults={...copy(store.original(key)),caseIndex:savedCase}
+    const defaults={...copy(effective(store.original(key))),caseIndex:savedCase}
     const previous=data
     snapshot('reset')
     // A live reset uses the same USB transaction as Save. If it fails,
@@ -212,6 +224,7 @@ function uniqueName(n){
 function localProfile(profile){
  const p=copy(profile)
  delete p.caseIndex
+ delete p.studio.map.shared
  return p
 }
 async function readyToSave(write=false){
@@ -246,10 +259,14 @@ function add(profile,imported,background=false){
  else toast('Профиль сохранён в этом браузере')
 }
 function saveAs(manage=false,imported=null,background=null){
+ if(!manage&&!imported&&!background&&(sharedMap||data.studio.map.shared)&&JSON.stringify(data.studio.map)!==JSON.stringify(original().studio.map)){
+   return toast(t('Сначала сохрани или отмени изменение общих назначений.','Save or discard the change to shared bindings first.'))
+ }
  const source=imported||background||data
+ const sharedNote=sharedMap&&!manage?'<p class="smallnote">'+t('Сейчас действуют общие назначения. Чтобы увидеть собственные назначения профиля, выключи «Во всех профилях».','Shared bindings are active. Turn off “All profiles” to see the profile’s own bindings.')+'</p>':''
  show(manage?'Изменить профиль':imported?'Импорт профиля':'Новый профиль',manage?'edit':'folder',
  '<p>'+(manage?'Измените имя или создайте копию с текущими настройками.':imported?'Импортируются параметры профиля для выбранной модели. Перед записью проверьте все вкладки.':background?t('В копию войдут сохранённые настройки профиля. Открытый черновик останется на месте.','The copy uses the saved settings. Your open draft will stay in place.'):'В профиль войдут настройки всех клавиш из текущего черновика.')+'</p><label>Название<input id="name" type="text" maxlength="40"></label><p class="warn" id="err"></p>'+
- (manage?'<div class="modalfoot"><button class="icon" title="Удалить профиль" aria-label="Удалить профиль" id="delete">'+icon('trash')+'</button><button class="btn secondary" id="clone">Создать копию</button><button class="btn primary" id="accept">Переименовать</button></div>':footer(imported?'Импортировать':'Создать')))
+ sharedNote+(manage?'<div class="modalfoot"><button class="icon" title="Удалить профиль" aria-label="Удалить профиль" id="delete">'+icon('trash')+'</button><button class="btn secondary" id="clone">Создать копию</button><button class="btn primary" id="accept">Переименовать</button></div>':footer(imported?'Импортировать':'Создать')))
  const input=$('name')
  const title=background||builtIn()?translatedLabel(source.showname):source.showname
  input.value=manage?source.showname:uniqueName(imported?source.showname:title+t(' · копия',' · copy'))
@@ -286,13 +303,16 @@ $('save').onclick=async()=>{
  }finally{if(online)document.body.inert=false}
  snapshot('save')
  const profile=localProfile(data)
+ const nextMap=data.studio.map.shared?profile.studio.map:null
+ if(nextMap)profile.studio.map=copy(entry().profile.studio.map)
  if(builtIn()){
-    if(!builtIns.write(id,profile,next=>persist(id,data.caseIndex,next)))return
+    if(!builtIns.write(id,profile,next=>persist(id,data.caseIndex,next,nextMap)))return
  }else{
     const prev=entry().profile
     entry().profile=profile
-    if(!persist(id,data.caseIndex)){entry().profile=prev;return}
+    if(!persist(id,data.caseIndex,undefined,nextMap)){entry().profile=prev;return}
  }
+ sharedMap=nextMap
  savedSuccessfully(undefined,online)
 }
 $('new').onclick=$('create').onclick=()=>saveAs()
@@ -474,7 +494,7 @@ function offerFinish(){
  setupPending=false
  if(!caseKnown)askFinish(rememberFinish)
 }
-const context={dirty,editing,offerFinish,connect:connection,validate,saved:()=>copy(original()),reset:n=>choose(n,false),setFinish:i=>{pickedCase=i;edit(()=>{data.caseIndex=i})},entries,current:()=>id,choose,history:()=>past,replace:p=>edit(()=>{data=copy(p)}),get:()=>data,selection:()=>[...selected],change:(fn,drag=false)=>edit(()=>fn(data.studio),drag),end:()=>adjusting=false,pick:ids=>{selected=new Set(ids);render()},boot,render}
+const context={dirty,editing,offerFinish,connect:connection,validate,saved:()=>copy(original()),reset:n=>choose(n,false),setFinish:i=>{pickedCase=i;edit(()=>{data.caseIndex=i})},entries:effectiveEntries,privateMap:()=>copy(entry().profile.studio.map),current:()=>id,choose,history:()=>past,replace:p=>edit(()=>{data=copy(p)}),get:()=>data,selection:()=>[...selected],change:(fn,drag=false)=>edit(()=>fn(data.studio),drag),end:()=>adjusting=false,pick:ids=>{selected=new Set(ids);render()},boot,render}
 initEditor(context);initSession(context);initPreview(context)
 // Let ISO layout selection and recovery take priority over the first color prompt.
 document.addEventListener('studio-device',()=>{setupPending=true;offerFinish()})

@@ -46,7 +46,7 @@ Prefer a tab? Open [your local Studio page](http://127.0.0.1:17876/) in Chrome o
 | G60 | Standard, M1, M2, M3 |
 | X60 | Future |
 
-> Hardware support is experimental. Automated tests use simulated USB responses. Studio opens a local profile and can't read back your existing onboard thresholds. Each section you write replaces that section across the entire keyboard, even if you've selected just one key. Try lighting alone first.
+> Hardware support is experimental. Automated tests use simulated USB responses. Studio opens a local profile. Its thresholds may differ from the keyboard’s current settings. Each section you write replaces that section across the entire keyboard, even if you've selected just one key. Try lighting alone first.
 
 ## Make a preset your own
 
@@ -83,13 +83,27 @@ For a gradient, choose a direction and click a color stop to edit it. Use − an
 
 Choose **Save as new** to reuse the lighting. **Update scene** replaces the selected library entry. For a built-in scene, **Restore original** restores that model and case color. Your other profiles keep their saved colors. Open another profile for this layout and pick the scene in **My scenes**. The new profile keeps its own groups. Individual colors follow the key positions.
 
-In **Settings → Keyboard details**, download the last reported modes as JSON. The list of effects comes from the Studio catalog. This file cannot restore firmware presets. Studio keeps a separate local snapshot of your previous profiles, scenes and game rules when upgrading to 4.0 if storage is available.
+## Keep bindings across profiles
+
+In **Remap**, enable **All profiles** and save. This shares the main layer, Fn, Fn2 and dial across this layout, including new profiles. Select an entry under **Shared bindings** to edit it. Turn sharing off and save to restore each profile’s own bindings. **Apply on auto-switch** controls writes when a game switches profiles. It requires permission to write during automatic switching.
+
+On A75 models, **Set up Fn** fills unused Fn + F7–F12 media shortcuts in Studio. Bindings set only on the keyboard may be invisible to Studio. Save them in the original app before writing. Live mode applies changes immediately when bindings are included.
+
+## Keyboard details
+
+Open **Settings → Keyboard details**. Turn off Live mode, finish any tests and click **Read** for a single experimental, read-only request.
+
+- A75 Ultra and Master (firmware 0.33+) and X60 Future can request per-key actuation and Rapid Trigger values.
+- A75 Ultra, Master, X60 Future, G65 M1/M2/M3 and G60 M1 can request an RGB snapshot and active effect parameters in firmware units. Colors may change during an animation. The effect catalog lists adjustable parameters. Factory defaults are unavailable.
+- **Sent by Studio** shows the last successful transmission during this connection, including on the standard A75. Only **From keyboard** contains fresh USB readings. Disconnecting clears the transmission history.
+
+USB tests used simulated replies. Partial readings are discarded. Download JSON for comparison and use profile export for backups.
 
 G65 Lite supports firmware effects only. X60 Future has a light strip. A75 Ultra and Master knob settings require firmware 0.63 or later.
 
 ## Preview changes on the keyboard
 
-**Save** applies sensitivity and lighting, plus configured remaps, modes and supported knob settings. The **For games** switches only control automatic game writes. If USB fails, your draft stays available. Some commands may have reached the keyboard, so check the result after reconnecting.
+**Save** applies sensitivity and lighting, plus configured remaps, modes and supported knob settings. Writing bindings replaces all three layers. Check Fn and Fn2 as well. If USB fails, your draft stays available. Some commands may have reached the keyboard, so check the result after reconnecting.
 
 After connecting, open **Live mode** next to **Save**. Start with **Lighting** alone and check which profile you'll return to. Confirming immediately applies the selected sections to the whole keyboard. You can now watch your changes as you drag the sliders. Automatic game switching pauses during preview.
 

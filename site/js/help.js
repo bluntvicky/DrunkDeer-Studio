@@ -54,6 +54,15 @@ const topics={
     title:t('Отпускание в RDT','RDT release'),
     body:t('Порог обратного хода для второго действия. Увеличьте значение, если действие срабатывает слишком рано.','Return travel for the second action. Increase it if that action occurs too early.')
  },
+ shared:{
+    title:t('Во всех профилях','All profiles'),
+    body:t('Включи и нажми «Сохранить». Основной слой, Fn, Fn2 и регулятор станут общими для всех профилей этой раскладки, включая новые.','Turn on and save to share the main layer, Fn, Fn2 and dial across all profiles for this layout, including new ones.'),
+    note:t('Старые назначения останутся в каждом профиле. Чтобы вернуть их, выключи общий режим и сохрани.','Each profile keeps its previous bindings. Turn sharing off and save to restore them.')
+ },
+ autoMap:{
+    title:t('При автосмене профиля','Apply on auto-switch'),
+    body:t('Когда игра меняет профиль, Studio отправляет назначения на клавиатуру, если разрешена автоматическая запись. Кнопка «Сохранить» работает и при выключенном переключателе.','When a game switches profiles, Studio sends the bindings if automatic writes are allowed. Save still works when this switch is off.')
+ },
  include:{
     title:t('Для игр','For games'),
     body:t('При автопереключении Studio отправит на клавиатуру сохранённые настройки этого раздела, если разрешена запись для игр. Выключите, чтобы пропустить раздел.','When automatic game writes are allowed, Studio sends the saved settings for this section when switching games. Turn this off to skip the section.'),

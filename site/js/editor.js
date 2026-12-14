@@ -13,10 +13,14 @@ import {palette,tones,customColor,command,groupsNames,knobLabels,protectedKey,ti
 let app,tab='sense',layer=0,knob=0,category=1,query='',preview=true,frameId,lastTick=0,dragging=null,buttons=[]
 const keys=()=>[...$('keyboard').querySelectorAll('.key')]
 const get=()=>app.get().studio
-const edit=(section,fn,drag=false)=>app.change(o=>{fn(o[section]);o[section].enabled=true},drag)
+const edit=(section,fn,drag=false)=>app.change(o=>{fn(o[section]);if(section!=='map')o[section].enabled=true},drag)
 const on=(id,fn)=>{if($(id))$(id).onclick=fn}
 const switcher=(id,active,text)=>'<button role="switch" class="toggle" aria-checked="'+!!active+'" id="'+id+'" aria-label="'+text+'"></button>'
 function heading(section,text,art){
+ if(section==='map'){
+   const name=t('Во всех профилях','All profiles')
+   return '<div class="title">'+icon(art)+'<h2>'+text+'</h2><div class="spacer"></div><span class="include tipLabel">'+name+tip('shared')+'</span>'+switcher('shareMap',get().map.shared===true,name)+'</div>'
+ }
  return '<div class="title">'+icon(art)+'<h2>'+text+'</h2><div class="spacer"></div><span class="include tipLabel">Для игр'+tip('include')+'</span>'+switcher('include',get()[section].enabled,'Учитывать при автопереключении в играх')+'</div>'
 }
 function options(items,current){
@@ -94,7 +98,8 @@ export function refresh(data,selection){
    for(const b of buttons){
      const id=+b.dataset.id,action=data.studio.map.layers[layer][id],text=titleFor(id,layer,data.studio.map)
      b.classList.toggle('changed',!!action)
-     b.querySelector('small').textContent=action||layer?text:''
+     const shortcut={'6:0':'Vol +','6:1':'Vol −','6:2':'⏮','6:3':'⏭','6:4':'Mute','6:5':'▶‖','6:6':'■'}
+     b.querySelector('small').textContent=shortcut[action]||(action||layer&&model.layers[layer][id][0]?text:'')
      b.title=label(id)+' → '+text
    }
  }
@@ -225,6 +230,30 @@ function lights(l){
  })
 }
 
+// The top row starts at different physical indices on different layouts.
+// Only suggest keys printed with media icons on the A75 family.
+function mediaBindings(){
+ if(!model.name.startsWith('A75'))return []
+ return [2,5,3,4,1,0].map((index,n)=>({
+    id:physical.find(i=>label(i)==='F'+(n+7)),code:'6:'+index
+ })).filter(x=>Number.isInteger(x.id))
+}
+function mediaDialog(bindings){
+ const fn=get().map.layers[1]
+ const available=bindings.filter(b=>!fn[b.id])
+ const keep=t('Оставить как есть','Keep current')
+ show(t('Мультимедиа с Fn','Fn media shortcuts'),'keyboard',
+   '<p>'+t('Studio заполнит свободные сочетания в профиле. У клавиатуры могут быть свои назначения, которые Studio не видит.','Studio will fill unused shortcuts in the profile. The keyboard may have other bindings Studio cannot see.')+'</p>'+
+   bindings.map(({id,code})=>'<div class="ddPair"><span>Fn + '+label(id)+'</span><b>'+(fn[id]?keep+' · ':'')+translatedLabel(command(fn[id]||code)[0])+'</b></div>').join('')+
+   '<p class="smallnote">'+t('В Live-режиме с включёнными назначениями изменения сразу попадут на клавиатуру. Отменить можно через Ctrl + Z.','Live mode sends these changes immediately if bindings are included. Undo with Ctrl + Z.')+'</p>'+
+   footer(t('Заполнить свободные','Fill unused shortcuts')))
+ $('accept').disabled=!available.length
+ on('accept',()=>{
+    close();layer=1;category=6;query=''
+    edit('map',v=>{for(const {id,code} of available)v.layers[1][id]=code})
+    app.pick(bindings.map(b=>b.id))
+ })
+}
 function mappingPanel(m){
  const dial=layer===3,items=app.selection().filter(i=>!protectedKey(i,layer))
  const names=['Основной','Fn','Fn2']
@@ -234,9 +263,43 @@ function mappingPanel(m){
  on('aux',()=>edit('map',v=>{if(dial){v.knobs.fill(null);v.knobEnabled=true}else v.layers[layer]={}}))
  $('tool').innerHTML='<select aria-label="Слой" id="layer">'+options(names.map((s,i)=>[i,s]),layer)+'</select>'
  $('layer').onchange=e=>{layer=+e.target.value;app.render()}
+ const bindings=mediaBindings()
+ const list=[]
+ for(const [j,bindings] of m.layers.entries())for(const [i,code] of Object.entries(bindings))
+    list.push([j,+i,(j?names[j]+' + ':'')+label(+i),command(code)[0]])
+ if(names.length===4)m.knobs.forEach((code,i)=>{if(code)list.push([3,i,knobLabels[i],command(code)[0]])})
+ const listTitle=m.shared?t('Общие назначения','Shared bindings'):t('Назначения профиля','Profile bindings')
+ const automatic=t('При автосмене профиля','Apply on auto-switch')
  $('editor').innerHTML='<section class="panel card keyMap">'+heading('map','Назначения','keyboard')+
+ '<div class="mapOptions"><span class="tipLabel">'+switcher('include',m.enabled,automatic)+automatic+tip('autoMap')+'</span>'+
+ (bindings.length?'<button class="mini" id="mediaFn">'+icon('keyboard')+t('Настроить Fn','Set up Fn')+'</button>':'')+'</div>'+
+ (list.length||m.shared?'<details id="bindingList" class="sharedHint"><summary>'+listTitle+' · '+list.length+'</summary></details>':'')+
  '<div class="mapBar">'+(dial?'<select id="knob" aria-label="Регулятор">'+options(knobLabels.map((s,i)=>[i,s]),knob)+'</select>':'')+
  '<select id="category" aria-label="Категория действий">'+options(groupsNames.map((s,i)=>[i,s]),category)+'</select><input id="searchCmd" type="search" placeholder="Поиск действия"><button class="mini" id="restoreKey">Вернуть исходное</button></div><div id="targetKeys" class="hint"></div><div id="cmdList"></div></section>'
+ if($('bindingList')){
+    if(m.shared){
+       const hint=document.createElement('p')
+       hint.textContent=t('После сохранения назначения станут общими для этой раскладки. Чтобы вернуть личные, выключи «Во всех профилях».','Save to share these bindings on this layout. Turn off “All profiles” to restore individual bindings.')
+       $('bindingList').append(hint)
+    }
+    for(const [j,i,key,action] of list){
+       const b=document.createElement('button')
+       b.textContent=translatedLabel(key)+' → '+translatedLabel(action)
+       b.onclick=()=>{
+          layer=j
+          if(j===3){knob=i;app.render()}
+          else app.pick([i])
+       }
+       $('bindingList').append(b)
+    }
+ }
+ on('mediaFn',()=>mediaDialog(bindings))
+ on('shareMap',()=>app.change(o=>{
+    const saved=app.saved().studio.map
+    if(saved.shared)o.map=o.map.shared?app.privateMap():saved
+    else if(o.map.shared)delete o.map.shared
+    else o.map.shared=true
+ }))
  const assign=value=>edit('map',v=>{
     if(dial){v.knobs[knob]=value;v.knobEnabled=true}
     else for(const i of items){if(value)v.layers[layer][i]=value;else delete v.layers[layer][i]}

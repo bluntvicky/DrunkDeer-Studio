@@ -115,7 +115,7 @@ async function switchTo(id){
    const target=copy(p.profile)
    if(config.hardware){
      const {map,light,plus}=target.studio
-     await automaticWrite(target,{sense:true,light:light.enabled,map:map.enabled,plus:plus.enabled,knobs:map.knobEnabled})
+     await automaticWrite(target,{sense:true,light:light.enabled,map:map.enabled,plus:plus.enabled,knobs:map.enabled&&map.knobEnabled})
    }
    if(prior===null)prior=app.current()
    app.choose(id)

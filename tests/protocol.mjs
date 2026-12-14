@@ -410,3 +410,83 @@ test('saved scenes stay separate across 19 layouts, case colors and profiles',as
    useFinish(0)
  }finally{delete globalThis.document;delete globalThis.localStorage}
 })
+
+import {supportsRead,readFromDevice} from '../site/js/readback.js'
+
+test('readout is restricted to matched identities and supported firmware',async()=>{
+ for(const m of catalog){
+   const info={model:m.id,sig:m.sig,fw:60,modern:m.modern}
+   assert.equal(supportsRead(info,'sense'),[756,757,603].includes(m.id))
+   for(const kind of ['rgb','effect']){
+     assert.equal(supportsRead(info,kind),[756,757,603,600,651,652,653].includes(m.id))
+     assert.equal(supportsRead({...info,sig:'11.4.1'},kind),false)
+   }
+   assert.equal(supportsRead(info,'write'),false)
+   if(!supportsRead(info,'rgb')){
+     let sent=false
+     await assert.rejects(readFromDevice(info,'rgb',[0],()=>{sent=true}),/unsupported/)
+     assert.equal(sent,false)
+   }
+ }
+ for(const m of catalog.filter(m=>[756,757].includes(m.id))){
+   const info={model:m.id,sig:m.sig,modern:true}
+   assert.equal(supportsRead({...info,fw:32},'sense'),false)
+   assert.equal(supportsRead({...info,fw:33},'sense'),true)
+ }
+})
+const ddUltra={model:756,sig:'11.4.4',fw:55,modern:true}
+test('threshold reads join five sections, skip unrelated replies and preserve 0.005 mm steps',async()=>{
+ const ops=[]
+ const values=await readFromDevice(ddUltra,'sense',[0,44,125],({packet,receive})=>{
+   assert.equal(packet.length,63)
+   assert.deepEqual([...packet.slice(0,2)],[253,7])
+   const op=packet[2]
+   ops.push(op)
+   assert.equal(receive(Uint8Array.of(253,6,0)),undefined)
+   for(const page of [4,2,1,1,0,3]){
+      const buf=new Uint8Array(69).subarray(6)
+      buf.set([253,7+op,page])
+      for(let j=0;j<30;j++)new DataView(buf.buffer,buf.byteOffset).setUint16(3+2*j,op*40+page*30+j,true)
+      const out=receive(buf)
+      if(page===3)return out
+      assert.equal(out,undefined)
+   }
+ })
+ assert.deepEqual(ops,[1,3,4])
+ assert.deepEqual(values[125],{action_point:.825,downstroke:1.225,upstroke:1.425})
+ assert.deepEqual(Object.keys(values),['0','44','125'])
+ await assert.rejects(readFromDevice(ddUltra,'sense',[1],({receive})=>receive(Uint8Array.of(253,8,2))),/invalid/)
+ await assert.rejects(readFromDevice(ddUltra,'sense',[1],({receive})=>{
+    const b=new Uint8Array(63);b.set([253,8,2]);receive(b);b[4]=1;receive(b)
+ }),/invalid/)
+})
+test('LED snapshot and active effect use only bounded, read-only requests',async()=>{
+ const calls=[]
+ const ask=({packet,receive})=>{
+    const [op,cmd,zero,cs,n,lo,hi]=packet,addr=lo+hi*256
+    assert.equal(packet.length,63)
+    assert.equal(op,85);assert.equal(zero,0)
+    assert.ok(n<=55&&[4,5,222].includes(cmd))
+    assert.ok(packet.slice(7).every(x=>x===0))
+    assert.equal(cs,(n+lo+hi)&255)
+    calls.push([cmd,addr])
+    const b=new Uint8Array(63);b[0]=170
+    if(cmd===4)b[8]=2
+    if(cmd===5)b.set([4,8,2,1,0,0,120,240,255],16)
+    if(cmd===222)for(let i=0;i<n;i++)b[i+8]=addr+i
+    return receive(b)
+ }
+ const rgb=await readFromDevice(ddUltra,'rgb',[0,17,125],ask)
+ assert.deepEqual(rgb,{0:'#000102',17:'#333435',125:'#777879'})
+ assert.deepEqual(calls.splice(0),Array.from({length:8},(_,i)=>[222,i*48]))
+ const fx=await readFromDevice(ddUltra,'effect',[0],ask)
+ assert.deepEqual(fx,{slot:3,effectCode:4,brightness:8,speed:2,direction:1,color:'#78f0ff'})
+ assert.deepEqual(calls,[[4,0],[5,128],[4,0]])
+ await assert.rejects(readFromDevice(ddUltra,'rgb',[0],({receive})=>receive(Uint8Array.of(170,0))),/invalid/)
+ let n=0
+ await assert.rejects(readFromDevice(ddUltra,'effect',[0],q=>{
+   const b=ask(q)
+   if(++n===3)b[0]=1
+   return b
+ }),/invalid/)
+})

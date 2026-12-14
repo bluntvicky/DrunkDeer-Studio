@@ -1,13 +1,14 @@
 import {$,toast,safeSave,show,modal,close,footer,message} from './ui.js'
 import {icon} from './art.js'
 import {isMeasuring,activeGame} from './session.js'
-import {inUse,device} from './usb.js'
-import {model,fullName} from './keyboard.js'
+import {inUse,device,readKeyboard} from './usb.js'
+import {supportsRead} from './readback.js'
+import {model,fullName,physical,label} from './keyboard.js'
 import {lang,t,translatedLabel} from './language.js'
 
 const repo='https://github.com/bluntvicky/DrunkDeer-Studio'
 let editsPending=()=>false
-const current='4.0.0',read=k=>localStorage.getItem('dd31.'+k),save=(k,v)=>safeSave('dd31.'+k,v)
+const current='4.1.0',read=k=>localStorage.getItem('dd31.'+k),save=(k,v)=>safeSave('dd31.'+k,v)
 const enabled=k=>read(k)==='1',channel=()=>read('channel')==='beta'?'beta':'stable'
 const when=ms=>new Date(+ms).toLocaleString(lang==='zh'?'zh-CN':lang==='en'?'en-GB':'ru-RU',{dateStyle:'short',timeStyle:'short'})
 const on=(key,fn)=>{if($(key))$(key).onclick=fn}
@@ -322,8 +323,49 @@ export function initSettings(app){
 function historyReplace(){window.history.replaceState(null,'',location.pathname+location.search)}
 
 
-// This is a local view of the last verified identity reply. No new USB request,
-// keystrokes, serial numbers, or values from a Studio profile are included.
+// Opening this dialog is local. Each optional read is a separate user action.
+const reportTitles={
+ sense:t('Чувствительность клавиш','Key sensitivity'),
+ rgb:t('Цвета клавиш','Key colors'),
+ effect:t('Параметры эффекта','Effect settings')
+}
+function resultTable(kind,values){
+ const table=document.createElement('table')
+ const add=(cells,header=false)=>{
+   const row=table.insertRow()
+   for(const text of cells){
+      const cell=document.createElement(header?'th':'td')
+      cell.textContent=text
+      if(/^#[a-f0-9]{6}$/i.test(text)){
+         const dot=document.createElement('i')
+         dot.style.backgroundColor=text
+         cell.prepend(dot)
+      }
+      row.append(cell)
+   }
+ }
+ if(kind==='effect'){
+    const labels={slot:t('Профиль в клавиатуре','Onboard profile'),effectCode:t('Код эффекта','Effect code'),
+       brightness:t('Яркость','Brightness'),speed:t('Скорость','Speed'),direction:t('Направление','Direction'),
+       color:t('Цвет','Color'),colorIndex:t('Номер цвета','Color index')}
+    for(const [key,value] of Object.entries(values))if(value!=null)add([labels[key],value])
+ }else{
+    const key=t('Клавиша','Key')
+    add(kind==='rgb'?[key,'RGB']:[key,t('Порог','Actuation'),t('Вниз','Down'),t('Вверх','Up')],true)
+    const num=value=>value.toLocaleString(lang==='zh'?'zh-CN':lang,{maximumFractionDigits:3})
+    for(const i of physical){
+       const v=values[i]
+       const same=physical.filter(k=>label(k)===label(i))
+       const name=translatedLabel(label(i))+(same.length>1?' ('+(same.indexOf(i)+1)+')':'')
+       add(kind==='rgb'?[name,v]:[name,num(v.action_point),num(v.downstroke),num(v.upstroke)])
+    }
+ }
+ const wrap=document.createElement('div')
+ wrap.className='reportTable'
+ wrap.tabIndex=0
+ wrap.append(table)
+ return wrap
+}
 function deviceReport(){
  const title=t('Данные клавиатуры','Keyboard details')
  const info=device.info
@@ -331,22 +373,84 @@ function deviceReport(){
     show(title,'keyboard',note(t('Подключи клавиатуру по USB кнопкой в шапке. Здесь появятся режимы, которые она сообщила при подключении.','Connect using the USB button at the top to see the modes reported by your keyboard.')))
     return
  }
- const effects=model.effects.filter(e=>![1,20,21].includes(e.num)).map(e=>translatedLabel(e.name))
+ const effects=model.effects.filter(e=>![1,20,21].includes(e.num)).map(e=>({
+    name:translatedLabel(e.name),brightness:true,speed:e.speed,color:e.color,spectrum:e.multi
+ }))
  const data={source:'device-identity',readAt:new Date(info.readAt).toISOString(),
     model:fullName(model),firmware:'0.'+info.digits,
-    reference:{source:'studio-catalog',effects},
-    modes:{'Rapid Trigger':info.rt,'Turbo':info.turbo,'Last Win':info.lw,'RDT':info.rdt}}
+    reference:{source:'studio-catalog',effects:effects.map(e=>e.name),parameters:effects},
+    modes:{'Rapid Trigger':info.rt,'Turbo':info.turbo,'Last Win':info.lw,'RDT':info.rdt},
+    keyLabels:Object.fromEntries(physical.map(i=>[i,translatedLabel(label(i))])),
+    lastSent:device.lastSent,readings:{}}
  const row=(name,value)=>'<div class="ddPair"><span>'+name+'</span><b>'+value+'</b></div>'
- show(title,'keyboard',
-   note(t('Последний ответ клавиатуры','Last keyboard reply')+' · '+when(info.readAt))+
+ const kinds=Object.keys(reportTitles)
+ const canRead=kinds.some(k=>supportsRead(info,k))
+ const controller=new AbortController()
+ const cancel=()=>controller.abort()
+ const lost=()=>{cancel();if($('reportData'))deviceReport()}
+ show(title,'keyboard','<div id="reportData">'+
    row(data.model,t('Прошивка ','Firmware ')+data.firmware)+
-   Object.entries(data.modes).map(([name,value])=>row(name,value?t('Вкл.','On'):t('Выкл.','Off'))).join('')+
-   note(t('Это текущие режимы. В ответе нет заводских сцен, цветов клавиш и порогов срабатывания. Отчёт не подходит для восстановления настроек.',
-          'These are the current modes. The reply does not contain factory scenes, key colors or actuation points. This report cannot restore settings.'))+
+   '<details><summary>'+t('Последний ответ клавиатуры','Last keyboard reply')+' · '+when(info.readAt)+'</summary>'+
+   Object.entries(data.modes).map(([name,value])=>row(name,value?t('Вкл.','On'):t('Выкл.','Off'))).join('')+'</details>'+
+   (canRead?note(t('Экспериментальное чтение. Выбери, что запросить. Профиль и настройки клавиатуры останутся без изменений.','Experimental readout. Choose what to read. Your profile and keyboard settings will stay unchanged.')):
+   note(t('Для этой версии клавиатуры чтение цветов, эффекта и порогов пока недоступно.','Reading colors, effects and actuation points is unavailable for this keyboard version.')))+
+   (!canRead&&!Object.keys(data.lastSent).length?note(t('После сохранения здесь появятся данные, которые Studio отправила за это подключение.','After saving, you can see what Studio sent during this connection.')):'')+
+   (canRead&&!supportsRead(info,'sense')?note(t('Считать чувствительность на этой прошивке нельзя.','This firmware does not support sensitivity readout.')):'')+
+   '<div id="reportKinds"></div><p id="readStatus" role="status"></p>'+
    '<details id="catalogEffects"><summary>'+t('Эффекты из каталога Studio','Effects in the Studio catalog')+'</summary>'+
-   note(t('Справочный список для модели. Версия прошивки может влиять на доступность эффектов.','Model reference only. Availability depends on firmware.'))+
-   note(effects.join(' · '))+'</details>'+
-   item('exportReport',t('Скачать отчёт в JSON','Download JSON report'),'export'))
+   note(t('Здесь показано, что можно настроить. Заводские значения из памяти клавиатуры недоступны.','These are adjustable options. Factory defaults in keyboard memory are unavailable.'))+
+   effects.map(e=>row(e.name,[t('Яркость','Brightness'),e.speed&&t('Скорость','Speed'),e.color&&t('Цвет','Color'),e.spectrum&&t('Спектр','Spectrum')].filter(Boolean).join(' · '))).join('')+'</details>'+
+   item('exportReport',t('Скачать отчёт в JSON','Download JSON report'),'export')+'</div>',
+   ()=>{cancel();document.removeEventListener('studio-disconnect',lost)})
+ document.addEventListener('studio-disconnect',lost)
+ const status=$('readStatus')
+ for(const kind of kinds){
+    const group=document.createElement('section')
+    const supported=supportsRead(info,kind)
+    const sent=data.lastSent[kind]
+    if(!sent&&!supported)continue
+    group.className='reportSection'
+    group.innerHTML='<div><strong>'+reportTitles[kind]+'</strong>'+(supported?
+      '<button class="mini" id="read-'+kind+'">'+t('Считать','Read')+'</button>':
+      '')+'</div>'
+    $('reportKinds').append(group)
+    const details=(snapshot,open)=>{
+       const box=document.createElement('details')
+       box.open=open
+       const src=open?t('С клавиатуры','From keyboard'):t('Отправлено Studio','Sent by Studio')
+       box.innerHTML='<summary>'+src+' · '+when(snapshot.time)+'</summary>'
+       if(!open)box.insertAdjacentHTML('beforeend',note(t('Последняя отправка за это подключение. Настройки на клавиатуре могли измениться.','Last sent during this connection. The keyboard may have changed since then.')))
+       const help={sense:t('Порог и ход Rapid Trigger в миллиметрах. Когда Rapid Trigger выключен, значения хода не используются.','Actuation and Rapid Trigger travel in millimeters. Travel settings are ignored when Rapid Trigger is off.'),
+          rgb:t('Снимок RGB. Во время анимации цвета могут меняться.','RGB values. Colors can change during an animation.'),
+          effect:t('Код и значения из протокола клавиатуры. Шкала может отличаться от ползунков Studio.','Device codes and values may use a different scale from Studio’s sliders.')}
+       box.insertAdjacentHTML('beforeend',note(help[kind]))
+       box.append(resultTable(kind,snapshot.values))
+       return box
+    }
+    if(sent)group.append(details(sent,false))
+    if(!supported)continue
+    let box
+    on('read-'+kind,async()=>{
+       if(editsPending()||inUse()||isMeasuring()||activeGame()||device.info!==info){
+          status.textContent=t('Заверши редактирование, тест или игру и выключи Live-режим. Затем открой данные заново.','Finish editing, testing or playing and turn off Live mode. Then reopen keyboard details.')
+          return
+       }
+       const controls=$('reportData').querySelectorAll('button')
+       controls.forEach(b=>b.disabled=true)
+       status.textContent=t('Запрашиваю данные…','Reading…')
+       try{
+          const result=await readKeyboard(kind,controller.signal)
+          if(controller.signal.aborted)return
+          box?.remove()
+          data.readings[kind]=result
+          box=details(result,true)
+          group.firstElementChild.after(box)
+          status.textContent=''
+       }catch{
+          status.textContent=t('Не удалось получить полный ответ. Проверь подключение. Настройки не изменены.','Incomplete reply. Check the connection. Settings were left unchanged.')
+       }finally{controls.forEach(b=>b.disabled=false)}
+    })
+ }
  on('exportReport',()=>{
     const a=document.createElement('a')
     a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))

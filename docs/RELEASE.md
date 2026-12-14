@@ -1,27 +1,17 @@
-## Подсветка в Studio 4.0
+## Общие назначения в Studio 4.1
 
-Открой «Подсветку», выбери цвет под клавиатурой и проведи по клавишам. Ластик вернёт цвет сцены, пипетка возьмёт оттенок с любой клавиши. Ctrl+Z отменяет весь мазок.
+Настрой Fn один раз. В «Назначениях» включи «Во всех профилях» и нажми «Сохранить». Теперь при переходе из «Баланса» в MOBA ты увидишь те же сочетания. Выключи общий режим и сохрани, чтобы вернуть личные назначения каждого профиля.
 
-- В палитре можно менять все шесть цветов. Сброс палитры оставит рисунок на месте.
-- Добавились «Медовый чай», «Коралловый риф», «Лайм» и «Полночь». Теперь у каждого цвета корпуса 16 сцен.
-- «Сохранить как новую» создаёт отдельную раскраску. «Обновить сцену» меняет выбранный вариант. Вернуться к исходному можно кнопкой «К оригиналу».
-- У Live-режима появилась подсказка при наведении. Когда он выключен, «Сохранить» по-прежнему применяет профиль к подключённой клавиатуре.
-- Меню рядом с часами стало компактнее. В настройках можно скачать отчёт о режимах по последнему ответу клавиатуры.
+- На A75 кнопка «Настроить Fn» заполнит свободные в профиле сочетания Fn + F7–F12. Проверь их перед сохранением. При записи назначений меняются все три слоя.
+- В «Настройки → Данные клавиатуры» видно, какие цвета и пороги Studio отправила за время подключения. На обычной A75 это история отправки.
+- На A75 Ultra, Master, X60 Future, G65 M1/M2/M3 и G60 M1 можно попробовать считать RGB и параметры активного эффекта. Чтение чувствительности доступно на Ultra и Master с прошивки 0.33 и на X60 Future. Полные заводские настройки эффектов недоступны.
 
-При первом запуске после обновления Studio сохранит прежние профили, сцены и правила игр в «Настройки → Резервные копии», если в браузере достаточно места.
+USB проверяли на имитации ответов. Чтение запускается вручную и не изменяет профиль. [Подробнее](https://github.com/bluntvicky/DrunkDeer-Studio/blob/v4.1.0/docs/README.ru.md#readout)
 
-Поклавишная раскраска доступна на поддерживаемых раскладках, кроме G65 Lite. Изменения встроенных сцен хранятся в Studio. Отчёт не содержит заводских пресетов. USB проверен на симуляторе.
+### English
 
-[Руководство с примерами](https://github.com/bluntvicky/DrunkDeer-Studio/blob/v4.0.0/docs/README.ru.md#lighting)
+Share bindings across profiles, fill unused A75 media shortcuts and review what Studio sent. Experimental device reads depend on model and firmware. USB tests used simulated replies. [Guide](https://github.com/bluntvicky/DrunkDeer-Studio/blob/v4.1.0/docs/README.en.md)
 
-## English
+### 简体中文
 
-Choose a swatch and drag across keys. Use the eraser to reveal the scene underneath, the eyedropper to sample a color and Ctrl+Z to undo a stroke. Save your own scenes, edit a preset or restore its original colors. Four new scenes bring the total to 16. Hover over Live mode for help. The Windows tray menu is smaller. Settings includes a local keyboard status report.
-
-G65 Lite supports firmware effects only. USB tests used a simulated keyboard. [Guide](https://github.com/bluntvicky/DrunkDeer-Studio/blob/v4.0.0/docs/README.en.md)
-
-## 简体中文
-
-选择色块后拖动即可给按键上色。橡皮擦可恢复场景颜色，取色器可复制按键颜色，Ctrl+Z 可撤销一笔。现在可以保存自己的场景，修改内置场景并恢复默认。新增四个场景，共 16 个。将鼠标悬停在实时预览上即可查看提示。托盘菜单更紧凑，可在设置中下载键盘状态报告。
-
-G65 Lite 仅支持固件灯效。USB 测试使用模拟键盘。[使用指南](https://github.com/bluntvicky/DrunkDeer-Studio/blob/v4.0.0/docs/README.zh-CN.md)
+支持跨配置共用按键映射、填入 A75 空闲的多媒体快捷键和查看本次发送的设置。读取功能取决于型号和固件，USB 测试使用模拟回复。[使用指南](https://github.com/bluntvicky/DrunkDeer-Studio/blob/v4.1.0/docs/README.zh-CN.md)

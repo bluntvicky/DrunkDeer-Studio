@@ -29,7 +29,7 @@ try:
             pass
     else:
         raise SystemExit('Server did not start')
-    for asset in ('js/settings.js','js/builtins.js','js/help.js','js/examples.js','css/help.css','js/live.js','js/lighting.js','js/picker.js','js/spectrum.js','css/lighting.css','js/trigger.js','js/protocol.js','js/english.js','js/chinese.js','fonts/Onest.ttf','images/mark.svg','NOTICES.txt'):
+    for asset in ('js/settings.js','js/builtins.js','js/help.js','js/examples.js','css/help.css','js/live.js','js/lighting.js','js/picker.js','js/spectrum.js','css/lighting.css','js/trigger.js','js/protocol.js','js/readback.js','js/english.js','js/chinese.js','fonts/Onest.ttf','images/mark.svg','NOTICES.txt'):
         assert len(urlopen(origin+'/'+asset,timeout=3).read()) > 60
     license_text = (Path(__file__).resolve().parents[1] / "LICENSE").read_bytes()
     with urlopen(origin + '/NOTICES.txt', timeout=3) as notices:

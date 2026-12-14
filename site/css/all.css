@@ -250,3 +250,15 @@ body[data-view=stats] #keyboard .key[aria-pressed=true]:after{outline:2px solid 
  .actions #state .restore{font-size:12px}
  .actions #state{gap:5px}
 }
+
+.keyMap .title,.mapOptions,.mapOptions .tipLabel,#mediaFn{display:flex;align-items:center;gap:9px}
+.keyMap .title,.mapOptions{flex-wrap:wrap}
+.mapOptions{justify-content:space-between;margin-top:12px;color:var(--muted);font-size:13px}
+#mediaFn svg{width:16px;height:16px}
+.sharedHint{font-size:13px;line-height:1.55;border-radius:10px;padding:9px 13px;background:var(--soft);margin:10px 0}
+.keyMap .mapBar{flex-wrap:wrap}
+.keyMap #searchCmd{min-width:132px;flex:1}
+#bindingList summary{cursor:pointer;font-weight:600}
+#bindingList button{padding:5px 9px;background:var(--panel);border:1px solid var(--line);border-radius:8px;margin:6px 6px 0 0}
+#bindingList button:hover{color:var(--active);border-color:currentColor}
+#bindingList p{margin:5px 0}
