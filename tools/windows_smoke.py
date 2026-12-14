@@ -1,4 +1,8 @@
-"""Exercise the real Windows installer in a disposable GitHub-hosted VM."""
+"""Проверка ярлыков, автозапуска и удаления Studio.
+
+Тест меняет настройки Windows в одноразовой среде GitHub Actions.
+Параметр --packaged выбирает готовый установщик из dist.
+"""
 import ctypes
 import filecmp
 import json

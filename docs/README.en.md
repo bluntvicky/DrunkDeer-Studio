@@ -6,7 +6,7 @@ Studio is an independent fan project, unaffiliated with DrunkDeer. Choose Russia
 
 Start with a game you know. If you often use Space and ZXC in a MOBA, try giving them a shared color and a lighter touch. You can try the layout and colors on screen before you connect a keyboard.
 
-![Lighting for a game profile on the A75](screenshots/studio-en.png)
+![Lighting for a game profile on the A75](screenshots/en/studio.png)
 
 ## Install Studio on Windows
 
@@ -20,7 +20,7 @@ To try Studio without installing, extract the [portable ZIP](https://github.com/
 
 Open **Settings → System**. Windows saves the changes immediately for your account.
 
-![Windows preferences in the dark theme](screenshots/windows-en.png)
+![Windows preferences in the dark theme](screenshots/en/windows.png)
 
 - **Start with Windows** opens Studio each time you sign in.
 - **Start minimized** becomes available when you turn on startup. The window loads and minimizes so game switching can work. You may briefly see it open.

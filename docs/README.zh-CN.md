@@ -10,7 +10,7 @@ DrunkDeer Studio 是由键盘爱好者独立开发的项目，与 DrunkDeer 官�
 
 在左下方打开 **Настройки → Язык** 或 **Settings → Language**，选择 **简体中文**。切换前请先保存更改并结束测量。
 
-![A75 键盘的灵敏度和快速触发设置](screenshots/studio-zh.png)
+![A75 键盘的灵敏度和快速触发设置](screenshots/zh-CN/studio.png)
 
 ## 第一次连接
 

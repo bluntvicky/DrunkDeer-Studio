@@ -1,4 +1,9 @@
-"""Локальный статический сервер, Python 3.8+. Внешних зависимостей нет."""
+"""Локальная версия Studio для Chrome и Edge.
+
+Из корня проекта запусти python tools/server.py (Python 3.8 или новее).
+Редактор откроется в браузере. Чтобы остановить сервер, нажми Ctrl+C.
+Для запуска без открытия вкладки добавь --no-browser.
+"""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path

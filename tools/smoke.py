@@ -1,4 +1,9 @@
-"""Launch a built server and check its bundled resources and request boundary."""
+"""Проверка собранной Studio без подключения клавиатуры.
+
+Закрой Studio и передай путь к программе, например
+python tools/smoke.py target/release/DrunkDeer-Studio.exe
+Тест сам запустит сервер, проверит файлы и доступ к нему, затем остановит его.
+"""
 import json
 from pathlib import Path
 import socket

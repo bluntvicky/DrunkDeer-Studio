@@ -1,4 +1,9 @@
-"""Build the portable bundle and sign release metadata. Python 3.11+, OpenSSL 3."""
+"""Установщик Windows, архив ZIP и подпись обновления.
+
+Инструкция и список файлов для публикации находятся в docs/PUBLISH.md.
+Подробности о параметрах доступны по команде python tools/package.py --help.
+Для сборки нужны Python 3.11 или новее, NSIS 3 и OpenSSL 3.
+"""
 import argparse
 import hashlib
 import json
@@ -47,8 +52,10 @@ def package(binary, signing_key):
                   "docs/README.ru.md", "docs/README.en.md", "docs/README.zh-CN.md",
                   "docs/PRIVACY.md", "docs/PUBLISH.md"]:
             z.write(ROOT/f, f)
-        for screenshot in sorted((ROOT / "docs/screenshots").glob("*.png")):
-            z.write(screenshot, screenshot.relative_to(ROOT))
+        for language in ("ru", "en", "zh-CN"):
+            screenshots = ROOT / "docs/screenshots" / language
+            for screenshot in sorted(screenshots.glob("*.png")):
+                z.write(screenshot, screenshot.relative_to(ROOT))
     files = [OUT/name for name in [APP, PORTABLE, SETUP]]
     manifest = {
         "project":REPO, "target":"windows-x64", "version":VERSION,
@@ -67,9 +74,10 @@ def package(binary, signing_key):
 
 
 if __name__ == "__main__":
-    cli = argparse.ArgumentParser()
-    cli.add_argument("--binary", type=Path, default=ROOT/"target"/"release"/APP)
-    cli.add_argument("--key", type=Path)
+    cli = argparse.ArgumentParser(description="Сборка установщика, архива ZIP и подписи обновления Studio.")
+    cli.add_argument("--binary", type=Path, default=ROOT/"target"/"release"/APP,
+                     help="Путь к собранной Studio (по умолчанию target/release/DrunkDeer-Studio.exe)")
+    cli.add_argument("--key", type=Path, help="Путь к закрытому ключу подписи вне папки проекта")
     args = cli.parse_args()
     secret = os.environ.pop("STUDIO_SIGNING_KEY", "")
     with tempfile.TemporaryDirectory() as tmp:
