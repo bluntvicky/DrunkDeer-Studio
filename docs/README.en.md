@@ -1,10 +1,12 @@
 # Getting started with DrunkDeer Studio
 
-[Download Studio](https://github.com/bluntvicky/DrunkDeer-Studio/releases/latest) · [Руководство на русском](README.ru.md) · [Ask for help](https://github.com/bluntvicky/DrunkDeer-Studio/issues/new/choose)
+[Download for Windows](https://github.com/bluntvicky/DrunkDeer-Studio/releases/latest/download/DrunkDeer-Studio-Setup-x64.exe) · [Руководство на русском](README.ru.md) · [Ask for help](https://github.com/bluntvicky/DrunkDeer-Studio/issues/new/choose)
 
 Studio is an independent fan project, unaffiliated with DrunkDeer. Choose Russian, English or [Simplified Chinese](README.zh-CN.md) under **Settings → Language**.
 
-Start with a game you know. If you often use Space and ZXC in a MOBA, try giving them a shared color and a lighter touch. You can try the layout and colors on screen before you connect a keyboard.
+**First time here?** Before connecting in Studio, choose your model and open Lighting. Select a key on the diagram and choose a color. Hold Ctrl and click more keys to give them the same color.
+
+Back up your current settings in [Antler](https://drunkdeer-antler.com/drunk/index.html) and close it before connecting. Check the entire profile before you click **Save**. With the keyboard connected, Save writes other settings too, even if you only previewed lighting.
 
 ![Lighting for a game profile on the A75](screenshots/en/studio.png)
 
