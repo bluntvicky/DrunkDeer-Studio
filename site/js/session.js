@@ -10,11 +10,11 @@ import {zones} from './themes.js'
 let revision=0
 let app,windows=false,desktop=false,paused=false,game=-1,stage=-1,since=0,applied=-1,prior=null
 let busy=false,engine=false,live=null,result=null,refreshId,autoKey,config,lastTick=0
-let cards=[],suspended=false
+let cards=[],suspended=false,polling=false
 const switcher=(id,active,text)=>'<button role="switch" class="toggle" aria-checked="'+!!active+'" id="'+id+'" aria-label="'+text+'"></button>'
 const btn=(id,fn)=>{if($(id))$(id).onclick=fn}
 const ruleName=/^[a-zA-Z0-9._ ()+\-]{1,104}\.exe$/i
-function loadRules(){
+export function loadRules(){
  if(autoKey==='games.'+model.id)return
  autoKey='games.'+model.id
  let opts
@@ -22,14 +22,14 @@ function loadRules(){
  config={hold:opts?.hold===true,enabled:opts?.enabled===true,hardware:opts?.hardware===true,restore:opts?.restore!==false,rules:[]}
  if(Array.isArray(opts?.rules))config.rules=opts.rules.filter(r=>r&&ruleName.test(r.name)&&typeof r.profile==='string').slice(0,40)
  else config.rules=[{name:'dota2.exe',profile:'b4'},{name:'League of Legends.exe',profile:'b4'},{name:'cs2.exe',profile:'b3'},{name:'VALORANT-Win64-Shipping.exe',profile:'b3'}]
- applied=-1;stage=-1;game=-1;prior=null;indicator()
+ applied=-1;stage=-1;game=-1;prior=null;indicator();schedule()
 }
 function saveRules(reset=true){
  revision++
  safeSave(autoKey,JSON.stringify(config))
  if(reset){applied=-1;stage=-1;game=-1}
  if(!config.enabled)prior=null
- indicator()
+ indicator();schedule()
 }
 function indicator(){
  const active=windows&&config?.enabled&&!paused
@@ -49,7 +49,7 @@ export function initSession(api){
  document.addEventListener('studio-theme',()=>{if(windows)check([]).catch(()=>{})})
  btn('watch',()=>live?.quick?endStats():startDepth())
  window.addEventListener('focus',()=>{if(live)monitor()})
- document.addEventListener('visibilitychange',()=>{if(live)monitor()})
+ document.addEventListener('visibilitychange',()=>{if(live){monitor();if(!document.hidden)draw()}})
  window.addEventListener('storage',e=>{
     if(autoKey&&(e.key===null||e.key===localStorage.fullKey(autoKey))){revision++;autoKey=null;loadRules()}
  })
@@ -66,8 +66,16 @@ export function initSession(api){
     if(target){e.preventDefault();app.choose(target.id);toast('Открыт профиль «'+target.profile.showname+'»')}
  })
 }
+// No periodic work for an idle editor. Restart on a rule, model or test
+// change. A paused tray is polled until the user resumes it.
+function schedule(){
+ clearTimeout(refreshId)
+ if(desktop&&!polling&&(live||paused||windows&&config?.enabled))
+   refreshId=setTimeout(tick,live?.scope==='games'?450:960)
+}
 async function tick(){
  clearTimeout(refreshId)
+ polling=true
  loadRules()
  const key=autoKey,rev=revision
  try{
@@ -85,10 +93,12 @@ async function tick(){
     }
     paused=state.paused;game=state.index;lastTick=Date.now();indicator()
     if(paused){if(live)endStats();return}
-    if(windows&&config.enabled&&!app.editing()&&!live?.quick){
+    if(windows&&config.enabled&&!live?.quick){
        // Keep diagnostics tied to the foreground. Only the profile can stay pinned.
        // A transient failure checking the process must not cause another USB write.
        const target=hold>=0&&hold!==game&&state.running!==false?hold:game
+       // Avoid serializing the entire profile on every unchanged sample.
+       if((stage!==target||stage!==applied)&&app.editing())return
        if(stage!==target){stage=target;since=Date.now()}
        if(stage!==applied&&Date.now()-since>=(stage<0?4500:1400)&&!modal.open){
           const id=stage<0?(config.restore?prior:null):config.rules[stage]?.profile
@@ -101,7 +111,7 @@ async function tick(){
  }catch(e){
     if(live)endStats()
     paused=true;indicator()
- }finally{refreshId=setTimeout(tick,live?.scope==='games'?450:960)}
+ }finally{polling=false;schedule()}
 }
 async function switchTo(id){
  const p=app.entries().find(x=>x.id===id)
@@ -211,6 +221,7 @@ function startDepth(){
    $('watch').setAttribute('aria-checked','true')
    $('travel').hidden=false
    $('meter').hidden=false
+   schedule()
    live.draw=setInterval(()=>{if(live?.quick){monitor();draw()}},250)
    monitor();draw()
  })
@@ -278,6 +289,7 @@ function measure(){
     live={scope,tracking:false,end:Date.now()+duration,pending:{},depth:{},timer:setTimeout(()=>endStats(),duration)}
     game=-1;lastTick=0
     $('meter').hidden=false
+    schedule()
     live.draw=setInterval(()=>{if(!live)return;monitor();draw()},300)
     monitor();app.render();draw()
  })
@@ -305,6 +317,7 @@ function monitor(){
 }
 window.addEventListener('blur',()=>{if(live?.scope==='window')monitor()})
 function draw(){
+ if(document.hidden)return
  if(live)$('meter').textContent=(live.tracking?'● Замер ':'Пауза ')+elapsed()
  if(live?.quick){drawDepth(live);return}
  if(document.body.dataset.view!=='stats'||!$('travelNow'))return

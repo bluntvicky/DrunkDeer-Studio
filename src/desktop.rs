@@ -264,7 +264,7 @@ pub fn activate_running() -> bool {
 
 // Only the dedicated --app page uses the em dash marker. Ordinary tabs keep
 // their regular title. Inspect Chromium captions only while locating our UI.
-fn app_window() -> H {
+fn studio_window(prefix: &str) -> H {
     let class = wide("Chrome_WidgetWin_1");
     let mut h = 0;
     let mut text = [0u16; 256];
@@ -274,10 +274,30 @@ fn app_window() -> H {
             return 0;
         }
         let n = unsafe { GetWindowTextW(h, text.as_mut_ptr(), text.len() as i32) };
-        if n > 0 && String::from_utf16_lossy(&text[..n as usize]).contains("Keyboard Studio — ") {
+        if n > 0 && String::from_utf16_lossy(&text[..n as usize]).starts_with(prefix) {
             return h;
         }
     }
+}
+
+fn foreground(hwnd: H) {
+    unsafe {
+        if IsIconic(hwnd) != 0 {
+            ShowWindowAsync(hwnd, SW_RESTORE);
+        }
+        SetForegroundWindow(hwnd);
+    }
+}
+
+// A tray click is consumed once, on focus. An old request must not pop up
+// later if the window closes while Windows is bringing it to the front.
+static UPDATES: std::sync::Mutex<Option<std::time::Instant>> = std::sync::Mutex::new(None);
+pub fn take_updates_request() -> bool {
+    UPDATES
+        .lock()
+        .unwrap()
+        .take()
+        .is_some_and(|at| at.elapsed().as_secs() < 8)
 }
 
 #[derive(Default)]
@@ -290,6 +310,7 @@ struct AppWindow {
 }
 thread_local! {
     static APP: std::cell::RefCell<AppWindow> = Default::default();
+    static WEB_LAUNCH: std::cell::Cell<Option<std::time::Instant>> = const { std::cell::Cell::new(None) };
 }
 impl AppWindow {
     fn alive(&self) -> bool {
@@ -321,7 +342,7 @@ impl AppWindow {
             return;
         }
         if let Some(start) = self.pending {
-            let h = app_window();
+            let h = studio_window("Keyboard Studio — ");
             if h != 0 {
                 self.attach(host, h);
                 return;
@@ -345,17 +366,12 @@ impl AppWindow {
         let h = if self.alive() {
             self.hwnd
         } else {
-            app_window()
+            studio_window("Keyboard Studio — ")
         };
         if h != 0 {
             self.minimize = false;
             self.attach(host, h);
-            unsafe {
-                if IsIconic(h) != 0 {
-                    ShowWindowAsync(h, SW_RESTORE);
-                }
-                SetForegroundWindow(h);
-            }
+            foreground(h);
         } else if self
             .pending
             .is_some_and(|start| !self.resuming || start.elapsed().as_secs() < 2)
@@ -370,7 +386,19 @@ impl AppWindow {
 }
 fn open(host: H, web: bool) {
     if web {
-        open_page(true, URL)
+        // Only a selected browser tab has a matching window title. Never
+        // close a browser window or send it simulated shortcuts.
+        let existing = studio_window("Keyboard Studio · ");
+        if existing != 0 {
+            foreground(existing);
+        } else {
+            WEB_LAUNCH.with(|pending| {
+                if pending.get().is_none_or(|t| t.elapsed().as_secs() >= 3) {
+                    pending.set(Some(std::time::Instant::now()));
+                    open_page(true, URL)
+                }
+            });
+        }
     } else {
         APP.with(|app| app.borrow_mut().show(host, false));
     }
@@ -451,7 +479,15 @@ unsafe extern "system" fn window(hwnd: H, msg: u32, w: usize, l: isize) -> isize
                     PAUSE.store(!paused, Ordering::SeqCst);
                     notify(hwnd, 1);
                 }
-                4 => open_page(false, &format!("{URL}#updates")),
+                4 => {
+                    *UPDATES.lock().unwrap() = Some(std::time::Instant::now());
+                    let web = studio_window("Keyboard Studio · ");
+                    if web != 0 && studio_window("Keyboard Studio — ") == 0 {
+                        foreground(web);
+                    } else {
+                        open(hwnd, false);
+                    }
+                }
                 5 => PostQuitMessage(0),
                 _ => (),
             }
@@ -513,9 +549,11 @@ pub fn tray() -> Result<(), String> {
             if env::args().any(|a| a == "--web") {
                 open(h, true)
             } else {
-                let minimized = env::args().any(|a| a == "--autostart")
-                    && env::args().any(|a| a == "--minimized");
-                APP.with(|app| app.borrow_mut().show(h, minimized));
+                let login = env::args().any(|a| a == "--autostart");
+                if !login || !crate::system::tray_only_at_login() {
+                    let minimized = login && env::args().any(|a| a == "--minimized");
+                    APP.with(|app| app.borrow_mut().show(h, minimized));
+                }
             }
         }
         let mut msg = zeroed();

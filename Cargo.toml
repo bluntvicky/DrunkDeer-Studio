@@ -1,6 +1,6 @@
 [package]
 name = "DrunkDeer-Studio"
-version = "5.0.0-beta.3"
+version = "5.0.0-beta.4"
 edition = "2021"
 description = "Настройка клавиатур в Windows и в браузере"
 repository = "https://github.com/bluntvicky/DrunkDeer-Studio"

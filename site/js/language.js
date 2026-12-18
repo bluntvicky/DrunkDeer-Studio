@@ -1,11 +1,9 @@
 import {storage as localStorage} from './storage.js'
-import english from './english.js'
-import chinese from './chinese.js'
 const preferred=localStorage.getItem('dd31.lang')
 export const lang=['zh','en'].includes(preferred)?preferred:'ru'
 export const en=lang==='en'
-const translations=lang==='zh'?chinese:english
-export const t=(ru,eng)=>lang==='ru'?ru:en?eng:chinese[ru]??eng
+const translations=lang==='ru'?null:(await (en?import('./english.js'):import('./chinese.js'))).default
+export const t=(ru,eng)=>lang==='ru'?ru:en?eng:translations[ru]??eng
 export const translatedLabel=s=>lang==='ru'?s:translations[s]??s
 // Translate visible strings without changing stored names, input values or API data.
 if(lang!=='ru'){

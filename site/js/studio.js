@@ -4,7 +4,7 @@ import {t,translatedLabel} from './language.js'
 import {builtInProfiles} from './builtins.js'
 import {initSettings,snapshot,beforeUpgrade} from './settings.js'
 import {tuneTemplates,visibleGroups,initialSelection,useFinish,storedFinish} from './themes.js'
-import {initSession,isMeasuring,endStats} from './session.js'
+import {initSession,isMeasuring,endStats,loadRules} from './session.js'
 import {icon,switchArt} from './art.js'
 import {configure,factory,model,fullName} from './keyboard.js'
 import {optionsFor,tones,readOptions,keyForStore,importedMappings} from './profile.js'
@@ -38,7 +38,7 @@ let saved={},user=[],savedCase=0,id='b2',data,selected=new Set(),past=[],future=
 function boot(n){
  if(data&&model.id!==+n&&editing())return false
  endStats(true)
- configure(n);tuneTemplates()
+ configure(n);tuneTemplates();loadRules()
  storeKey=keyForStore()
  safeSave('studio.model',model.id)
  saved={};user=[];id='b2'

@@ -68,6 +68,11 @@ function switchTab(name){
 export function initEditor(api){
  app=api
  initPainting(app)
+ document.addEventListener('visibilitychange',()=>{
+   cancelAnimationFrame(frameId)
+   if(document.hidden){pulses=[];return}
+   if(tab==='light'){lastTick=0;updatePreview(performance.now())}
+ })
  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab))
  document.addEventListener('studio-device',e=>{
     app.render()
@@ -126,7 +131,7 @@ export function refresh(data,selection){
 let pulses=[]
 const reactive=n=>[8,10,13].includes(n)
 function updatePreview(now){
- if(tab!=='light')return
+ if(tab!=='light'||document.hidden)return
  const l=tones(get().light),mode=effect(l.mode),press=reactive(l.mode)
  const duration=l.mode===10?750:1550-l.speed*105
  pulses=pulses.filter(p=>preview&&p.mode===l.mode&&now-p.time<duration)

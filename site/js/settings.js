@@ -9,7 +9,7 @@ import {lang,t,translatedLabel} from './language.js'
 
 const repo='https://github.com/bluntvicky/DrunkDeer-Studio'
 let editsPending=()=>false, generic=false, initialized=false
-const current='5.0.0-beta.3',read=k=>localStorage.getItem('dd31.'+k),save=(k,v)=>safeSave('dd31.'+k,v)
+const current='5.0.0-beta.4',read=k=>localStorage.getItem('dd31.'+k),save=(k,v)=>safeSave('dd31.'+k,v)
 const enabled=k=>read(k)==='1',channel=()=>read('channel')!=='stable'?'beta':'stable'
 const when=ms=>new Date(+ms).toLocaleString(lang==='zh'?'zh-CN':lang==='en'?'en-GB':'ru-RU',{dateStyle:'short',timeStyle:'short'})
 const on=(key,fn)=>{if($(key))$(key).onclick=fn}
@@ -131,6 +131,8 @@ function systemSettings(){
    '<div id="systemPrefs">'+
    '<div class="systemRow">'+toggle('startup',t('Запускать вместе с Windows','Start with Windows'),false)+
      note(t('Studio откроется при входе в твою учётную запись.','Studio opens when you sign in to your Windows account.'))+'</div>'+
+   '<div class="systemRow">'+toggle('trayOnly',t('При входе запускать только значок в трее','Start in the tray without opening the browser'),false)+
+     note(t('Экономит память. Панель откроется по клику на значок у часов. Связь с клавиатурой и смена профилей по игре начнутся после открытия панели.','Saves memory. Open the panel from the tray to connect the keyboard and start switching game profiles.'))+'</div>'+
    '<div class="systemRow">'+toggle('minimized',t('Запускать в свёрнутом виде','Start minimized'),false)+
      note(t('Только при автозапуске. Окно свернётся, а профили смогут переключаться при запуске игр.','Only applies at sign-in. Studio minimizes the window so game switching can still run.'))+'</div>'+
    '<div class="systemRow">'+toggle('tray',t('Сворачивать в трей при закрытии','Keep Studio in the tray on close'),true)+
@@ -144,7 +146,8 @@ function systemSettings(){
  function display(){
     for(const button of switches){
        button.setAttribute('aria-checked',String(state[button.id]))
-       const blocked=state.other&&button.id!=='tray'||button.id==='minimized'&&!state.startup
+       const blocked=state.other&&button.id!=='tray'||button.id==='minimized'&&(!state.startup||state.trayOnly)||button.id==='trayOnly'&&!state.startup
+       if(button.id==='minimized'&&state.trayOnly)button.setAttribute('aria-checked','false')
        button.disabled=blocked
        button.closest('.systemRow').classList.toggle('inactive',blocked)
     }
@@ -309,6 +312,7 @@ export function initSettings(app){
  })
  request('status').then(data=>{
    caps=data
+   fromTray()
    if(modal.open&&$('checkNow'))updates()
    if(modal.open&&$('lang')&&caps.install&&!$('systemPage'))settings()
  }).catch(()=>{})
@@ -323,6 +327,21 @@ export function initSettings(app){
  }
  scheduled();setInterval(scheduled,15*60000)
  if(location.hash==='#updates'){updates();historyReplace()}
+ // Consume a tray request on activation, without a polling loop or another
+ // Chromium window. Never replace a dialog with unsaved edits.
+ let checkingTray=false
+ async function fromTray(){
+   if(checkingTray||!caps.install||!document.hasFocus())return
+   checkingTray=true
+   try{
+     const r=await fetch('/api/system',{method:'POST',headers:{'X-Studio':'desktop-3','Content-Type':'application/json'},
+       body:JSON.stringify({action:'updatesRequested'}),signal:AbortSignal.timeout(2500)})
+     if(!r.ok||!(await r.json()).open)return
+     if(!modal.open)updates()
+     else if(!$('checkNow'))toast(t('Заверши текущую настройку и нажми на версию Studio внизу слева.','Finish the current task, then click the Studio version at the bottom left.'))
+   }catch{}finally{checkingTray=false}
+ }
+ window.addEventListener('focus',fromTray)
 }
 function historyReplace(){window.history.replaceState(null,'',location.pathname+location.search)}
 

@@ -29,6 +29,7 @@ mod registry {
     const NAME: &str = "DrunkDeerStudio";
     const PREFS: &str = r"Software\DrunkDeer Studio";
     const TRAY: &str = "CloseToTray";
+    const TRAY_ONLY: &str = "TrayOnlyAtLogin";
     const REG_SZ: u32 = 1;
     const REG_DWORD: u32 = 4;
     static LOCK: Mutex<()> = Mutex::new(());
@@ -106,6 +107,13 @@ mod registry {
         let mut v = [0; 2];
         Ok(read(PREFS, TRAY, 0x10, &mut v)? == 0 || v[0] != 0)
     }
+    fn read_tray_only() -> Result<bool, &'static str> {
+        let mut v = [0; 2];
+        Ok(read(PREFS, TRAY_ONLY, 0x10, &mut v)? != 0 && v[0] != 0)
+    }
+    pub fn tray_only_at_login() -> bool {
+        read_tray_only().unwrap_or(false)
+    }
     pub fn keep_in_tray() -> bool {
         read_tray().unwrap_or(true)
     }
@@ -114,6 +122,9 @@ mod registry {
         let exe = env::current_exe().map_err(|_| "path")?;
         let exe = exe.to_str().ok_or("path")?;
         let action = request["action"].as_str().ok_or("request")?;
+        if action == "updatesRequested" {
+            return Ok(json!({"open":crate::desktop::take_updates_request()}));
+        }
         if action != "status" {
             let flag = request["value"].as_bool().ok_or("request")?;
             match action {
@@ -142,6 +153,12 @@ mod registry {
                         write(RUN, NAME, REG_SZ, &line)?;
                     }
                 }
+                "trayOnly" => {
+                    if !launch(exe)?.0 {
+                        return Err("inactive");
+                    }
+                    write(PREFS, TRAY_ONLY, REG_DWORD, &[u16::from(flag), 0])?
+                }
                 "tray" => write(PREFS, TRAY, REG_DWORD, &[u16::from(flag), 0])?,
                 _ => return Err("request"),
             }
@@ -152,12 +169,12 @@ mod registry {
             Err(e) => return Err(e),
         };
         Ok(
-            json!({"windows":true,"startup":startup,"minimized":minimized,"tray":read_tray()?,"other":other}),
+            json!({"windows":true,"startup":startup,"minimized":minimized,"tray":read_tray()?,"trayOnly":read_tray_only()?,"other":other}),
         )
     }
 }
 #[cfg(windows)]
-pub use registry::keep_in_tray;
+pub use registry::{keep_in_tray, tray_only_at_login};
 
 pub fn api(data: &[u8]) -> String {
     let Ok(req) = serde_json::from_slice::<Value>(data) else {

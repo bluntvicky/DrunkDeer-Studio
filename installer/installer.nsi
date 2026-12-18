@@ -251,6 +251,7 @@ Section "Uninstall"
       Delete "$SMPROGRAMS\Keyboard Studio.lnk"
     ${EndIf}
     DeleteRegValue HKCU "Software\DrunkDeer Studio" "CloseToTray"
+    DeleteRegValue HKCU "Software\DrunkDeer Studio" "TrayOnlyAtLogin"
     DeleteRegKey /ifempty HKCU "Software\DrunkDeer Studio"
     DeleteRegKey HKCU "${APPKEY}"
   ${EndIf}

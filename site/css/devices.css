@@ -177,3 +177,6 @@ button.brand{justify-content:flex-start;gap:0}
  #ksBody .ksTabs button{padding-inline:6px}
  #ksTools #ksInk{margin-inline:0;width:24px;height:24px}
 }
+#standby{max-width:440px;margin:17vh auto 20px;width:calc(100% - 32px);padding:30px}
+#standby h1{margin:12px 0 8px;font-size:23px}
+#standby p{margin-bottom:20px;color:var(--muted);font-size:15px;line-height:1.55}

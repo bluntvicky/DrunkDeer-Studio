@@ -64,7 +64,9 @@ def exercise(exe):
                 continue
         else:
             raise TimeoutError("Studio did not start")
-        assert state == dict(windows=True, tray=True, startup=False, minimized=False, other=False), state
+        assert state == dict(windows=True, tray=True, trayOnly=False, startup=False, minimized=False, other=False), state
+        assert system("updatesRequested") == {"open":False}
+        assert system("trayOnly", True)["error"] == "inactive"
         assert system("minimized", True)["error"] == "inactive"
         assert system("startup", True)["startup"]
         assert read(RUN, NAME) == f'"{exe}" --autostart'
@@ -73,6 +75,10 @@ def exercise(exe):
         assert read(RUN, NAME) is None
         assert system("startup", True)["startup"]
         assert system("minimized", True)["minimized"]
+        assert system("trayOnly", True)["trayOnly"]
+        assert read(PREFS, "TrayOnlyAtLogin") == 1
+        assert not system("trayOnly", False)["trayOnly"]
+        assert system("trayOnly", True)["trayOnly"]
         assert system("tray", False)["tray"] is False
         assert read(PREFS, "CloseToTray") == 0
     finally:
@@ -106,10 +112,12 @@ with tempfile.TemporaryDirectory() as temp:
     run(f'"{SETUP}" /S')
     assert read(RUN, NAME) == f'"{exe}" --autostart --minimized'
     assert read(PREFS, "CloseToTray") == 0
+    assert read(PREFS, "TrayOnlyAtLogin") == 1
     assert desktop.is_file() and menu.is_file()
     run(f'"{folder / "Uninstall.exe"}" /S _?={folder}')
     assert not exe.exists() and not desktop.exists() and not menu.exists()
     assert read(RUN, NAME) is None and read(PREFS, "CloseToTray") is None
+    assert read(PREFS, "TrayOnlyAtLogin") is None
     assert read(UNINSTALL, "DisplayName") is None
     # A previous installer stored the path only in DisplayIcon.
     shutil.copyfile(SETUP.parent / APP, exe)

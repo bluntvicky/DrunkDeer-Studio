@@ -12,7 +12,7 @@
 
 离线编辑请选择「DrunkDeer 编辑器」。点击 Keyboard Studio 标志即可返回首页。下方部分截图使用旧名称。
 
-[下载 Windows 安装程序](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.3/DrunkDeer-Studio-Setup-x64.exe) · [免安装版](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.3/DrunkDeer-Studio-Portable-x64.zip) · [Русский](README.ru.md) · [English](README.en.md) · [项目主页](../README.md)
+[下载 Windows 安装程序](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.4/DrunkDeer-Studio-Setup-x64.exe) · [免安装版](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.4/DrunkDeer-Studio-Portable-x64.zip) · [Русский](README.ru.md) · [English](README.en.md) · [项目主页](../README.md)
 
 Keyboard Studio 是由键盘爱好者独立开发的项目，与 DrunkDeer 官方无关。我们希望调节每个按键的灵敏度、更改灯光、为不同游戏设置配置都能更方便。Studio 在本地运行，无需注册。
 
@@ -27,6 +27,10 @@ Keyboard Studio 是由键盘爱好者独立开发的项目，与 DrunkDeer 官�
 在左下方打开 **Настройки → Язык** 或 **Settings → Language**，选择 **简体中文**。切换前请先保存更改并结束测量。
 
 ![A75 键盘的灵敏度和快速触发设置](screenshots/zh-CN/studio.png)
+
+## 减少内存占用
+
+在「设置 → 系统」中启用随 Windows 启动和「登录后仅在系统托盘中启动」。此时只运行本地服务和托盘图标，打开面板时才启动浏览器。需要自动切换游戏配置时，请关闭此选项并选择最小化启动。
 
 ## 第一次连接
 

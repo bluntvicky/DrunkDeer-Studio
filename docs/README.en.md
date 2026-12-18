@@ -12,7 +12,7 @@ Use a USB data cable, click Connect and allow access in Chrome or Edge. On the n
 
 For offline editing, select DrunkDeer editor. Click the Keyboard Studio logo to return home. Some screenshots below show the previous name.
 
-[Download for Windows](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.3/DrunkDeer-Studio-Setup-x64.exe) · [Руководство на русском](README.ru.md) · [Ask for help](https://github.com/bluntvicky/DrunkDeer-Studio/issues/new/choose)
+[Download for Windows](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.4/DrunkDeer-Studio-Setup-x64.exe) · [Руководство на русском](README.ru.md) · [Ask for help](https://github.com/bluntvicky/DrunkDeer-Studio/issues/new/choose)
 
 Studio is an independent fan project, unaffiliated with DrunkDeer. Choose Russian, English or [Simplified Chinese](README.zh-CN.md) under **Settings → Language**.
 
@@ -24,11 +24,11 @@ Back up your current settings in [Antler](https://drunkdeer-antler.com/drunk/ind
 
 ## Install Studio on Windows
 
-On Windows 10 or 11 x64, run the [installer](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.3/DrunkDeer-Studio-Setup-x64.exe). On **Additional options**, choose a desktop shortcut, a Start menu shortcut, both or neither. Both boxes start checked. Starting at sign-in is optional and off by default. You can install for your account without administrator rights.
+On Windows 10 or 11 x64, run the [installer](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.4/DrunkDeer-Studio-Setup-x64.exe). On **Additional options**, choose a desktop shortcut, a Start menu shortcut, both or neither. Both boxes start checked. Starting at sign-in is optional and off by default. You can install for your account without administrator rights.
 
 **Already using Studio?** Right-click its icon next to the clock, choose **Quit**, then run the installer in your existing folder. This lets you change your shortcuts and updates the uninstaller. An in-app update replaces the app itself and leaves your shortcuts alone.
 
-To try Studio without installing, extract the [portable ZIP](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.3/DrunkDeer-Studio-Portable-x64.zip) into a folder you own and open `DrunkDeer-Studio.exe`. Download from the project's releases page. The files don't have a Windows Authenticode certificate.
+To try Studio without installing, extract the [portable ZIP](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.4/DrunkDeer-Studio-Portable-x64.zip) into a folder you own and open `DrunkDeer-Studio.exe`. Download from the project's releases page. The files don't have a Windows Authenticode certificate.
 
 ### Choose what happens at sign-in
 
@@ -37,6 +37,7 @@ Open **Settings → System**. Windows saves the changes immediately for your acc
 ![Windows preferences in the dark theme](screenshots/en/windows.png)
 
 - **Start with Windows** opens Studio each time you sign in.
+- **Start in the tray without opening the browser** keeps only the icon and local server running at sign-in. Open the editor to connect the keyboard, check for updates and start game switching.
 - **Start minimized** becomes available when you turn on startup. The window loads and minimizes so game switching can work. You may briefly see it open.
 - **Keep Studio in the tray on close** keeps the local server and tray icon running after you close the editor. Switch this off if you want the close button in the standalone window to quit Studio.
 
