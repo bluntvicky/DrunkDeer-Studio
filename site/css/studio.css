@@ -42,7 +42,6 @@ header,.brand,.top,.device,#status,.sidehead,.headline,.groups,.pills,.boardfoot
 header{height:var(--header);background:var(--side);border-bottom:1px solid var(--line);position:relative;z-index:4}
 .brand{height:100%;width:var(--railW);padding-left:clamp(18px,1.7vw,32px);font-size:clamp(18px,1.41vw,23px);letter-spacing:-.055em;flex:none;border-right:1px solid var(--line)}
 .brand img{width:36px;margin-right:10px}
-.dark .brand img{filter:brightness(1.32)}
 .brand b{font-weight:760}
 .brand span{margin-left:5px;font-weight:450;color:var(--muted)}
 .top{flex:1;gap:7px;padding:0 var(--edge)}

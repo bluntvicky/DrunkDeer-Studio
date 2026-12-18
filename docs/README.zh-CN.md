@@ -12,7 +12,7 @@
 
 离线编辑请选择「DrunkDeer 编辑器」。点击 Keyboard Studio 标志即可返回首页。下方部分截图使用旧名称。
 
-[下载 Windows 安装程序](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.1/DrunkDeer-Studio-Setup-x64.exe) · [免安装版](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.1/DrunkDeer-Studio-Portable-x64.zip) · [Русский](README.ru.md) · [English](README.en.md) · [项目主页](../README.md)
+[下载 Windows 安装程序](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.2/DrunkDeer-Studio-Setup-x64.exe) · [免安装版](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.2/DrunkDeer-Studio-Portable-x64.zip) · [Русский](README.ru.md) · [English](README.en.md) · [项目主页](../README.md)
 
 Keyboard Studio 是由键盘爱好者独立开发的项目，与 DrunkDeer 官方无关。我们希望调节每个按键的灵敏度、更改灯光、为不同游戏设置配置都能更方便。Studio 在本地运行，无需注册。
 

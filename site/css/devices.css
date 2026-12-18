@@ -4,16 +4,16 @@ button.brand{justify-content:flex-start;gap:0}
 .ksShell{max-width:1430px;margin:auto;padding:0 clamp(16px,5vw,74px) 28px}
 .ksShell small,.ksShell p,.ksLink,#ksTools{color:var(--muted)}
 .ksShell button,.ksShell a{white-space:normal}
-.ksTop,.ksLogo,.ksBottom,.ksHeading,.ksTabs,.ksInspectTitle,.ksScenes>div,#ksTools,.ksPalette,.ksLower{display:flex;align-items:center;gap:12px}
+.ksTop,.ksLogo,.ksBottom,#ksTools{display:flex;align-items:center;gap:12px}
 .ksTop{height:88px;margin-bottom:clamp(24px,6vh,72px);border-bottom:1px solid var(--line);gap:8px}
 .ksLogo{font-size:22px;gap:5px;letter-spacing:-.05em}
 .ksLogo img{width:39px;margin-right:5px}
 .ksLogo b{font-weight:770}
 .ksSpacer{flex:1}
-.ksBottom,.ksLower{margin-top:24px;justify-content:space-between}
+.ksBottom{margin-top:24px;justify-content:space-between}
 .ksLink{font-size:13px;font-weight:600}
 .ksLink:hover{color:var(--active);text-decoration:underline}
-.ksWelcome,.ksTiles>button,.ksBoardWrap,#ksInspector{background:var(--panel);border:1px solid var(--line);border-radius:24px;box-shadow:var(--fine)}
+.ksWelcome,.ksTiles>button{background:var(--panel);border:1px solid var(--line);border-radius:24px;box-shadow:var(--fine)}
 .ksWelcome{display:grid;grid-template-columns:1fr 1.05fr;overflow:hidden}
 .ksIntro{padding:clamp(30px,4vw,70px)}
 .ksIntro h1{max-width:12em;font-size:clamp(32px,3.8vw,60px);line-height:1.04;font-weight:690}
@@ -41,45 +41,7 @@ button.brand{justify-content:flex-start;gap:0}
 #ksTestKey{display:block;text-align:center;padding:18px;margin:18px 0;background:var(--soft);border:1px solid var(--line);border-radius:13px;font-size:24px;font-weight:700}
 #ksReport{font-size:13px;overflow:auto;max-height:38vh;background:var(--soft);padding:12px;border-radius:12px}
 #ksReport~.modalfoot{flex-wrap:wrap}
-.ksShell:has(.ksWorkspace){max-width:1660px;padding-inline:clamp(16px,3vw,56px)}
-.ksShell:has(.ksWorkspace) .ksTop{margin-bottom:26px}
-.ksHeading,.ksInspectTitle{justify-content:space-between;flex-wrap:wrap}
-.ksHeading h1{font-size:clamp(23px,2.1vw,36px);margin-top:6px;overflow-wrap:anywhere}
-.ksOnline{color:var(--active);font-size:13px;font-weight:650}
-.ksTabs{margin:24px 0 18px;gap:8px;flex-wrap:wrap}
-.ksShell .btn{padding:9px 14px;min-height:39px;height:auto;gap:7px;line-height:1.3}
-.ksShell .btn[aria-pressed=true]{color:var(--on);background:var(--strong);border-color:transparent}
-.ksWorkspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(314px,24%);gap:20px;align-items:start}
-.ksBoardWrap{padding:clamp(12px,1.8vw,32px);min-width:0}
-.ksOverflow{overflow-x:auto;padding-block:12px 26px;container-type:inline-size}
-#ksBoard{--unit:max(32px,calc((100cqw - 32px)/var(--units)));display:grid;width:max-content;background:#4f4139;padding:14px;border-radius:17px;box-shadow:0 6px 0 #352923,0 11px 14px var(--shade);user-select:none}
-#ksBoard>div{display:flex}
-#ksBoard>div:first-child{margin-bottom:calc(var(--unit) * .24)}
-#ksBoard>div>*{width:calc(var(--unit) * var(--size) - 4px);height:calc(var(--unit) - 4px);margin:2px}
-#ksBoard button{display:flex;font-size:clamp(9px,1.32cqw,15px);font-weight:680;letter-spacing:-.03em;line-height:1.04;overflow:hidden;overflow-wrap:anywhere;opacity:1;color:#3b302b;background:linear-gradient(160deg,#fff9ed,#e4d7c6);border-radius:clamp(4px,.75cqw,10px);box-shadow:inset 0 -3px 0 #bca995,inset 0 -7px 4px -2px var(--glint),0 0 6px 2px var(--glint);padding-bottom:3px;transition:none}
-.dark #ksBoard button{color:#fff3dd;background:linear-gradient(155deg,#695549,#332923);box-shadow:inset 0 -3px 0 #251b17,inset 0 -6px 6px -2px var(--glint),0 0 6px 2px var(--glint)}
-#ksBoard .ksPicked,#ksBoard button:enabled:hover{outline:2px solid #ff853e;outline-offset:0}
-#ksBoard.ksPaint{touch-action:none}
-#ksBoard.ksPaint button{cursor:crosshair}
-#ksTools{flex-wrap:wrap;font-size:13px;gap:9px;padding-top:12px}
-#ksInspector,.ksScenes{display:grid;gap:18px}
-#ksInspector{padding:22px;min-width:0}
-#ksInspector>*{min-width:0}
-#ksInspector label{font-size:14px;font-weight:600;display:block;min-width:0}
-#ksInspector output{float:right;color:var(--active);font-variant-numeric:tabular-nums}
-#ksInspector select{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px;width:100%;display:block;margin-top:7px}
-#ksInspector input[type=range]{margin:10px 0 0;display:block;width:100%;accent-color:var(--accent);appearance:auto;height:16px}
-.ksColor input,#ksInk{border:1px solid var(--line);background:var(--panel);padding:1px 3px;border-radius:9px;cursor:pointer;height:35px}
-.ksColor input{margin-top:7px;width:100%}
-.ksPalette{flex-wrap:wrap;gap:6px}
-.ksColor .ksPalette{margin-top:9px}
-.ksPalette button{width:24px;height:24px;box-shadow:inset 0 0 0 1px #0002;border-radius:50%}
-.ksScenes{border-top:1px solid var(--line);padding-top:16px;gap:12px}
-.ksScenes>div{gap:6px;flex-wrap:wrap}
-.ksScenes .btn,#ksTools .btn,.ksInspectTitle .btn{font-size:13px;padding:7px 10px;min-height:34px}
-.ksLower{flex-wrap:wrap;justify-content:flex-end;color:var(--active)}
 @media(max-width:980px){
- .ksWorkspace{grid-template-columns:1fr}
  .ksTiles{gap:10px}
  .ksTiles svg:last-child{display:none}
  .ksTiles b{font-size:14px}
@@ -96,10 +58,122 @@ button.brand{justify-content:flex-start;gap:0}
  .ksIllustration{max-width:380px}
  .ksTiles svg:last-child{display:block}
  .ksTiles{margin:14px 0}
- .ksTabs .btn{font-size:12px;padding:8px}
- .ksTabs svg{display:none}
  .ksNote{font-size:12px}
- .ksHeading .btn{font-size:12px}
- .ksBoardWrap{padding:6px 10px 14px}
- .ksPalette{flex-basis:100%}
+}
+.ksShell:has(#ksRail){padding:0;max-width:none}
+.ksShell:has(#ksRail) :is(.ksTop,.ksBottom){display:none}
+.ksShell:has(#ksRail) #consentUpdate{margin:0 var(--edge) 18px auto}
+#ksBody .top{min-width:0}
+#ksBody .device{min-width:0}
+#ksName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ksOnline{margin-left:10px;font-size:13px;color:var(--muted);white-space:nowrap;display:flex;align-items:center;gap:8px}
+.ksOnline:before{content:'';background:#679852;box-shadow:0 0 0 4px #75a95920;width:7px;height:7px;border-radius:50%}
+#ksDisconnect{min-height:40px;padding-inline:16px}
+#ksRail{overflow:auto;scrollbar-width:thin}
+#ksRail .footNav{display:grid;gap:3px}
+#ksRail .footNav button,#ksRail .utilities a{font-size:13px;gap:10px;justify-content:start;padding:9px 10px;border-radius:10px;display:flex;align-items:center;color:var(--text);text-decoration:none;font-weight:550}
+#ksRail .footNav svg{width:18px;height:18px;color:var(--muted)}
+#ksRail .utilities{margin-top:16px}
+#ksRail :is(.footNav button,.utilities a,.prof):hover{background:var(--soft)}
+#ksRail .prof.current{background:var(--peach)}
+#ksRail .prof>button:first-child{padding-inline:11px;gap:10px;font-size:14px;white-space:nowrap}
+#ksRail .prof i{display:flex;margin-left:auto}
+#ksRail .prof i b{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--panel);margin-left:-3px}
+#ksRail #ksScene{max-height:24vh;overflow-y:auto;scrollbar-width:thin;flex:none}
+#ksScene .icon svg{width:15px;height:15px}
+#ksScene .icon{opacity:.6}
+#ksScene .icon:hover{opacity:1;color:var(--active)}
+#ksStore{flex-shrink:0}
+#ksVersion span{color:var(--muted)}
+#ksRail .scene{min-height:78px}
+#ksBody .work{max-width:1260px;gap:clamp(12px,1.8vh,22px)}
+#ksBody main{padding-block:clamp(16px,2.4vh,30px) 12px}
+#ksBody .headline{gap:10px}
+#ksContext strong{max-width:min(38vw,460px);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#ksRail .prof>button:first-child span{overflow:hidden;text-overflow:ellipsis}
+#ksRail .prof i{flex:none}
+#ksBody .ksTabs{order:0}
+#ksQuick:empty{display:none}
+#ksBoard{--unit:calc(100cqw / var(--units));width:min(95%,calc(96vh + 60px),1040px);min-width:var(--minBoard);padding:1.21%}
+#ksBoard .keyrow>*{--unit:calc(100cqw / var(--units));width:calc(var(--u) * var(--unit));flex:none}
+#ksBoard .key{grid-template-columns:minmax(0,1fr);height:calc(var(--unit) * .93);font-size:calc(var(--unit) * .26);opacity:1}
+#ksBoard .key.small{font-size:calc(var(--unit) * .2)}
+#ksBoard .key span{max-width:88%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#ksBoard .key.compact{font-size:calc(var(--unit) * .17)}
+#ksBoard .key.unassigned span{opacity:.64}
+#ksBoard .key:disabled{pointer-events:none}
+#ksBoard.ksPaint{touch-action:none}
+#ksBoard.ksPaint .key{cursor:crosshair}
+.ksBoardWrap .viewport{padding-block:clamp(14px,2vh,26px) clamp(22px,3vh,36px)}
+.ksBoardTop,#ksContext,#ksActions,.ksPalette,.ksSlotRow,.ksColor{display:flex;align-items:center;gap:10px}
+.ksBoardTop{justify-content:space-between;min-height:32px}
+#ksContext{min-width:0}
+#ksContext>strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ksContext small{font-size:12px;padding:4px 8px;border-radius:7px;background:var(--soft);white-space:nowrap}
+#ksContext svg{color:var(--accent)}
+#ksTools{border-top:1px solid var(--line);min-height:34px;padding-top:12px;flex-wrap:wrap;font-size:13px;gap:8px}
+#ksTools .btn{min-height:33px;padding:6px 10px;gap:7px;font-size:13px;border-radius:10px}
+#ksTools .btn svg{width:17px;height:17px}
+#ksTools .btn[aria-pressed=true]{background:var(--peach);border-color:transparent;color:var(--active)}
+#ksUndo{margin-left:auto}
+.ksPalette{gap:9px;flex-wrap:wrap}
+.ksPalette button,#ksInk,#ksBase[type=color]{height:24px;width:24px;flex:none;box-shadow:inset 0 0 0 1px #604a351f,0 0 0 1px var(--line);border-radius:50%}
+.ksPalette button:hover{outline:2px solid var(--active);outline-offset:2px}
+#ksInk,#ksBase[type=color]{cursor:pointer;padding:0;overflow:hidden;appearance:none;border:0;border-radius:7px;width:31px;height:29px}
+#ksInk{margin-inline:6px 8px}
+#ksInk::-webkit-color-swatch-wrapper,#ksBase::-webkit-color-swatch-wrapper{padding:0}
+#ksInk::-webkit-color-swatch,#ksBase::-webkit-color-swatch{border:0}
+#ksInspector{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space);align-items:stretch}
+#ksInspector .panel{min-width:0;display:grid;align-content:start;gap:13px;padding:clamp(16px,1.7vw,24px)}
+#ksInspector .panel:only-child{grid-column:1/-1}
+#ksInspector select{background:var(--soft);border:1px solid var(--line);border-radius:10px;min-width:0;max-width:75%;width:auto;margin:0;padding:8px 12px;font-size:14px}
+#ksInspector label:not(.ksMulti),#ksInspector .ksSlotRow>label{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:1}
+#ksInspector label:has(input[type=range]){display:grid;grid-template-columns:minmax(68px,auto) 1fr 54px}
+#ksInspector output{color:var(--active);font-variant-numeric:tabular-nums;text-align:right}
+#ksInspector input[type=range]{grid-row:1;grid-column:2}
+#ksInspector small{font-size:13px;color:var(--muted);line-height:1.5}
+#ksActions{margin:0;min-height:46px;color:var(--muted);font-size:13px}
+#ksActions:empty{display:none}
+#ksInspector .ksColor label{flex:0 1 auto}
+#ksProgress{position:fixed;bottom:20px;z-index:10;left:50%;transform:translateX(-50%);background:var(--strong);color:var(--on);border-radius:12px;padding:14px 20px;box-shadow:var(--fine)}
+@media(max-height:820px) and (min-width:986px){
+ #ksBody main{padding-block:10px}
+ #ksBoard{width:min(92%,max(620px,96vh))}
+ #ksBody .work{gap:10px}
+ .ksBoardWrap .viewport{padding-block:12px 19px}
+ #ksInspector .panel{padding-block:13px;gap:10px}
+ #ksRail .prof>button:first-child{height:38px}
+ #ksRail .sideLabel{margin-block:14px 8px}
+}
+@media(max-width:985px){
+ #ksRail.reveal{display:flex}
+ #ksShade{position:fixed;inset:0;background:#20130860;z-index:5}
+ #ksBody .ksTabs{width:auto}
+ #ksBody .headline{flex-wrap:wrap}
+ #ksBoard{padding:12px}
+ #ksMenu,#ksHideMenu{display:inline-flex}
+ .ksOnline{display:none}
+}
+@media(max-width:760px){
+ #ksBoard{width:98%}
+ #ksDisconnect span,#ksBell,#ksContext>svg{display:none}
+ #ksDisconnect{padding:0}
+ #ksName{white-space:normal;line-height:1.15;font-size:13px;max-height:3.45em}
+ #ksBody .ksTabs{width:100%;overflow:auto;gap:4px}
+ #ksBody .ksTabs button{flex:none;padding:9px;font-size:12px}
+ #ksInspector{grid-template-columns:1fr}
+ #ksInspector .panel{padding:14px}
+ #ksQuick .btn{min-height:34px}
+ #ksTools .btn{padding-inline:7px}
+ #ksTools .ksPalette{order:3;flex:1 0 100%}
+ #ksActions{flex-wrap:wrap}
+ #ksContext{flex-wrap:wrap;gap:4px}
+ #ksBoardAction button{width:106px;line-height:1.15}
+ #ksTools .btn svg{width:14px}
+ .ksShell:has(#ksRail) #consentUpdate{margin-inline:14px}
+}
+@media(max-width:450px){
+ #ksBody .ksTabs svg,#ksTools .btn svg{display:none}
+ #ksBody .ksTabs button{padding-inline:6px}
+ #ksTools #ksInk{margin-inline:0;width:24px;height:24px}
 }

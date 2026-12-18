@@ -12,7 +12,7 @@ Use a USB data cable, click Connect and allow access in Chrome or Edge. On the n
 
 For offline editing, select DrunkDeer editor. Click the Keyboard Studio logo to return home. Some screenshots below show the previous name.
 
-[Download for Windows](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.1/DrunkDeer-Studio-Setup-x64.exe) · [Руководство на русском](README.ru.md) · [Ask for help](https://github.com/bluntvicky/DrunkDeer-Studio/issues/new/choose)
+[Download for Windows](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.2/DrunkDeer-Studio-Setup-x64.exe) · [Руководство на русском](README.ru.md) · [Ask for help](https://github.com/bluntvicky/DrunkDeer-Studio/issues/new/choose)
 
 Studio is an independent fan project, unaffiliated with DrunkDeer. Choose Russian, English or [Simplified Chinese](README.zh-CN.md) under **Settings → Language**.
 
@@ -24,11 +24,11 @@ Back up your current settings in [Antler](https://drunkdeer-antler.com/drunk/ind
 
 ## Install Studio on Windows
 
-On Windows 10 or 11 x64, run the [installer](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.1/DrunkDeer-Studio-Setup-x64.exe). On **Additional options**, choose a desktop shortcut, a Start menu shortcut, both or neither. Both boxes start checked. Starting at sign-in is optional and off by default. You can install for your account without administrator rights.
+On Windows 10 or 11 x64, run the [installer](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.2/DrunkDeer-Studio-Setup-x64.exe). On **Additional options**, choose a desktop shortcut, a Start menu shortcut, both or neither. Both boxes start checked. Starting at sign-in is optional and off by default. You can install for your account without administrator rights.
 
 **Already using Studio?** Right-click its icon next to the clock, choose **Quit**, then run the installer in your existing folder. This lets you change your shortcuts and updates the uninstaller. An in-app update replaces the app itself and leaves your shortcuts alone.
 
-To try Studio without installing, extract the [portable ZIP](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.1/DrunkDeer-Studio-Portable-x64.zip) into a folder you own and open `DrunkDeer-Studio.exe`. Download from the project's releases page. The files don't have a Windows Authenticode certificate.
+To try Studio without installing, extract the [portable ZIP](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.2/DrunkDeer-Studio-Portable-x64.zip) into a folder you own and open `DrunkDeer-Studio.exe`. Download from the project's releases page. The files don't have a Windows Authenticode certificate.
 
 ### Choose what happens at sign-in
 
@@ -139,7 +139,7 @@ In **Game switching**, link the game executable to a saved profile and enable **
 
 Leave this option off to follow the foreground window as before. Restoring the previous profile and writing automatically to USB have separate switches. In the tray, **Pause profile switching** also ends the current measurement. You can start a new one after resuming. In game-only tests, switching away pauses measurement even when the profile stays active.
 
-**Diagnostics.** Choose a duration from 5 to 120 minutes and where to count key presses. Studio asks for consent each time. The all-apps option includes activity in other windows. Stop before typing passwords. A minimized browser may miss fast presses.
+**Diagnostics.** Select a key to see its current travel, peak travel and profile threshold. Choose where to measure and set a duration from 5 to 120 minutes. Studio asks for consent each time. The all-apps option includes activity in other windows. Stop before typing passwords. A minimized browser may miss fast presses.
 
 ## Update, back up or uninstall
 

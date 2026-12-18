@@ -1,7 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
- <rect x="2" y="2" width="60" height="60" rx="17" fill="#432b21"/>
- <rect x="8" y="9" width="48" height="42" rx="12" fill="#dd602f"/>
- <rect x="8" y="7" width="48" height="39" rx="12" fill="#ff864a"/>
- <path d="M22 16v21m20-21L27 26l15 11" fill="none" stroke="#432b21" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
- <path d="M24 55h16" stroke="#fff1d8" stroke-width="3" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+ <defs>
+  <linearGradient id="fur" x1="0" x2="0.28" y1="0" y2="1">
+   <stop stop-color="#ffad52"/>
+   <stop offset=".58" stop-color="#ff762b"/>
+   <stop offset="1" stop-color="#c34621"/>
+  </linearGradient>
+ </defs>
+ <path d="M7 29Q3 18 4 5Q4 1 8 3Q19 8 25 15Q32 13 39 15Q45 8 56 3Q60 1 60 5Q61 18 57 29L63 41Q63 43 60 44C44 48 41 61 32 61C23 61 20 48 4 44Q1 43 1 41Z" fill="#522b20"/>
+ <path d="M10 29Q7 20 7 6Q18 11 24 19Q32 16 40 19Q46 11 57 6Q57 20 54 29L60 41Q44 45 32 58Q20 45 4 41Z" fill="url(#fur)"/>
+ <path d="M11 13Q12 21 14 25L20 21ZM53 13Q52 21 50 25L44 21Z" fill="#723721"/>
+ <path d="M4 41L11 34Q25 37 32 51Q39 37 53 34L60 41C44 45 39 58 32 58S20 45 4 41" fill="#fff1d2"/>
+ <g fill="#402420">
+  <path d="M17 29Q25 29 26 37Q18 37 17 29M47 29Q39 29 38 37Q46 37 47 29"/>
+  <path d="M27 50Q26 47 32 47T37 50Q32 58 27 50"/>
+ </g>
 </svg>

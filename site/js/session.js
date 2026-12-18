@@ -10,7 +10,7 @@ import {zones} from './themes.js'
 let revision=0
 let app,windows=false,desktop=false,paused=false,game=-1,stage=-1,since=0,applied=-1,prior=null
 let busy=false,engine=false,live=null,result=null,refreshId,autoKey,config,lastTick=0
-let cards=[],liveView=false,suspended=false
+let cards=[],suspended=false
 const switcher=(id,active,text)=>'<button role="switch" class="toggle" aria-checked="'+!!active+'" id="'+id+'" aria-label="'+text+'"></button>'
 const btn=(id,fn)=>{if($(id))$(id).onclick=fn}
 const ruleName=/^[a-zA-Z0-9._ ()+\-]{1,104}\.exe$/i
@@ -48,8 +48,8 @@ export function initSession(api){
  app=api
  document.addEventListener('studio-theme',()=>{if(windows)check([]).catch(()=>{})})
  btn('watch',()=>live?.quick?endStats():startDepth())
- window.addEventListener('focus',()=>{if(live?.quick)monitor()})
- document.addEventListener('visibilitychange',()=>{if(live?.quick)monitor()})
+ window.addEventListener('focus',()=>{if(live)monitor()})
+ document.addEventListener('visibilitychange',()=>{if(live)monitor()})
  window.addEventListener('storage',e=>{
     if(autoKey&&(e.key===null||e.key===localStorage.fullKey(autoKey))){revision++;autoKey=null;loadRules()}
  })
@@ -76,14 +76,11 @@ async function tick(){
     const hold=windows&&config.enabled&&config.hold?(applied>=0?applied:stage):-1
     const state=await check(need?config.rules.map(g=>g.name):[],hold)
     if(rev!==revision||key!==autoKey||key!=='games.'+model.id)return
-    // Count only completed intervals whose two foreground samples agree.
+    // Commit peak travel only when both foreground samples belong to the same game.
     if(live?.scope==='games'){
        if(!state.paused&&game>=0&&state.index===game&&Date.now()-lastTick<2400){
-          for(const [id,r] of Object.entries(live.pending)){
-            const dst=result[id]
-            dst.sum+=r.sum;dst.n+=r.n;dst.max=Math.max(dst.max,r.max);dst.shallow+=r.shallow
-          }
-       }else{live.depth={};live.held={};live.ready={}}
+          for(const [id,depth] of Object.entries(live.pending))result[id]=Math.max(result[id]??0,depth)
+       }else live.depth={}
        live.pending={}
     }
     paused=state.paused;game=state.index;lastTick=Date.now();indicator()
@@ -188,7 +185,7 @@ export const activeGame=()=>!!(busy||game>=0&&Date.now()-lastTick<3000)
 export const isMeasuring=()=>!!live
 export async function pauseSensors(){
  suspended=true
- if(live){live.tracking=false;live.samples={};live.held={};live.ready={}}
+ if(live){live.tracking=false;live.samples={};live.depth={};live.pending={}}
  await device.stop()
 }
 export function resumeSensors(){suspended=false;monitor()}
@@ -266,7 +263,7 @@ function measure(){
  if(paused&&desktop)return message('Пауза','Снимите паузу в меню значка Studio.')
  const canGame=windows&&config.rules.length
  show('Разрешить замер датчиков?','sound',
- '<p>Пока идёт тест, Studio получает глубину нажатий по USB и считает число нажатий и среднюю глубину каждой клавиши. В фоне это может включать ввод в других окнах.</p>'+
+ '<p>Studio покажет текущий ход клавиш и запомнит наибольшую глубину за время теста. Фоновый замер охватывает ввод в других окнах.</p>'+
  '<label>Где измерять<select id="scope">'+(canGame?'<option value="games">Только игры из списка</option>':'')+'<option value="window">Только активное окно Studio</option><option value="all">Любые программы, включая фон</option></select></label>'+
  '<label>Продолжительность<select id="duration"><option value="5">5 минут</option><option value="15">15 минут</option><option value="30">30 минут</option><option value="60">1 час</option><option value="120">2 часа</option></select></label>'+
  '<p class="note smallnote">Текст и порядок нажатий не записываются. Итоги остаются в памяти окна до очистки, смены модели или закрытия. Новый замер заменит старый. В режиме игр Windows периодически сверяет активное окно со списком. При быстром переключении окон возможна погрешность. Остановить тест можно в любой момент.</p>'+
@@ -277,8 +274,8 @@ function measure(){
     if(!$('consent').checked||!device.info)return
     const scope=$('scope').value,duration=+$('duration').value*60000
     close()
-    result=Object.fromEntries(physical.map(i=>[i,{n:0,sum:0,max:0,shallow:0}]))
-    live={scope,tracking:false,end:Date.now()+duration,pending:{},depth:{},held:{},ready:{},timer:setTimeout(()=>endStats(),duration)}
+    result={}
+    live={scope,tracking:false,end:Date.now()+duration,pending:{},depth:{},timer:setTimeout(()=>endStats(),duration)}
     game=-1;lastTick=0
     $('meter').hidden=false
     live.draw=setInterval(()=>{if(!live)return;monitor();draw()},300)
@@ -290,26 +287,19 @@ function monitor(){
  if(!s)return
  if(!device.info||Date.now()>=s.end||device.info.turbo||paused&&desktop){endStats();return}
  const allowed=!busy&&!suspended&&(s.scope==='all'||s.scope==='window'&&document.hasFocus()&&!document.hidden||s.scope==='games'&&game>=0&&Date.now()-lastTick<2400)
- if(!allowed&&s.tracking){s.tracking=false;device.stop();s.depth={};s.held={};s.ready={};s.samples={};if(s.quick)drawDepth(s)}
+ if(!allowed&&s.tracking){s.tracking=false;device.stop();s.depth={};s.pending={};s.samples={};if(s.quick)drawDepth(s)}
  if(!allowed||s.tracking||inUse())return
  s.tracking=true
  device.track(values=>{
    if(!live||s!==live||!s.tracking)return
-   if(Date.now()>s.end||s.scope==='games'&&(game<0||Date.now()-lastTick>2400)||s.scope==='window'&&!document.hasFocus()){monitor();return}
+   if(Date.now()>s.end||s.scope==='games'&&(game<0||Date.now()-lastTick>2400)||s.scope==='window'&&(!document.hasFocus()||document.hidden)){monitor();return}
    if(s.quick){drawDepth(s,values);return}
+   const peaks=s.scope==='games'?s.pending:result
    for(const i of physical){
-      const v=values[i]
-      s.depth[i]=v
-      if(v<.13){
-        s.ready[i]=true
-        if(s.held[i]){
-           const r=s.scope==='games'?(s.pending[i]??={n:0,sum:0,max:0,shallow:0}):result[i]
-           const peak=s.held[i]
-           r.sum+=peak;r.n++;r.max=Math.max(r.max,peak)
-           if(peak<app.get().keys_array[i].action_point)r.shallow++
-           s.held[i]=0
-        }
-      }else if(v>=.2&&s.ready[i])s.held[i]=Math.max(s.held[i]||0,v)
+     const depth=values[i]
+     if(!Number.isFinite(depth)||depth<0||depth>2){delete s.depth[i];continue}
+     s.depth[i]=depth
+     peaks[i]=Math.max(peaks[i]??0,depth)
    }
  },err=>{endStats();toast(err)})
 }
@@ -317,31 +307,31 @@ window.addEventListener('blur',()=>{if(live?.scope==='window')monitor()})
 function draw(){
  if(live)$('meter').textContent=(live.tracking?'● Замер ':'Пауза ')+elapsed()
  if(live?.quick){drawDepth(live);return}
- if(document.body.dataset.view!=='stats'||!$('sumCount'))return
- let total=0,peak=0,shallow=0,max=1
- if(result)for(const r of Object.values(result)){total+=r.n;peak=Math.max(peak,r.max);shallow+=r.shallow;max=Math.max(max,r.n)}
- $('sumCount').textContent=total;$('maxDepth').textContent=peak.toFixed(2).replace('.',',')+' мм';$('shortCount').textContent=shallow
+ if(document.body.dataset.view!=='stats'||!$('travelNow'))return
  $('measureInfo').textContent=live?(live.tracking?'Идёт замер · ':'Ожидание · ')+elapsed():result?'Замер завершён':'Сбор выключен'
+ const value=d=>d==null?'—':mm(d)+' мм'
  for(const k of cards){
-   const id=+k.dataset.id,n=result?.[id]?.n||0,d=live?.depth[id]||0
-   k.style.setProperty('--heat',Math.round((liveView?Math.min(1,d/2):Math.sqrt(n/max))*100)+'%')
-   k.querySelector('small').textContent=liveView?mm(d):String(n)
-   k.title=label(id)+' · '+n+' нажатий · пик '+mm(result?.[id]?.max||0)+' мм'
+   const id=+k.dataset.id,d=live?.tracking?live.depth[id]:null
+   k.style.setProperty('--travel',Math.round((d??0)*50)+'%')
+   const cell=k.querySelector('small'),next=d==null?'':mm(d)
+   if(cell.textContent!==next)cell.textContent=next
+   k.title=label(id)+' · '+value(d)
  }
- const id=app.selection()[0],r=result?.[id]
- $('keySummary').textContent=id==null?'Выберите клавишу':label(id)+' · '+(r?.n||0)+' нажатий · средний пик '+mm(r?.n?r.sum/r.n:0)+' мм'
+ const id=app.selection()[0]
+ $('keySummary').textContent=id==null?'Выберите клавишу':label(id)
+ $('travelNow').textContent=value(live?.tracking?live.depth[id]:null)
+ $('maxDepth').textContent=value(result?.[id])
+ $('travelThreshold').textContent=value(id==null?null:app.get().keys_array[id].action_point)
+ $('clearStats').disabled=!result
 }
 export function statsPanel(buttons){
  cards=buttons
  $('aux').innerHTML=icon(live?'x':'sound')+(live?'Остановить':'Начать замер')
  btn('aux',live?()=>endStats():measure)
- $('tool').innerHTML='<select id="displayMode" aria-label="Режим диагностики"><option value="heat">Тепловая карта</option><option value="live">Ход в мм</option></select>'
- $('displayMode').value=liveView?'live':'heat'
- $('displayMode').onchange=e=>{liveView=e.target.value==='live';draw()}
- $('editor').innerHTML='<div class="twocol"><section class="panel card"><div class="title">'+icon('sound')+'<h2 id="measureInfo"></h2><div class="spacer"></div><button class="textLink" id="clearStats">Очистить</button></div><div class="readings"><div>Нажатия<strong id="sumCount"></strong></div><div>Пик<strong id="maxDepth"></strong></div><div>Ниже порога<strong id="shortCount"></strong></div></div></section><section class="panel card"><div class="title">'+icon('eye')+'<h2>Монитор датчиков</h2></div><p id="keySummary"></p><p class="hint">Считаются полные нажатия от 0,2 мм с отпусканием. Короткий ход не обязательно означает ошибку. В фоне браузер может пропускать быстрые нажатия.</p></section></div>'
+ $('tool').innerHTML='<span>'+icon('sound')+'Ход в мм</span>'
+ $('editor').innerHTML='<div class="twocol"><section class="panel card"><div class="title">'+icon('sound')+'<h2 id="measureInfo"></h2><div class="spacer"></div><button class="textLink" id="clearStats">Очистить</button></div><div class="readings"><div>Текущий ход<strong id="travelNow"></strong></div><div>Пик<strong id="maxDepth"></strong></div><div>Порог профиля<strong id="travelThreshold"></strong></div></div></section><section class="panel card"><div class="title">'+icon('eye')+'<h2>Монитор датчиков</h2><div class="spacer"></div><strong id="keySummary"></strong></div><p class="hint">Выбери клавишу на схеме и нажми её на клавиатуре. После остановки останется только максимальная глубина каждой клавиши.</p></section></div>'
  btn('clearStats',()=>{endStats(true);app.render()});draw()
 }
-
 
 function toolsPanel(){
  show('Инструменты профиля','layers','<div class="toolList">'+

@@ -13,13 +13,13 @@
 #autoDot{width:7px;height:7px;border-radius:50%;background:var(--stroke);margin-left:auto}
 #autoDot.on{background:#60ae70}
 #meter{color:var(--active);background:var(--peach);border-radius:8px;padding:8px 12px;font-size:13px}
-#tabs,.title,.paintLine,.swatches,.scenes,.formline,.lightRange,.mapBar,.readings,.ruleEntry,.finish,.rolepalette,.pickGroup,.devices button,.toolList button{display:flex;align-items:center}
-#tabs{gap:4px}
-#tabs button{border-radius:11px;gap:7px;color:var(--muted);padding:11px clamp(8px,.86vw,15px);font-size:clamp(13px,1vw,16px);font-weight:550;letter-spacing:-.02em}
-#tabs svg{width:18px;height:18px}
-#tabs button:hover{background:var(--soft)}
-#tabs button[aria-pressed=true]{color:var(--active);background:var(--peach);font-weight:670;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 15%,transparent)}
-#tabs button[aria-pressed=true] svg{stroke-width:2.1}
+:is(#tabs,.ksTabs),.title,.paintLine,.swatches,.scenes,.formline,.lightRange,.mapBar,.readings,.ruleEntry,.finish,.rolepalette,.pickGroup,.devices button,.toolList button{display:flex;align-items:center}
+:is(#tabs,.ksTabs){gap:4px}
+:is(#tabs,.ksTabs) button{border-radius:11px;gap:7px;color:var(--muted);padding:11px clamp(8px,.86vw,15px);font-size:clamp(13px,1vw,16px);font-weight:550;letter-spacing:-.02em}
+:is(#tabs,.ksTabs) svg{width:18px;height:18px}
+:is(#tabs,.ksTabs) button:hover{background:var(--soft)}
+:is(#tabs,.ksTabs) button[aria-pressed=true]{color:var(--active);background:var(--peach);font-weight:670;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 15%,transparent)}
+:is(#tabs,.ksTabs) button[aria-pressed=true] svg{stroke-width:2.1}
 #userGroups{margin-right:auto}
 #tool span,#tool button,#userGroups button,.textLink{border-radius:9px;font-size:13px;padding:6px 9px;color:var(--muted);gap:7px;display:inline-flex;align-items:center}
 #tool svg,#userGroups svg,.textLink svg{width:16px;height:16px}
@@ -73,25 +73,25 @@
 .key.tallEnter:after{top:-5.14cqw}
 .key.tallEnter span{transform:translateY(-2cqw)}
 .keyboard.personal{background:linear-gradient(180deg,#ffffff1e,transparent 58%),var(--case);--rim:color-mix(in srgb,var(--case),black 10%);--lip:color-mix(in srgb,var(--case),black 20%);--well:color-mix(in srgb,var(--case),black 42%)}
-:is(#keyboard,#rgbBoard).glow{--well:#19161b;box-shadow:inset 0 2px 2px #ffffff38,0 0 0 1px var(--rim),0 5px 0 var(--lip),0 12px 19px -5px #39231669}
-:is(#keyboard,#rgbBoard).glow .key{
+:is(#keyboard,#rgbBoard,#ksBoard).glow{--well:#19161b;box-shadow:inset 0 2px 2px #ffffff38,0 0 0 1px var(--rim),0 5px 0 var(--lip),0 12px 19px -5px #39231669}
+:is(#keyboard,#rgbBoard,#ksBoard).glow .key{
  --lit:color-mix(in srgb,var(--led) var(--power),#43383c);
  --face:color-mix(in srgb,var(--lit) 45%,#fff5e9);
  --slope:color-mix(in srgb,var(--lit) 80%,#fdf1dd);
  --front:color-mix(in srgb,var(--lit) 86%,#372623);
  --print:#291c1c
 }
-.dark :is(#keyboard,#rgbBoard).glow .key{
+.dark :is(#keyboard,#rgbBoard,#ksBoard).glow .key{
  --face:color-mix(in srgb,var(--lit) 27%,#423633);--slope:color-mix(in srgb,var(--lit) 20%,#241c1c);
  --front:color-mix(in srgb,var(--lit) 82%,#2d2424);--print:color-mix(in srgb,var(--lit) 60%,#fff)
 }
-:is(#keyboard,#rgbBoard).glow .key:before{box-shadow:inset 0 -.19cqw .25cqw var(--lit),0 0 .58cqw .06cqw var(--lit)}
-:is(#keyboard,#rgbBoard).glow .key[aria-pressed=true]:after{outline:.21cqw solid var(--print);outline-offset:-.28cqw}
-:is(#keyboard,#rgbBoard).glow .key:hover:after{box-shadow:inset 0 0 0 .25cqw #fff}
+:is(#keyboard,#rgbBoard,#ksBoard).glow .key:before{box-shadow:inset 0 -.19cqw .25cqw var(--lit),0 0 .58cqw .06cqw var(--lit)}
+:is(#keyboard,#rgbBoard,#ksBoard).glow .key[aria-pressed=true]:after{outline:.21cqw solid var(--print);outline-offset:-.28cqw}
+:is(#keyboard,#rgbBoard,#ksBoard).glow .key:hover:after{box-shadow:inset 0 0 0 .25cqw #fff}
 #keyboard.mapping .key small:not(:empty),[data-view=stats] #keyboard .key small{display:block;font:600 1.1cqw Onest,sans-serif;position:absolute;bottom:.86cqw;max-width:80%;text-overflow:ellipsis;overflow:hidden}
-#keyboard.mapping .key:has(small:not(:empty)) span,[data-view=stats] #keyboard .key span{top:-.97cqw}
+#keyboard.mapping .key:has(small:not(:empty)) span,[data-view=stats] #keyboard .key:has(small:not(:empty)) span{top:-.97cqw}
 #keyboard.mapping .changed small{color:var(--active);text-decoration:underline}
-body[data-view=stats] #keyboard .key{--front:color-mix(in srgb,#ae3a1c var(--heat),#af9785);--face:color-mix(in srgb,#ff7032 var(--heat),#fffcf3);--slope:color-mix(in srgb,#ff6131 var(--heat),#ddd1bd);--print:#321e0c}
+body[data-view=stats] #keyboard .key{--front:color-mix(in srgb,#ae3a1c var(--travel),#af9785);--face:color-mix(in srgb,#ff7032 var(--travel),#fffcf3);--slope:color-mix(in srgb,#ff6131 var(--travel),#ddd1bd);--print:#321e0c}
 body[data-view=stats] #keyboard .key[aria-pressed=true]:after{outline:2px solid var(--active);outline-offset:-2px}
 .readings{justify-content:space-between;margin-top:24px;color:var(--muted);font-size:12px;gap:10px}
 .readings strong{font-size:23px;color:var(--text);display:block;margin-top:6px;letter-spacing:-.04em}
@@ -111,12 +111,12 @@ body[data-view=stats] #keyboard .key[aria-pressed=true]:after{outline:2px solid 
 #changes table{margin-top:14px}
 [data-view=stats] .actions{display:none}
 @media(min-width:986px){#custom{flex-shrink:0}aside{height:calc(100vh - var(--header));bottom:auto}.scene{min-height:35px}.utilities button{font-size:clamp(12px,.94vw,14px)}.files{margin-block:8px}}
-@media(max-width:1400px){#tabs button{padding-inline:9px;font-size:13px;gap:6px}.sceneBtn span{font-size:10px}.headline .btn{font-size:13px;padding:0 14px}.utilities{margin-bottom:5px}}
-@media(max-width:1270px){#tabs button i{display:none}#tabs button{padding:10px}.title .include{display:none}.sceneBtn span{display:none}.readings strong{font-size:19px}.lightRange{grid-template-columns:61px 1fr 17px}}
-@media(max-width:1100px){.pills{gap:4px}.headline{gap:8px}#tabs button{font-size:12px;padding:10px 7px}#tabs{gap:1px}.headline .btn{font-size:12px}.utilities button{gap:5px}.paintChip{width:20px;height:20px}.pills button{padding:0 8px}#userGroups button span{display:none}.headline .btn i{display:none}#device{font-size:14px}#status{font-size:12px;margin-left:4px}}
-@media(max-width:985px){.headline{flex-wrap:wrap}#mobileProfile{order:-2}#tabs{order:2;width:100%;overflow:auto;scrollbar-width:thin}#tabs button{font-size:13px;flex:auto;padding-inline:12px}.utilities{margin-bottom:10px}#device i:last-child{display:inline-flex}.scene{min-height:100px}.top .rule{display:none}}
+@media(max-width:1400px){:is(#tabs,.ksTabs) button{padding-inline:9px;font-size:13px;gap:6px}.sceneBtn span{font-size:10px}.headline .btn{font-size:13px;padding:0 14px}.utilities{margin-bottom:5px}}
+@media(max-width:1270px){:is(#tabs,.ksTabs) button i{display:none}:is(#tabs,.ksTabs) button{padding:10px}.title .include{display:none}.sceneBtn span{display:none}.readings strong{font-size:19px}.lightRange{grid-template-columns:61px 1fr 17px}}
+@media(max-width:1100px){.pills{gap:4px}.headline{gap:8px}:is(#tabs,.ksTabs) button{font-size:12px;padding:10px 7px}:is(#tabs,.ksTabs){gap:1px}.headline .btn{font-size:12px}.utilities button{gap:5px}.paintChip{width:20px;height:20px}.pills button{padding:0 8px}#userGroups button span{display:none}.headline .btn i{display:none}#device{font-size:14px}#status{font-size:12px;margin-left:4px}}
+@media(max-width:985px){.headline{flex-wrap:wrap}#mobileProfile{order:-2}:is(#tabs,.ksTabs){order:2;width:100%;overflow:auto;scrollbar-width:thin}:is(#tabs,.ksTabs) button{font-size:13px;flex:auto;padding-inline:12px}.utilities{margin-bottom:10px}#device i:last-child{display:inline-flex}.scene{min-height:100px}.top .rule{display:none}}
 @media(max-width:815px){.twocol{grid-template-columns:1fr}.sceneBtn span{display:block}#meter{position:fixed;right:13px;bottom:15px;z-index:5;box-shadow:0 1px 8px #0001}.top .device{gap:4px;font-size:13px}#device{margin-left:2px}.mapBar{flex-wrap:wrap}}
-@media(max-width:750px){#tabs button{font-size:12px}.groups{flex-wrap:wrap}#tool,#userGroups{margin:0}#groups{flex:1 1 90%}#smart{width:auto}.sceneBtn span{display:none}.scenes{gap:6px}.paintLine{gap:6px}.title{gap:6px}.formline select{max-width:65%}.rolepalette i{width:9px}.devices button{padding:9px;gap:6px;font-size:13px}.devices svg{width:17px}.finish span{display:none}.finish div{margin-left:auto}.readings strong{font-size:17px}.ruleEntry{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 42px}.ruleEntry .mini{font-size:10px;padding:6px 2px}.headline .btn{min-height:35px}#smart{font-size:11px}.swatches{gap:9px}.pills button{padding-inline:7px}}
+@media(max-width:750px){:is(#tabs,.ksTabs) button{font-size:12px}.groups{flex-wrap:wrap}#tool,#userGroups{margin:0}#groups{flex:1 1 90%}#smart{width:auto}.sceneBtn span{display:none}.scenes{gap:6px}.paintLine{gap:6px}.title{gap:6px}.formline select{max-width:65%}.rolepalette i{width:9px}.devices button{padding:9px;gap:6px;font-size:13px}.devices svg{width:17px}.finish span{display:none}.finish div{margin-left:auto}.readings strong{font-size:17px}.ruleEntry{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 42px}.ruleEntry .mini{font-size:10px;padding:6px 2px}.headline .btn{min-height:35px}#smart{font-size:11px}.swatches{gap:9px}.pills button{padding-inline:7px}}
 
 
 #groups{flex-wrap:wrap}

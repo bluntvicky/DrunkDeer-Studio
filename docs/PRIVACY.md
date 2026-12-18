@@ -28,7 +28,7 @@ Windows сообщает локальной странице пары USB-код
 
 Монитор хода и фоновая диагностика получают данные о глубине нажатия по USB. Для каждого сеанса нужно твоё согласие. Монитор хода работает до пяти минут, при потере фокуса ставится на паузу и очищает показания после остановки.
 
-Фоновый тест длится от 5 до 120 минут. В памяти окна остаются сводные показатели. Studio не устанавливает системный перехватчик клавиатуры и не сохраняет текст или последовательность нажатий. Если выбраны все программы, в статистику попадут и нажатия в других окнах. **Перед вводом пароля останови тест.**
+Фоновый тест длится от 5 до 120 минут. После остановки в памяти окна остаётся только максимальная глубина каждой клавиши. Studio не устанавливает системный перехватчик клавиатуры и не сохраняет текст или последовательность нажатий. Если выбраны все программы, замер охватит ввод в других окнах. **Перед вводом пароля останови тест.**
 
 ## Как Studio узнаёт, что я запустил игру?
 
@@ -55,7 +55,7 @@ Studio works without an account. There is no developer telemetry.
 
 **What happens if I lose the connection?** Live mode keeps a recovery copy in browser storage with the original profile, selected sections, device model code and firmware version. Saving, successfully restoring or explicitly dismissing recovery removes it. Unsaved edits are lost when you close the editor.
 
-**When does Studio see key presses?** Travel monitoring and diagnostics read per-key depth over USB with permission for each session. The five-minute monitor pauses when the window loses focus and clears readings when stopped. Timed tests run for 5–120 minutes. Summaries stay in window memory. Studio does not install system keyboard hooks or store typed text or keystroke sequences. The all-apps option counts presses in other windows. Stop before typing passwords.
+**When does Studio see key presses?** Travel monitoring and diagnostics read per-key depth over USB with permission for each session. The five-minute monitor pauses when the window loses focus and clears readings when stopped. Timed tests run for 5–120 minutes. Only the peak travel per key stays in window memory. Studio does not install system keyboard hooks or store typed text or keystroke sequences. The all-apps option includes travel from other windows. Stop before typing passwords.
 
 **How does Studio find a game?** Game switching and game-specific tests compare the foreground executable name with your rules and return the matching rule number to the editor. Fast window changes can be missed. If you enable **Keep the profile until the game closes**, Studio checks running processes in the current Windows session after focus changes. It returns only whether the selected game is still running. Process lists and paths are never stored or sent to the editor. Game-only tests still follow the foreground window. To bring back an open editor, Studio looks for its window by checking Chromium window titles locally. Titles are neither saved nor sent.
 

@@ -143,7 +143,23 @@ def run(browser):
     expect(p.locator('#ksEffect option')).to_have_count(15)
     assert p.input_value('#ksBase') == '#123456'
     assert not p.evaluate("fake.writes.length")
-    p.select_option('#ksEffect','custom')
+    expect(p.locator('#ksPresets button')).to_have_count(5)
+    expect(p.locator('#ksBoard .key span')).to_have_count(87)
+    assert p.locator('#ksBoard .key span').evaluate_all(
+        'spans => spans.every(s=>s.scrollWidth<=s.clientWidth+1)')
+    p.click('#ksMode')
+    assert p.evaluate("document.documentElement.classList.contains('dark')")
+    p.click('#ksMode')
+    p.locator('#ksPresets button').filter(has_text='MOBA').click()
+    expect(p.locator('#ksEffect')).to_have_value('custom')
+    for key in ['Q', 'W', 'E', 'R', 'D', 'F', '1', 'Z', 'X', 'C', 'Space']:
+        color = '#9d4cff' if key in ['Q', 'W', 'E', 'R', 'D', 'F'] else '#ffd037'
+        assert p.locator(f'[data-shown="{key}"]').first.get_attribute('title').endswith(color)
+    p.click('#ksDrop')
+    p.click('[data-shown="D"]')
+    expect(p.locator('#ksInk')).to_have_value('#9d4cff')
+    p.locator('#ksPresets button').first.click()
+    assert not p.evaluate('fake.writes.length')
     expect(p.locator('#ksSlot option')).to_have_count(5)
     assert not p.locator('#ksLevel').count()
     p.select_option('#ksEffect','static')

@@ -1,6 +1,6 @@
 # Keyboard Studio
 
-[**Попробовать 5.0 Beta 1 для Windows**](https://github.com/bluntvicky/DrunkDeer-Studio/releases/tag/v5.0.0-beta.1) · [Стабильная версия 4.1 для DrunkDeer](https://github.com/bluntvicky/DrunkDeer-Studio/releases/tag/v4.1.0)
+[**Попробовать 5.0 Beta 2 для Windows**](https://github.com/bluntvicky/DrunkDeer-Studio/releases/tag/v5.0.0-beta.2) · [Стабильная версия 4.1 для DrunkDeer](https://github.com/bluntvicky/DrunkDeer-Studio/releases/tag/v4.1.0)
 
 [Русский](docs/README.ru.md) · [English](docs/README.en.md) · [简体中文](docs/README.zh-CN.md)
 
@@ -24,11 +24,13 @@
 
 У других ревизий могут отличаться адреса клавиш, память и команды. Если Studio не смогла проверить устройство, выбери **«Добавить модель»**. Можно посмотреть сведения USB и скопировать их в заявку. Для проверки обычных клавиш без подключения нажми «Проверить клавиши».
 
+В редакторе Dark Project, ZET и ARDOR выбери сцену слева. Попробуй «Северное сияние» для плавного перехода цветов или MOBA, чтобы выделить игровые клавиши. Под схемой есть кисть, ластик и пипетка. На CIDOO список эффектов зависит от прошивки.
+
 ![Редактор подсветки Dark Project ALU87B в тёмной теме, пример на имитаторе](docs/screenshots/ru/dark-project.png)
 
 ## Как попробовать бету
 
-1. Сохрани текущие настройки клавиатуры в фирменной программе, затем закрой её. Для теста удобно распаковать [Portable ZIP](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.1/DrunkDeer-Studio-Portable-x64.zip) в отдельную папку. Закрой предыдущую Studio через значок у часов.
+1. Сохрани текущие настройки клавиатуры в фирменной программе, затем закрой её. Для теста удобно распаковать [Portable ZIP](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.2/DrunkDeer-Studio-Portable-x64.zip) в отдельную папку. Закрой предыдущую Studio через значок у часов.
 2. Запусти `DrunkDeer-Studio.exe`. Имя файла и адрес репозитория сохранились для совместимости с обновлениями. Для работы в браузере открой [локальную страницу](http://127.0.0.1:17876/), пока Studio запущена.
 3. Подключи клавиатуру кабелем. Нажми **«Подключить»** и разреши доступ. Studio попробует сама открывать единственную разрешённую клавиатуру при следующих запусках. Это можно отключить в настройках.
 4. Сверь модель и расположение клавиш. На новых устройствах изменения видны сначала на схеме. **«Сохранить сцену»** оставит рисунок на этом компьютере. **«Сохранить на клавиатуре»** заменит настройку устройства.
@@ -40,7 +42,7 @@
 
 ## English
 
-Keyboard Studio is an independent fan project for Windows and the local web. [Beta 1](https://github.com/bluntvicky/DrunkDeer-Studio/releases/tag/v5.0.0-beta.1) adds experimental support for selected ZET, ARDOR, CIDOO and Dark Project devices alongside DrunkDeer. The new adapters have been tested with simulated devices. Back up your settings before writing to hardware. [Read the guide](docs/README.en.md).
+Keyboard Studio is an independent fan project for Windows and the local web. [Beta 2](https://github.com/bluntvicky/DrunkDeer-Studio/releases/tag/v5.0.0-beta.2) adds experimental support for selected ZET, ARDOR, CIDOO and Dark Project devices alongside DrunkDeer. The new adapters have been tested with simulated devices. Back up your settings before writing to hardware. [Read the guide](docs/README.en.md).
 
 <details>
 <summary>Для разработчиков · Устройство проекта, сборка и тесты</summary>
@@ -67,7 +69,7 @@ cargo build --release --locked
 Для работы с интерфейсом запусти `python tools/server.py` из корня проекта. Подойдёт Python 3.8 или новее. Если Studio уже запущена, предварительно закрой её, чтобы освободить порт. В приложении для Windows интерфейс встроен в программу. Доступны параметры запуска `--web` и `--no-browser`.
 
 - Для проверки готовой сборки закрой Studio и выполни `python tools/smoke.py target/release/DrunkDeer-Studio.exe`.
-- Для проверки интерфейса запусти сервер, установи Playwright для Python и Chromium. Выполни `python tests/help.py` и `python tests/desktop.py`. Второй тест имитирует подключение клавиатуры и переключение между окнами.
+- Для проверки интерфейса запусти сервер, установи Playwright для Python и Chromium. Выполни `python tests/desktop.py` и `python tests/diagnostics.py` для проверки профилей и датчиков A75. Команда `python tests/boards.py` проверит редактор новых устройств. Тесты работают на имитаторах USB.
 
 [Как выпустить обновление](docs/PUBLISH.md) · [Компоненты / Credits](site/NOTICES.txt) · [Onest](site/fonts/Onest-LICENSE.txt)
 
