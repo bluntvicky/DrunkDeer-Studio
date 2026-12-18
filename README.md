@@ -1,6 +1,6 @@
 # Keyboard Studio
 
-[**Попробовать 5.0 Beta 2 для Windows**](https://github.com/bluntvicky/DrunkDeer-Studio/releases/tag/v5.0.0-beta.2) · [Стабильная версия 4.1 для DrunkDeer](https://github.com/bluntvicky/DrunkDeer-Studio/releases/tag/v4.1.0)
+[**Попробовать 5.0 Beta 3 для Windows**](https://github.com/bluntvicky/DrunkDeer-Studio/releases/tag/v5.0.0-beta.3) · [Стабильная версия 4.1 для DrunkDeer](https://github.com/bluntvicky/DrunkDeer-Studio/releases/tag/v4.1.0)
 
 [Русский](docs/README.ru.md) · [English](docs/README.en.md) · [简体中文](docs/README.zh-CN.md)
 
@@ -30,7 +30,7 @@
 
 ## Как попробовать бету
 
-1. Сохрани текущие настройки клавиатуры в фирменной программе, затем закрой её. Для теста удобно распаковать [Portable ZIP](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.2/DrunkDeer-Studio-Portable-x64.zip) в отдельную папку. Закрой предыдущую Studio через значок у часов.
+1. Сохрани текущие настройки клавиатуры в фирменной программе, затем закрой её. Для теста удобно распаковать [Portable ZIP](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.3/DrunkDeer-Studio-Portable-x64.zip) в отдельную папку. Закрой предыдущую Studio через значок у часов.
 2. Запусти `DrunkDeer-Studio.exe`. Имя файла и адрес репозитория сохранились для совместимости с обновлениями. Для работы в браузере открой [локальную страницу](http://127.0.0.1:17876/), пока Studio запущена.
 3. Подключи клавиатуру кабелем. Нажми **«Подключить»** и разреши доступ. Studio попробует сама открывать единственную разрешённую клавиатуру при следующих запусках. Это можно отключить в настройках.
 4. Сверь модель и расположение клавиш. На новых устройствах изменения видны сначала на схеме. **«Сохранить сцену»** оставит рисунок на этом компьютере. **«Сохранить на клавиатуре»** заменит настройку устройства.
@@ -42,7 +42,7 @@
 
 ## English
 
-Keyboard Studio is an independent fan project for Windows and the local web. [Beta 2](https://github.com/bluntvicky/DrunkDeer-Studio/releases/tag/v5.0.0-beta.2) adds experimental support for selected ZET, ARDOR, CIDOO and Dark Project devices alongside DrunkDeer. The new adapters have been tested with simulated devices. Back up your settings before writing to hardware. [Read the guide](docs/README.en.md).
+Keyboard Studio is an independent fan project for Windows and the local web. [Beta 3](https://github.com/bluntvicky/DrunkDeer-Studio/releases/tag/v5.0.0-beta.3) adds experimental support for selected ZET, ARDOR, CIDOO and Dark Project devices alongside DrunkDeer. The new adapters have been tested with simulated devices. Back up your settings before writing to hardware. [Read the guide](docs/README.en.md).
 
 <details>
 <summary>Для разработчиков · Устройство проекта, сборка и тесты</summary>
