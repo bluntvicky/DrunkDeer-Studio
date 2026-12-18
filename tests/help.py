@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright, expect
 
 
 def check_help(page):
-    page.goto("http://127.0.0.1:17876/")
+    page.goto("http://127.0.0.1:17876/?editor=drunkdeer")
     find = page.locator
     card = find("#settingHelp")
     page.click("#noCheck")

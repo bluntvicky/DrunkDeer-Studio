@@ -50,7 +50,8 @@ def package(binary, signing_key):
         z.write(OUT/APP, APP)
         for f in ["README.md", "LICENSE", "SECURITY.md", "site/NOTICES.txt", "site/fonts/Onest-LICENSE.txt",
                   "docs/README.ru.md", "docs/README.en.md", "docs/README.zh-CN.md",
-                  "docs/PRIVACY.md", "docs/PUBLISH.md"]:
+                  "docs/PRIVACY.md", "docs/PUBLISH.md", "docs/ZET-ARDOR.md",
+                  "docs/CIDOO.md", "docs/DARK-PROJECT.md", "docs/RELEASE.md"]:
             z.write(ROOT/f, f)
         for language in ("ru", "en", "zh-CN"):
             screenshots = ROOT / "docs/screenshots" / language

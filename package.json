@@ -1,9 +1,9 @@
 {
-  "name": "drunkdeer-studio",
-  "description": "Тесты клавиш, подсветки и профилей DrunkDeer Studio",
+  "name": "keyboard-studio",
+  "description": "Тесты клавиш, подсветки и профилей Keyboard Studio",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/protocol.mjs"
+    "test": "node --test tests/protocol.mjs tests/devices.mjs tests/zet.mjs tests/darkproject.mjs"
   }
 }

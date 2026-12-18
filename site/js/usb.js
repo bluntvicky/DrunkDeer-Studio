@@ -1,3 +1,4 @@
+import {storage as localStorage} from './storage.js'
 import {supportsRead,readFromDevice,hexRGB} from './readback.js'
 import {$,toast,message,modal} from './ui.js'
 import {codec,filters,legacyPairs} from './protocol.js'
@@ -78,7 +79,7 @@ async function takeLock(){
  })
 }
 function releaseLock(){unlock?.();unlock=null}
-const known=d=>filters.some(f=>f.vendorId===d.vendorId&&f.productId===d.productId)
+const known=d=>filters.some(f=>f.vendorId===d.vendorId&&f.productId===d.productId&&d.collections?.some(c=>c.usagePage===f.usagePage&&c.usage===f.usage))
 export async function connect(boot,auto){
  if(choosing||reading||writing||auto&&(hid||modal.open))return
  if(hid){await disconnect();return}
@@ -102,7 +103,7 @@ export async function connect(boot,auto){
    if(!auto&&e.name!=='NotFoundError')message('Не удалось подключиться',e.name==='Error'?e.message:'Закройте другие конфигураторы и проверьте USB-кабель.')
  }finally{choosing=false;display()}
 }
-export function autoConnect(boot){
+export function autoConnect(boot,skipFirst=false){
  const api=navigator.hid
  if(!api?.getDevices)return
  async function detect(){
@@ -112,7 +113,7 @@ export function autoConnect(boot){
    }catch{}
  }
  api.addEventListener('connect',detect)
- detect()
+ if(!skipFirst)detect()
 }
 navigator.hid?.addEventListener('disconnect',e=>{if(e.device===hid){disconnect();toast('Клавиатура отключена')}})
 function track(onFrame,onError){

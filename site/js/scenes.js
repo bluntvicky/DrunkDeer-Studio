@@ -1,3 +1,4 @@
+import {storage as localStorage} from './storage.js'
 import {model} from './keyboard.js'
 import {copy,safeSave} from './ui.js'
 import {optionsFor,readOptions} from './profile.js'

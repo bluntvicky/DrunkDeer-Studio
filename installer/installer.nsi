@@ -7,9 +7,9 @@ Unicode True
 !define RUNKEY "Software\Microsoft\Windows\CurrentVersion\Run"
 !define EXE "$INSTDIR\DrunkDeer-Studio.exe"
 !define STARTUP '"${EXE}" --autostart'
-Name "DrunkDeer Studio"
+Name "Keyboard Studio"
 OutFile "..\dist\DrunkDeer-Studio-Setup-x64.exe"
-InstallDir "$LOCALAPPDATA\Programs\DrunkDeer Studio"
+InstallDir "$LOCALAPPDATA\Programs\Keyboard Studio"
 InstallDirRegKey HKCU "${APPKEY}" "InstallLocation"
 RequestExecutionLevel user
 Icon "..\assets\studio.ico"
@@ -93,7 +93,7 @@ Function .onInit
       ${GetFileName} "$0" $1
       ${If} $1 == "DrunkDeer-Studio.exe"
         ${GetParent} "$0" $OldLocation
-        ${If} $INSTDIR == "$LOCALAPPDATA\Programs\DrunkDeer Studio"
+        ${If} $INSTDIR == "$LOCALAPPDATA\Programs\Keyboard Studio"
           StrCpy $INSTDIR $OldLocation
         ${EndIf}
       ${EndIf}
@@ -198,15 +198,21 @@ Section
   SetOutPath "$INSTDIR"
   File "..\dist\DrunkDeer-Studio.exe"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
-  ${If} $DesktopOption == 1
-    CreateShortcut "$DESKTOP\DrunkDeer Studio.lnk" "${EXE}"
-  ${ElseIf} $OldDesktop == 1
+  ${If} $OldDesktop == 1
     Delete "$DESKTOP\DrunkDeer Studio.lnk"
   ${EndIf}
-  ${If} $MenuOption == 1
-    CreateShortcut "$SMPROGRAMS\DrunkDeer Studio.lnk" "${EXE}"
-  ${ElseIf} $OldMenu == 1
+  ${If} $DesktopOption == 1
+    CreateShortcut "$DESKTOP\Keyboard Studio.lnk" "${EXE}"
+  ${ElseIf} $OldDesktop == 1
+    Delete "$DESKTOP\Keyboard Studio.lnk"
+  ${EndIf}
+  ${If} $OldMenu == 1
     Delete "$SMPROGRAMS\DrunkDeer Studio.lnk"
+  ${EndIf}
+  ${If} $MenuOption == 1
+    CreateShortcut "$SMPROGRAMS\Keyboard Studio.lnk" "${EXE}"
+  ${ElseIf} $OldMenu == 1
+    Delete "$SMPROGRAMS\Keyboard Studio.lnk"
   ${EndIf}
   ${If} $AutoOption == 1
     ${If} $MinOption == 1
@@ -218,7 +224,7 @@ Section
   ${OrIf} $OldRun == '"$OldLocation\DrunkDeer-Studio.exe" --autostart --minimized'
     DeleteRegValue HKCU "${RUNKEY}" "DrunkDeerStudio"
   ${EndIf}
-  WriteRegStr HKCU "${APPKEY}" "DisplayName" "DrunkDeer Studio"
+  WriteRegStr HKCU "${APPKEY}" "DisplayName" "Keyboard Studio"
   WriteRegStr HKCU "${APPKEY}" "DisplayIcon" "${EXE}"
   WriteRegStr HKCU "${APPKEY}" "InstallLocation" "$INSTDIR"
   WriteRegDWORD HKCU "${APPKEY}" "DesktopShortcut" $DesktopOption
@@ -238,11 +244,11 @@ Section "Uninstall"
   ${If} $0 == $INSTDIR
     ReadRegDWORD $0 HKCU "${APPKEY}" "DesktopShortcut"
     ${If} $0 == 1
-      Delete "$DESKTOP\DrunkDeer Studio.lnk"
+      Delete "$DESKTOP\Keyboard Studio.lnk"
     ${EndIf}
     ReadRegDWORD $0 HKCU "${APPKEY}" "MenuShortcut"
     ${If} $0 == 1
-      Delete "$SMPROGRAMS\DrunkDeer Studio.lnk"
+      Delete "$SMPROGRAMS\Keyboard Studio.lnk"
     ${EndIf}
     DeleteRegValue HKCU "Software\DrunkDeer Studio" "CloseToTray"
     DeleteRegKey /ifempty HKCU "Software\DrunkDeer Studio"

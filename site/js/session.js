@@ -1,3 +1,4 @@
+import {storage as localStorage} from './storage.js'
 import {$,mm,copy,show,close,footer,toast,modal,safeSave,message,round,clamp} from './ui.js'
 import {icon} from './art.js'
 import {model,physical,label} from './keyboard.js'
@@ -50,7 +51,7 @@ export function initSession(api){
  window.addEventListener('focus',()=>{if(live?.quick)monitor()})
  document.addEventListener('visibilitychange',()=>{if(live?.quick)monitor()})
  window.addEventListener('storage',e=>{
-    if(e.key===autoKey){autoKey=null;loadRules()}
+    if(autoKey&&(e.key===null||e.key===localStorage.fullKey(autoKey))){revision++;autoKey=null;loadRules()}
  })
  btn('games',gameDialog);btn('meter',()=>live?.quick?endStats():document.querySelector('[data-tab=stats]').click());btn('library',toolsPanel)
  setTimeout(async()=>{

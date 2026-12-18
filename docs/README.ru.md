@@ -1,6 +1,14 @@
-# Как настроить клавиатуру в DrunkDeer Studio
+# Первое подключение в Keyboard Studio
 
-[Скачать для Windows](https://github.com/bluntvicky/DrunkDeer-Studio/releases/latest/download/DrunkDeer-Studio-Setup-x64.exe) · [English](README.en.md) · [简体中文](README.zh-CN.md) · [Задать вопрос](https://github.com/bluntvicky/DrunkDeer-Studio/issues/new/choose)
+Подключи клавиатуру по USB и нажми «Подключить». Браузер попросит разрешение. При следующем запуске Studio узнает единственную разрешённую клавиатуру. Если модель не появилась, на главном экране есть «Добавить модель» и отдельный тест клавиш. Язык и тему можно сменить в настройках справа вверху.
+
+Для новых моделей открой свою инструкцию — [ZET и ARDOR](ZET-ARDOR.md), [CIDOO](CIDOO.md) или [Dark Project](DARK-PROJECT.md). Эта часть беты проверена на имитаторах. На новых моделях Studio записывает настройки только после подтверждения. Сохрани исходные настройки в фирменной программе перед пробой.
+
+## Редактор DrunkDeer
+
+Для работы без USB выбери «Редактор DrunkDeer». Чтобы вернуться на главный экран, нажми логотип Keyboard Studio. Ниже показан знакомый редактор. На некоторых снимках сохранилось прежнее название.
+
+[Скачать для Windows](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.1/DrunkDeer-Studio-Setup-x64.exe) · [English](README.en.md) · [简体中文](README.zh-CN.md) · [Задать вопрос](https://github.com/bluntvicky/DrunkDeer-Studio/issues/new/choose)
 
 Studio — независимый фанатский проект для клавиатур DrunkDeer. Выбрать язык можно в «Настройки → Язык».
 
@@ -13,11 +21,11 @@ Studio — независимый фанатский проект для кла�
 <a id="windows"></a>
 ## Как установить Studio и выбрать ярлыки
 
-Для Windows 10 и 11 x64 скачай [установщик](https://github.com/bluntvicky/DrunkDeer-Studio/releases/latest/download/DrunkDeer-Studio-Setup-x64.exe). Права администратора не нужны. На шаге **«Дополнительные параметры»** выбери, где удобнее открывать Studio. Можно оставить оба ярлыка, только один или снять обе галочки. Автозапуск по умолчанию выключен.
+Для Windows 10 и 11 x64 скачай [установщик](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.1/DrunkDeer-Studio-Setup-x64.exe). Права администратора не нужны. На шаге **«Дополнительные параметры»** выбери, где удобнее открывать Studio. Можно оставить оба ярлыка, только один или снять обе галочки. Автозапуск по умолчанию выключен.
 
 **Если Studio уже установлена**, нажми правой кнопкой на её значок рядом с часами и выбери **«Выйти»**. Запусти новый установщик и оставь прежнюю папку. Так можно добавить или убрать ярлыки, а заодно обновить программу удаления. Встроенное обновление меняет только саму Studio. После него отдельного окна с предложением создать ярлыки не будет.
 
-Можно обойтись [архивом ZIP](https://github.com/bluntvicky/DrunkDeer-Studio/releases/latest/download/DrunkDeer-Studio-Portable-x64.zip). Распакуй его в свою папку и открой `DrunkDeer-Studio.exe`. Подписи Windows Authenticode у файлов пока нет. Скачивай их из [релизов проекта](https://github.com/bluntvicky/DrunkDeer-Studio/releases).
+Можно обойтись [архивом ZIP](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.1/DrunkDeer-Studio-Portable-x64.zip). Распакуй его в свою папку и открой `DrunkDeer-Studio.exe`. Подписи Windows Authenticode у файлов пока нет. Скачивай их из [релизов проекта](https://github.com/bluntvicky/DrunkDeer-Studio/releases).
 
 ### Хочешь, чтобы Studio открывалась вместе с Windows?
 

@@ -120,7 +120,7 @@ pub fn error(msg: &str) {
         MessageBoxW(
             0,
             wide(msg).as_ptr(),
-            wide("DrunkDeer Studio").as_ptr(),
+            wide("Keyboard Studio").as_ptr(),
             0x30,
         );
     }
@@ -274,8 +274,7 @@ fn app_window() -> H {
             return 0;
         }
         let n = unsafe { GetWindowTextW(h, text.as_mut_ptr(), text.len() as i32) };
-        if n > 0 && String::from_utf16_lossy(&text[..n as usize]).contains("DrunkDeer Studio — ")
-        {
+        if n > 0 && String::from_utf16_lossy(&text[..n as usize]).contains("Keyboard Studio — ") {
             return h;
         }
     }
@@ -537,7 +536,7 @@ pub fn confirm(question: &str) -> bool {
         MessageBoxW(
             0,
             wide(question).as_ptr(),
-            wide("DrunkDeer Studio").as_ptr(),
+            wide("Keyboard Studio").as_ptr(),
             0x10000 | 0x100 | 0x20 | 4,
         ) == 6
     }

@@ -40,7 +40,7 @@ def read(key, name):
 def shortcut(folder):
     buf = ctypes.create_unicode_buffer(260)
     assert ctypes.windll.shell32.SHGetFolderPathW(0, folder, 0, 0, buf) == 0
-    return Path(buf.value) / "DrunkDeer Studio.lnk"
+    return Path(buf.value) / "Keyboard Studio.lnk"
 
 
 def system(action="status", value=None):
@@ -98,6 +98,7 @@ with tempfile.TemporaryDirectory() as temp:
     # NSIS expects /D and _?= last in the command line, without quotes.
     run(f'"{SETUP}" /S /D={folder}')
     assert desktop.is_file() and menu.is_file() and exe.is_file()
+    assert read(UNINSTALL, "DisplayName") == "Keyboard Studio"
     assert read(RUN, NAME) is None
     assert filecmp.cmp(exe, SETUP.parent / APP, shallow=False)
     exercise(exe)
@@ -118,6 +119,14 @@ with tempfile.TemporaryDirectory() as temp:
     run(f'"{SETUP}" /S')
     assert read(UNINSTALL, "InstallLocation") == str(folder)
     assert desktop.is_file() and menu.is_file()
+    # An existing 4.1 installation has two registered shortcuts.
+    old_menu = menu.with_name("DrunkDeer Studio.lnk")
+    old_desktop = desktop.with_name("DrunkDeer Studio.lnk")
+    menu.rename(old_menu)
+    desktop.rename(old_desktop)
+    run(f'"{SETUP}" /S')
+    assert desktop.is_file() and menu.is_file()
+    assert not old_menu.exists() and not old_desktop.exists()
     # A reinstall should respect the user's saved choice of either shortcut.
     with winreg.OpenKey(winreg.HKEY_CURRENT_USER, UNINSTALL, 0, winreg.KEY_SET_VALUE) as key:
         winreg.SetValueEx(key, "DesktopShortcut", 0, winreg.REG_DWORD, 0)

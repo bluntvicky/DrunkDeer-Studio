@@ -1,3 +1,4 @@
+import {storage as localStorage} from './storage.js'
 import {$,show,close,copy,safeSave,clamp} from './ui.js'
 import {icon} from './art.js'
 import {t} from './language.js'

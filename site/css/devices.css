@@ -1,0 +1,105 @@
+.launch body>header,.launch body>aside,.launch body>main,.launch body>#shade,.ksShell [hidden],#ksReport[hidden],#ksCopy[hidden]{display:none!important}
+button.brand{justify-content:flex-start;gap:0}
+.ksError{max-width:640px;margin:12vh auto;padding:24px}
+.ksShell{max-width:1430px;margin:auto;padding:0 clamp(16px,5vw,74px) 28px}
+.ksShell small,.ksShell p,.ksLink,#ksTools{color:var(--muted)}
+.ksShell button,.ksShell a{white-space:normal}
+.ksTop,.ksLogo,.ksBottom,.ksHeading,.ksTabs,.ksInspectTitle,.ksScenes>div,#ksTools,.ksPalette,.ksLower{display:flex;align-items:center;gap:12px}
+.ksTop{height:88px;margin-bottom:clamp(24px,6vh,72px);border-bottom:1px solid var(--line);gap:8px}
+.ksLogo{font-size:22px;gap:5px;letter-spacing:-.05em}
+.ksLogo img{width:39px;margin-right:5px}
+.ksLogo b{font-weight:770}
+.ksSpacer{flex:1}
+.ksBottom,.ksLower{margin-top:24px;justify-content:space-between}
+.ksLink{font-size:13px;font-weight:600}
+.ksLink:hover{color:var(--active);text-decoration:underline}
+.ksWelcome,.ksTiles>button,.ksBoardWrap,#ksInspector{background:var(--panel);border:1px solid var(--line);border-radius:24px;box-shadow:var(--fine)}
+.ksWelcome{display:grid;grid-template-columns:1fr 1.05fr;overflow:hidden}
+.ksIntro{padding:clamp(30px,4vw,70px)}
+.ksIntro h1{max-width:12em;font-size:clamp(32px,3.8vw,60px);line-height:1.04;font-weight:690}
+.ksPill{font-size:12px;letter-spacing:.06em;font-weight:700;color:var(--active);margin-bottom:20px}
+.ksIntro p{max-width:420px;font-size:clamp(15px,1.22vw,18px);line-height:1.5;margin:20px 0 30px}
+#ksConnect{height:48px;min-width:176px;font-size:16px}
+#ksHint:not(:empty){font-size:13px;color:var(--active);margin-top:14px}
+.ksCover{background:radial-gradient(ellipse at 70% 20%,#fff2dc 3%,#f3d9b8 64%,#eac39d);overflow:hidden;display:grid;place-items:center;container-type:inline-size}
+.dark .ksCover{background:radial-gradient(ellipse at 70% 20%,#885e47,#543323 62%,#40281a)}
+.ksIllustration{width:90%;display:grid;gap:.63cqw;transform:rotate(-12deg) skewX(5deg);padding:2cqw;background:#514038;border-radius:3cqw;box-shadow:0 1.4cqw 0 #302620,0 6cqw 7cqw #4d240f52,inset 0 .4cqw 0 #948374}
+.ksIllustration div{display:flex;gap:.57cqw}
+.ksIllustration i{background:#ffefd7;flex:1;color:#483326;justify-content:center;align-items:center;font-size:1.65cqw;font-weight:700;aspect-ratio:1;border-radius:1cqw;box-shadow:inset 0 -.7cqw 0 #c6ad90, inset 0 .28cqw 0 #fff8f1;min-height:5.74cqw;max-height:5.74cqw;padding-bottom:.35cqw}
+.ksIllustration .orange{background:#ff8040;color:#482718;box-shadow:inset 0 -.7cqw 0 #c45029;flex:1.5}
+.ksIllustration .brown{background:#926747;color:#fff4df;box-shadow:inset 0 -.7cqw 0 #6d4c35}
+.ksIllustration .space{flex:6}
+.ksTiles{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:22px 0}
+.ksTiles>button{padding:clamp(16px,1.8vw,28px);justify-content:flex-start;gap:14px;text-align:left;border-radius:18px}
+.ksTiles>button:hover{border-color:var(--accent);box-shadow:0 5px 16px var(--shade)}
+.ksTiles svg:first-child{width:44px;height:44px;padding:11px;color:var(--active);background:var(--peach);border-radius:14px}
+.ksTiles svg:last-child{margin-left:auto;color:var(--muted)}
+.ksTiles b{font-size:16px}
+.ksTiles small{display:block;font-size:13px;margin-top:3px}
+.ksNote{font-size:13px;text-align:center;padding:10px}
+.ksShell #consentUpdate{margin-top:22px;max-width:100%;flex-wrap:wrap}
+#ksTestKey{display:block;text-align:center;padding:18px;margin:18px 0;background:var(--soft);border:1px solid var(--line);border-radius:13px;font-size:24px;font-weight:700}
+#ksReport{font-size:13px;overflow:auto;max-height:38vh;background:var(--soft);padding:12px;border-radius:12px}
+#ksReport~.modalfoot{flex-wrap:wrap}
+.ksShell:has(.ksWorkspace){max-width:1660px;padding-inline:clamp(16px,3vw,56px)}
+.ksShell:has(.ksWorkspace) .ksTop{margin-bottom:26px}
+.ksHeading,.ksInspectTitle{justify-content:space-between;flex-wrap:wrap}
+.ksHeading h1{font-size:clamp(23px,2.1vw,36px);margin-top:6px;overflow-wrap:anywhere}
+.ksOnline{color:var(--active);font-size:13px;font-weight:650}
+.ksTabs{margin:24px 0 18px;gap:8px;flex-wrap:wrap}
+.ksShell .btn{padding:9px 14px;min-height:39px;height:auto;gap:7px;line-height:1.3}
+.ksShell .btn[aria-pressed=true]{color:var(--on);background:var(--strong);border-color:transparent}
+.ksWorkspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(314px,24%);gap:20px;align-items:start}
+.ksBoardWrap{padding:clamp(12px,1.8vw,32px);min-width:0}
+.ksOverflow{overflow-x:auto;padding-block:12px 26px;container-type:inline-size}
+#ksBoard{--unit:max(32px,calc((100cqw - 32px)/var(--units)));display:grid;width:max-content;background:#4f4139;padding:14px;border-radius:17px;box-shadow:0 6px 0 #352923,0 11px 14px var(--shade);user-select:none}
+#ksBoard>div{display:flex}
+#ksBoard>div:first-child{margin-bottom:calc(var(--unit) * .24)}
+#ksBoard>div>*{width:calc(var(--unit) * var(--size) - 4px);height:calc(var(--unit) - 4px);margin:2px}
+#ksBoard button{display:flex;font-size:clamp(9px,1.32cqw,15px);font-weight:680;letter-spacing:-.03em;line-height:1.04;overflow:hidden;overflow-wrap:anywhere;opacity:1;color:#3b302b;background:linear-gradient(160deg,#fff9ed,#e4d7c6);border-radius:clamp(4px,.75cqw,10px);box-shadow:inset 0 -3px 0 #bca995,inset 0 -7px 4px -2px var(--glint),0 0 6px 2px var(--glint);padding-bottom:3px;transition:none}
+.dark #ksBoard button{color:#fff3dd;background:linear-gradient(155deg,#695549,#332923);box-shadow:inset 0 -3px 0 #251b17,inset 0 -6px 6px -2px var(--glint),0 0 6px 2px var(--glint)}
+#ksBoard .ksPicked,#ksBoard button:enabled:hover{outline:2px solid #ff853e;outline-offset:0}
+#ksBoard.ksPaint{touch-action:none}
+#ksBoard.ksPaint button{cursor:crosshair}
+#ksTools{flex-wrap:wrap;font-size:13px;gap:9px;padding-top:12px}
+#ksInspector,.ksScenes{display:grid;gap:18px}
+#ksInspector{padding:22px;min-width:0}
+#ksInspector>*{min-width:0}
+#ksInspector label{font-size:14px;font-weight:600;display:block;min-width:0}
+#ksInspector output{float:right;color:var(--active);font-variant-numeric:tabular-nums}
+#ksInspector select{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px;width:100%;display:block;margin-top:7px}
+#ksInspector input[type=range]{margin:10px 0 0;display:block;width:100%;accent-color:var(--accent);appearance:auto;height:16px}
+.ksColor input,#ksInk{border:1px solid var(--line);background:var(--panel);padding:1px 3px;border-radius:9px;cursor:pointer;height:35px}
+.ksColor input{margin-top:7px;width:100%}
+.ksPalette{flex-wrap:wrap;gap:6px}
+.ksColor .ksPalette{margin-top:9px}
+.ksPalette button{width:24px;height:24px;box-shadow:inset 0 0 0 1px #0002;border-radius:50%}
+.ksScenes{border-top:1px solid var(--line);padding-top:16px;gap:12px}
+.ksScenes>div{gap:6px;flex-wrap:wrap}
+.ksScenes .btn,#ksTools .btn,.ksInspectTitle .btn{font-size:13px;padding:7px 10px;min-height:34px}
+.ksLower{flex-wrap:wrap;justify-content:flex-end;color:var(--active)}
+@media(max-width:980px){
+ .ksWorkspace{grid-template-columns:1fr}
+ .ksTiles{gap:10px}
+ .ksTiles svg:last-child{display:none}
+ .ksTiles b{font-size:14px}
+ .ksTiles small{font-size:12px}
+}
+@media(max-width:760px){
+ .ksTop{height:68px;margin-bottom:18px}
+ .ksLogo{font-size:18px}
+ .ksLogo img{width:31px}
+ .ksWelcome,.ksTiles{grid-template-columns:1fr}
+ .ksIntro{padding:24px}
+ .ksIntro p{margin:12px 0 18px}
+ .ksCover{height:clamp(146px,52vw,210px);grid-row:1}
+ .ksIllustration{max-width:380px}
+ .ksTiles svg:last-child{display:block}
+ .ksTiles{margin:14px 0}
+ .ksTabs .btn{font-size:12px;padding:8px}
+ .ksTabs svg{display:none}
+ .ksNote{font-size:12px}
+ .ksHeading .btn{font-size:12px}
+ .ksBoardWrap{padding:6px 10px 14px}
+ .ksPalette{flex-basis:100%}
+}

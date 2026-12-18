@@ -96,6 +96,7 @@ def run(page):
     click('#connect')
     click('#save')
     page.reload()
+    page.wait_for_selector("html:not(.launch)")
     click('[data-tab="light"]')
     assert keymap()==own
     assert get('[data-ink]').nth(2).get_attribute('data-ink')=='#09fcb1'
@@ -112,26 +113,28 @@ def run(page):
     click('#styleList .pickGroup')
     assert keymap()==own
     page.reload()
+    page.wait_for_selector("html:not(.launch)")
     click('[data-tab="light"]')
     assert keymap()==own
     print('Preset edits and restore, independent saved scene, profile and palette reload OK')
 
     page.evaluate("""() => {
-      localStorage.removeItem('dd31.before4')
-      localStorage.setItem('games.75',JSON.stringify({enabled:true,hardware:true,rules:[]}))
+      localStorage.removeItem('ks5:dd31.before4')
+      localStorage.setItem('ks5:games.75',JSON.stringify({enabled:true,hardware:true,rules:[]}))
     }""")
     page.reload()
-    backup=page.evaluate("JSON.parse(localStorage['dd31.before4'])")
+    page.wait_for_selector("html:not(.launch)")
+    backup=page.evaluate("JSON.parse(localStorage['ks5:dd31.before4'])")
     assert set(['studio.a75.ansi.v1','games.75','studio.rgb.scenes.75'])<=set(backup['map'])
     for _ in range(11):
         page.evaluate("async()=>{(await import('./js/settings.js')).snapshot('save')}")
-    assert backup==page.evaluate("JSON.parse(localStorage['dd31.before4'])")
+    assert backup==page.evaluate("JSON.parse(localStorage['ks5:dd31.before4'])")
     click('#settings')
     click('#backups')
     get('#copyList button').first.click()
     click('#accept')
     page.wait_for_load_state('networkidle')
-    assert not page.evaluate("JSON.parse(localStorage['games.75']).enabled")
+    assert not page.evaluate("JSON.parse(localStorage['ks5:games.75']).enabled")
     print('Pinned snapshot and safe restore OK')
 
 

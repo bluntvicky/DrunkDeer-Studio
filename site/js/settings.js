@@ -1,3 +1,4 @@
+import {storage as localStorage} from './storage.js'
 import {$,toast,safeSave,show,modal,close,footer,message} from './ui.js'
 import {icon} from './art.js'
 import {isMeasuring,activeGame} from './session.js'
@@ -7,9 +8,9 @@ import {model,fullName,physical,label} from './keyboard.js'
 import {lang,t,translatedLabel} from './language.js'
 
 const repo='https://github.com/bluntvicky/DrunkDeer-Studio'
-let editsPending=()=>false
-const current='4.1.0',read=k=>localStorage.getItem('dd31.'+k),save=(k,v)=>safeSave('dd31.'+k,v)
-const enabled=k=>read(k)==='1',channel=()=>read('channel')==='beta'?'beta':'stable'
+let editsPending=()=>false, generic=false, initialized=false
+const current='5.0.0-beta.1',read=k=>localStorage.getItem('dd31.'+k),save=(k,v)=>safeSave('dd31.'+k,v)
+const enabled=k=>read(k)==='1',channel=()=>read('channel')!=='stable'?'beta':'stable'
 const when=ms=>new Date(+ms).toLocaleString(lang==='zh'?'zh-CN':lang==='en'?'en-GB':'ru-RU',{dateStyle:'short',timeStyle:'short'})
 const on=(key,fn)=>{if($(key))$(key).onclick=fn}
 const ext=(url,title,symbol='external')=>'<a target="_blank" rel="noopener noreferrer" class="ddLink" href="'+url+'">'+icon(symbol)+title+icon('external')+'</a>'
@@ -24,7 +25,7 @@ function listCopies(){
 }
 function localData(){
  const map={}
- for(const key of Object.keys(localStorage))if(scoped.test(key))map[key]=localStorage.getItem(key)
+ for(const key of localStorage.keys())if(scoped.test(key))map[key]=localStorage.getItem(key)
  return map
 }
 // Kept outside the rolling list so normal saves never evict the pre-upgrade copy.
@@ -65,7 +66,7 @@ function copies(){
      show(t('Восстановить копию?','Restore backup?'),'undo',note(t('Профили всех моделей будут заменены. Автопереключение отключится. Studio перезагрузится.','Profiles for all devices will be replaced. Game switching will be turned off and Studio will reload.'))+footer(t('Восстановить','Restore')))
      on('accept',()=>{
        if(!snapshot('restore'))return
-       for(const key of Object.keys(localStorage))if(scoped.test(key))localStorage.removeItem(key)
+       for(const key of localStorage.keys())if(scoped.test(key))localStorage.removeItem(key)
        for(let [key,value] of Object.entries(copy.map)){
           if(!scoped.test(key))continue
           if(key.startsWith('games.'))value=JSON.stringify({...JSON.parse(value),enabled:false,hardware:false})
@@ -85,7 +86,7 @@ function support(){
    ext(repo+'/issues/new?template=idea.md',t('Предложить функцию','Suggest a feature'),'spark')+
    ext(repo+'/issues/new?template=bug.md',t('Сообщить об ошибке','Report an issue'),'info')+
    ext(repo+'/issues/new?template=keyboard.md',t('Запросить поддержку модели','Request a keyboard'),'keyboard')+
-   item('tech',t('Скопировать сведения о сборке','Copy build details'),'layers')+
+   (generic?'':item('tech',t('Скопировать сведения о сборке','Copy build details'),'layers'))+
    note(t('На GitHub откроется форма. Ничего не отправляется автоматически.','GitHub opens a form. Nothing is submitted automatically.')))
  on('tech',async()=>{
    const details='Studio '+current+' / '+fullName(model)+' / firmware '+(device.info?.digits||'–')+' / WebHID '+!!navigator.hid
@@ -100,9 +101,9 @@ function settings(){
  toggle('motion',t('Уменьшить анимацию','Reduce motion'),enabled('motion'))+
  (caps.install?item('systemPage',t('Система','System'),'sliders'):'')+
  item('openUpdates',t('Обновления','Updates'),'refresh')+
- item('backups',t('Резервные копии','Backups'),'layers')+
+ (generic?'':item('backups',t('Резервные копии','Backups'),'layers')+
  item('deviceReport',t('Данные клавиатуры','Keyboard details'),'keyboard')+
- item('rulesPage',t('Автопереключение','Game switching'),'target')+
+ item('rulesPage',t('Автопереключение','Game switching'),'target'))+
  item('privacy',t('Конфиденциальность','Privacy'),'eye')+
  item('about',t('О приложении','About'),'info'))
  $('lang').value=lang
@@ -120,9 +121,9 @@ function settings(){
   note(t('Профили и их копии хранятся в этом браузере. Диагностика запускается с согласия на каждый тест. Сводные результаты остаются в памяти окна.','This browser stores your profiles and backups. Measurements require permission for each session. Results stay in window memory.'))+
   note(t('Для смены профиля Studio проверяет активное окно. Если включено удержание профиля, Windows также проверяет, запущена ли выбранная игра. История ввода не сохраняется. При проверке обновлений настройки клавиатуры не отправляются на GitHub.','Studio checks the active app for game switching. When you keep a game profile, Windows also checks whether that game is running. No input history is saved. Update checks contact GitHub without sending keyboard settings.'))+
   item('eraseCopies',t('Удалить резервные копии','Delete local backups'),'trash')))
- on('about',()=>show('DrunkDeer Studio','info','<div class="ddHero"><img src="images/mark.svg" alt=""><strong>Studio '+current+'</strong>'+note(t('Фанатский проект. Мы не связаны с производителем DrunkDeer.','A fan project, independent of DrunkDeer.'))+'</div>'+
+ on('about',()=>show('Keyboard Studio','info','<div class="ddHero"><img src="images/mark.svg" alt=""><strong>Studio '+current+'</strong>'+note(t('Фанатский проект. Мы не связаны с производителями клавиатур.','A fan project, independent of keyboard manufacturers.'))+'</div>'+
   ext('NOTICES.txt',t('Лицензии','Licenses'),'info')+ext(repo,'GitHub','star')+ext(repo+'/releases',t('История изменений','Release history'),'refresh')+
-  ext('https://drunkdeer-antler.com/drunk/index.html',t('Открыть Antler на сайте производителя','Open Antler on the vendor website'),'keyboard')+
+  (generic?'':ext('https://drunkdeer-antler.com/drunk/index.html',t('Открыть Antler на сайте производителя','Open Antler on the vendor website'),'keyboard'))+
   note(t('Закройте соединение USB в Studio перед открытием другого конфигуратора.','Disconnect USB in Studio before using a different configurator.'))))
 }
 function systemSettings(){
@@ -284,6 +285,9 @@ function scheduled(){
 }
 export function initSettings(app){
  editsPending=app.editing
+ generic=!!app.generic
+ if(initialized)return
+ initialized=true
  document.body.classList.toggle('still',enabled('motion'))
  on('settings',settings);on('support',support);on('version',updates)
  document.addEventListener('click',e=>{

@@ -12,6 +12,7 @@ use std::{
 };
 #[cfg(windows)]
 mod desktop;
+mod devices;
 mod system;
 mod update;
 include!(concat!(env!("OUT_DIR"), "/site.rs"));
@@ -89,7 +90,11 @@ fn serve(sock: TcpStream) -> io::Result<()> {
     if !host {
         return bad();
     }
-    if matches!(path, "/api/desktop" | "/api/update" | "/api/system") && method == "POST" {
+    if matches!(
+        path,
+        "/api/keyboards" | "/api/desktop" | "/api/update" | "/api/system"
+    ) && method == "POST"
+    {
         if size > 6000 {
             return bad();
         }
@@ -99,6 +104,15 @@ fn serve(sock: TcpStream) -> io::Result<()> {
         input.read_exact(&mut buf)?;
         if !origin || !bridge {
             return bad();
+        }
+        if path == "/api/keyboards" {
+            return reply(
+                &sock,
+                "200 OK",
+                "application/json",
+                devices::inventory().as_bytes(),
+                false,
+            );
         }
         if path == "/api/update" || path == "/api/system" {
             let body = if path == "/api/update" {
@@ -215,7 +229,7 @@ fn run() -> Result<(), String> {
     }
     #[cfg(not(windows))]
     {
-        println!("DrunkDeer Studio  {URL}");
+        println!("Keyboard Studio  {URL}");
         listen(server);
     }
     Ok(())

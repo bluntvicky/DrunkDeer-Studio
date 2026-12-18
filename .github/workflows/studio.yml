@@ -1,7 +1,7 @@
 name: Studio для Windows
 on:
   push:
-    branches: [main]
+    branches: [main, 'beta/**']
     tags: ['v*']
   pull_request:
   workflow_dispatch:
@@ -21,7 +21,7 @@ jobs:
       - name: Тесты приложения
         run: cargo test --locked
       - name: Клавиши, профили и подсветка
-        run: node --test tests/protocol.mjs
+        run: node --test tests/protocol.mjs tests/devices.mjs tests/zet.mjs tests/darkproject.mjs
       - name: Сборка приложения для Windows
         run: cargo build --locked --release
       - name: Запуск приложения и проверка локального сервера
@@ -64,4 +64,4 @@ jobs:
           set -euo pipefail
           args=()
           if [[ "$GITHUB_REF_NAME" == *-* ]]; then args+=(--prerelease); fi
-          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "DrunkDeer Studio $GITHUB_REF_NAME" --notes-file docs/RELEASE.md "${args[@]}"
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "Keyboard Studio $GITHUB_REF_NAME" --notes-file docs/RELEASE.md "${args[@]}"

@@ -12,14 +12,14 @@ def report(page):
 
 def profiles(page):
     page.add_init_script(script=MOCK)
-    page.goto(URL)
+    page.goto(URL, wait_until="networkidle")
     click, get = page.click, page.locator
     switch=lambda n:click(f'[data-profile="{n}"] button:first-child')
     bind=lambda n:click(f'[data-cmd="{n}"]')
     def key(i):
         return get(f'#keyboard .key[data-id="{i}"]')
     def state():
-        return page.evaluate("JSON.parse(localStorage['studio.a75.ansi.v1'])")
+        return page.evaluate("JSON.parse(localStorage['ks5:studio.a75.ansi.v1'])")
     click('[data-tab="map"]')
     switch('b4')
     key(9).click()
@@ -122,14 +122,14 @@ ULTRA=MOCK.replace('11,4,1,5,3','11,4,4,5,3').replace("finish.75","finish.756").
 
 def readout(page):
     page.add_init_script(script=ULTRA)
-    page.goto(URL)
+    page.goto(URL, wait_until="networkidle")
     click, get=page.click,page.locator
     click('#connect')
     expect(get('#status.online')).to_be_visible()
     click('#settings')
     click('#deviceReport')
     assert len(page.evaluate('testKeyboard.reports'))==1
-    before=page.evaluate("localStorage['studio.profile.756']")
+    before=page.evaluate("localStorage['ks5:studio.profile.756']")
     for kind in ['sense','rgb','effect']:
         click('#read-'+kind)
         expect(get('#exportReport')).to_be_enabled()
@@ -139,7 +139,7 @@ def readout(page):
     assert data['readings']['rgb']['values']['44']=='#848586'
     assert data['readings']['effect']['values']['slot']==2
     assert data['readings']['effect']['values']['color']=='#78f0ff'
-    assert before==page.evaluate("localStorage['studio.profile.756']")
+    assert before==page.evaluate("localStorage['ks5:studio.profile.756']")
     page.keyboard.press('Escape')
     click('#settings')
     click('#deviceReport')

@@ -1,3 +1,4 @@
+import {storage as localStorage} from './storage.js'
 import {$,copy,show,close,footer,toast,message,modal,safeSave} from './ui.js'
 import {device,automaticWrite,plan} from './usb.js'
 import {pauseSensors,resumeSensors,activeGame} from './session.js'

@@ -1,3 +1,4 @@
+import {storage as localStorage} from './storage.js'
 import {icon} from './art.js'
 import {catalog} from './catalog.js'
 const names=['База 2 мм','Печать','Баланс','Шутеры','MOBA','Ритм DFJK']

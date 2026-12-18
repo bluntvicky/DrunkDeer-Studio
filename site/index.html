@@ -1,23 +1,24 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" class="launch">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="Настрой чувствительность клавиш, подсветку и игровые профили DrunkDeer на своём компьютере.">
+<meta name="description" content="Настрой чувствительность клавиш, подсветку и игровые профили на своём компьютере.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
-<title>DrunkDeer Studio · Настройки клавиатуры</title>
+<title>Keyboard Studio · Настройки клавиатуры</title>
 <link rel="icon" href="images/mark.svg">
 <link rel="preload" href="fonts/Onest.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="css/studio.css">
 <script src="js/theme.js"></script>
-<script type="module" src="js/studio.js"></script>
+<script type="module" src="js/entry.js"></script>
 <link rel="stylesheet" href="css/all.css"><link rel="stylesheet" href="css/settings.css"><link rel="stylesheet" href="css/lighting.css">
 <link rel="stylesheet" href="css/help.css">
+<link rel="stylesheet" href="css/devices.css">
 </head>
 <body>
 <header>
- <div class="brand"><img src="images/mark.svg" alt=""><b>DrunkDeer</b><span>Studio</span></div>
+ <button class="brand" title="Keyboard Studio"><img src="images/mark.svg" alt=""><b>Keyboard</b><span>Studio</span></button>
  <div class="top">
   <button class="icon menu" id="menu" aria-label="Меню профилей" data-i="menu"></button>
   <button class="device" id="device" aria-label="Выбор модели"><i data-i="keyboard"></i><strong>DrunkDeer A75</strong><span class="tag">ANSI</span><i data-i="chevron"></i></button>
@@ -50,7 +51,7 @@
  <div class="footNav">
    <button id="settings"><i data-i="sliders"></i>Настройки</button>
    <button id="support"><i data-i="heart"></i>Поддержать проект</button>
-   <button id="version"><i data-i="refresh"></i><span id="versionText">Studio 4.1.0</span><i data-i="chevron"></i></button>
+   <button id="version"><i data-i="refresh"></i><span id="versionText">Studio 5.0.0-beta.1</span><i data-i="chevron"></i></button>
  </div>
 </aside>
 <main>

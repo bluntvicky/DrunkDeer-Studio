@@ -13,7 +13,7 @@ import json
 import re
 from urllib.request import Request, urlopen
 
-VERSION = "4.1.0"
+VERSION = "5.0.0-beta.1"
 
 
 def release_info(beta):
@@ -50,13 +50,15 @@ class LocalFiles(SimpleHTTPRequestHandler):
                       '.js': 'text/javascript', '.css': 'text/css'}
 
     def do_POST(self):
-        if (self.path not in ('/api/desktop','/api/update') or
+        if (self.path not in ('/api/desktop','/api/update','/api/keyboards') or
             self.headers.get('Host')!=f'{HOST}:{PORT}' or
             self.headers.get('Origin')!=URL[:-1] or
             self.headers.get('X-Studio')!='desktop-3'):
             self.send_error(403)
             return
         data = {"windows":False, "paused":False, "index":-1}
+        if self.path=='/api/keyboards':
+            data = []
         if self.path=='/api/update':
             try:
                 length = int(self.headers.get('Content-Length',0))
@@ -107,7 +109,7 @@ if __name__ == '__main__':
         sys.exit('Распакуйте исходный код целиком. В папке проекта должны быть каталоги site и tools.')
     try:
         with ThreadingHTTPServer((HOST, PORT), partial(LocalFiles, directory=str(SITE))) as server:
-            print(f'DrunkDeer Studio   {URL}\nОткройте в Chrome или Edge. Для остановки нажмите Ctrl+C.', flush=True)
+            print(f'Keyboard Studio   {URL}\nОткройте в Chrome или Edge. Для остановки нажмите Ctrl+C.', flush=True)
             if '--no-browser' not in sys.argv:
                 webbrowser.open(URL)
             server.serve_forever()

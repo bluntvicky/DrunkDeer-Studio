@@ -9,11 +9,12 @@ import os
 import re
 from playwright.sync_api import sync_playwright, expect
 
-URL = "http://127.0.0.1:17876/"
+URL = "http://127.0.0.1:17876/?editor=drunkdeer"
 MOCK = """
 class Keyboard extends EventTarget {
     vendorId=13613
     productId=9091
+    collections=[{usagePage:0xff00,usage:0}]
     reports=[]
     opened=false
     rt=0
@@ -68,7 +69,7 @@ def test_desktop(page):
     key = "studio.a75.ansi.v1"
     reports = "testKeyboard.reports"
     def storage():
-        return json.loads(page.evaluate("k=>localStorage.getItem(k)", key))
+        return json.loads(page.evaluate("k=>localStorage.getItem('ks5:'+k)", key))
     def change(mm):
         get("#actRange").evaluate("""(el,value)=>{
            el.value=value
@@ -87,7 +88,7 @@ def test_desktop(page):
     assert storage()["builtIns"]["b2"]["keys_array"][44]["action_point"] == 1.4
     expected = page.evaluate("""async() => {
         const {device,plan}=await import('./js/usb.js')
-        const p=JSON.parse(localStorage.getItem('studio.a75.ansi.v1')).builtIns.b2
+        const p=JSON.parse(localStorage.getItem('ks5:studio.a75.ansi.v1')).builtIns.b2
         p.caseIndex=1
         return plan(p,{...device.info,rt:false},{sense:true,light:true}).packets.map(v=>[...v])
     }""")
@@ -116,7 +117,7 @@ def test_desktop(page):
     click("#autoWrite")
     click("#accept")
     page.keyboard.press("Escape")
-    assert page.evaluate("JSON.parse(localStorage.getItem('games.75')).hold")
+    assert page.evaluate("JSON.parse(localStorage.getItem('ks5:games.75')).hold")
     game.update(index=0, running=True)
     expect(get('[data-profile="b4"].current')).to_be_visible(timeout=9000)
     count = len(page.evaluate(reports))

@@ -1,3 +1,4 @@
+import {storage as localStorage} from './storage.js'
 import {icon} from './art.js'
 export const $=id=>document.getElementById(id)
 export const mm=v=>document.documentElement.lang==='ru'?v.toFixed(1).replace('.',','):v.toFixed(1)

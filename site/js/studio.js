@@ -1,3 +1,4 @@
+import {storage as localStorage} from './storage.js'
 import {initHelp,tip} from './help.js'
 import {t,translatedLabel} from './language.js'
 import {builtInProfiles} from './builtins.js'
@@ -70,7 +71,7 @@ function boot(n){
  $('device').title=fullName(model)+' · Выбрать модель'
  $('keyboard').setAttribute('aria-label','Клавиши '+fullName(model))
  const appWindow=new URLSearchParams(location.search).get('studio')==='app'||matchMedia('(display-mode: standalone)').matches
- document.title=(appWindow?'DrunkDeer Studio — ':'DrunkDeer Studio · ')+fullName(model)
+ document.title=(appWindow?'Keyboard Studio — ':'Keyboard Studio · ')+fullName(model)
  if(saved?.drafts&&snapshot('migration'))persist()
  initBoard()
  resetEditor()
@@ -506,7 +507,19 @@ document.addEventListener('studio-disconnect',()=>{
 beforeUpgrade()
 boot(model.id)
 initSettings(context)
-if(localStorage.getItem("studio.reconnect")!=="off")autoConnect(boot)
+export async function activate(device){
+ if(device)await connect(boot,device)
+ if(localStorage.getItem("studio.reconnect")!=="off")autoConnect(boot,!!device)
+}
+const home=document.querySelector('header .brand')
+home.onclick=async()=>{
+ if(device.info){await connection();if(device.info)return}
+ if(dirty()&&!confirm(t('Выйти без сохранения изменений?','Leave without saving changes?')))return
+ const url=new URL(location.href)
+ url.searchParams.delete('editor')
+ url.searchParams.set('home','1')
+ location.assign(url)
+}
 $('smart').onclick=()=>isMeasuring()?toast('Завершите замер на вкладке «Диагностика».'):startWizard(device,data,selected,(ids,values)=>{
  selected=new Set(ids)
  edit(keys=>ids.forEach((i,j)=>{

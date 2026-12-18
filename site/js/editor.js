@@ -1,3 +1,4 @@
+import {storage as localStorage} from './storage.js'
 import {tip,fieldLabel,dismissTip} from './help.js'
 import {stylesPanel,paintTools,wireStyles} from './lighting.js'
 import {initPainting,paintBar,painting,resetPainting} from './painting.js'

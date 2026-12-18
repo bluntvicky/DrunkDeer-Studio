@@ -75,12 +75,12 @@ pub fn chinese() -> bool {
 }
 pub fn tooltip() -> &'static str {
     if !PAUSE.load(Ordering::SeqCst) {
-        return "DrunkDeer Studio";
+        return "Keyboard Studio";
     }
     [
-        "DrunkDeer Studio · Пауза",
-        "DrunkDeer Studio · Paused",
-        "DrunkDeer Studio · 已暂停",
+        "Keyboard Studio · Пауза",
+        "Keyboard Studio · Paused",
+        "Keyboard Studio · 已暂停",
     ][STYLE.load(Ordering::Relaxed) % 3]
 }
 

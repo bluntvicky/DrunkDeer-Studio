@@ -1,8 +1,20 @@
-# DrunkDeer Studio 使用指南
+# 首次连接 Keyboard Studio
 
-[下载 Windows 安装程序](https://github.com/bluntvicky/DrunkDeer-Studio/releases/latest/download/DrunkDeer-Studio-Setup-x64.exe) · [免安装版](https://github.com/bluntvicky/DrunkDeer-Studio/releases/latest/download/DrunkDeer-Studio-Portable-x64.zip) · [Русский](README.ru.md) · [English](README.en.md) · [项目主页](../README.md)
+使用 USB 数据线连接键盘，点击「连接」，在 Chrome 或 Edge 中授权。下次启动时，如果只有一台已授权的键盘，Studio 可以自动连接。在右上角的设置中可以更改语言、主题和自动连接。按键测试只在测试窗口打开时显示最近一个按键。
 
-DrunkDeer Studio 是由键盘爱好者独立开发的项目，与 DrunkDeer 官方无关。我们希望调节每个按键的灵敏度、更改灯光、为不同游戏设置配置都能更方便。Studio 在本地运行，无需注册。
+**新增型号为实验性支持，仅在模拟设备上测试。** 请先在厂商软件中备份设置，然后关闭该软件并核对布局。保存场景会在本机保存副本，保存到键盘则会在确认后写入设备。
+
+- ZET Blade K180、Blade Optical 和 ARDOR Immortality K210 支持灯效和单键配色。
+- CIDOO V65 V3 和 ABM066 支持普通按键映射，部分固件支持灯效和亮度调节。
+- Dark Project ALU87A/B 和 One 87 支持灯效、单键配色和基本映射。宏、硬件配置切换、Snap Tap 和固件更新仍需使用官方软件。
+
+## DrunkDeer 编辑器
+
+离线编辑请选择「DrunkDeer 编辑器」。点击 Keyboard Studio 标志即可返回首页。下方部分截图使用旧名称。
+
+[下载 Windows 安装程序](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.1/DrunkDeer-Studio-Setup-x64.exe) · [免安装版](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.1/DrunkDeer-Studio-Portable-x64.zip) · [Русский](README.ru.md) · [English](README.en.md) · [项目主页](../README.md)
+
+Keyboard Studio 是由键盘爱好者独立开发的项目，与 DrunkDeer 官方无关。我们希望调节每个按键的灵敏度、更改灯光、为不同游戏设置配置都能更方便。Studio 在本地运行，无需注册。
 
 **第一次使用？** 在 Studio 里连接键盘之前，先选择型号，打开灯光设置。点击键盘示意图上的一个按键并选择颜色。按住 Ctrl 逐个点击，就可以同时选中多个按键。
 

@@ -1,3 +1,4 @@
+import {storage as localStorage} from './storage.js'
 import english from './english.js'
 import chinese from './chinese.js'
 const preferred=localStorage.getItem('dd31.lang')

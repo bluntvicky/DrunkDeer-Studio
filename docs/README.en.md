@@ -1,6 +1,18 @@
-# Getting started with DrunkDeer Studio
+# First connection in Keyboard Studio
 
-[Download for Windows](https://github.com/bluntvicky/DrunkDeer-Studio/releases/latest/download/DrunkDeer-Studio-Setup-x64.exe) · [Руководство на русском](README.ru.md) · [Ask for help](https://github.com/bluntvicky/DrunkDeer-Studio/issues/new/choose)
+Use a USB data cable, click Connect and allow access in Chrome or Edge. On the next launch Studio can reopen a single authorized keyboard. Settings at the top right include language, theme and reconnection. Key test shows the last key only while the test window is active.
+
+**Experimental devices** have been tested with simulated USB responses. Back up the current settings in the vendor app, then close it. Check the layout before saving. Save scene keeps a local copy. Save to keyboard writes to the device after confirmation.
+
+- ZET Blade K180, Blade Optical and ARDOR Immortality K210 support lighting effects and per-key colors. Check the result on your keyboard.
+- CIDOO V65 V3 and ABM066 support ordinary key assignments and, on compatible firmware, effect and brightness.
+- Dark Project ALU87A/B and One 87 support lighting, individual colors and basic key mapping. Macros, hardware profile switching, Snap Tap and firmware updates still require the vendor software.
+
+## DrunkDeer editor
+
+For offline editing, select DrunkDeer editor. Click the Keyboard Studio logo to return home. Some screenshots below show the previous name.
+
+[Download for Windows](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.1/DrunkDeer-Studio-Setup-x64.exe) · [Руководство на русском](README.ru.md) · [Ask for help](https://github.com/bluntvicky/DrunkDeer-Studio/issues/new/choose)
 
 Studio is an independent fan project, unaffiliated with DrunkDeer. Choose Russian, English or [Simplified Chinese](README.zh-CN.md) under **Settings → Language**.
 
@@ -12,11 +24,11 @@ Back up your current settings in [Antler](https://drunkdeer-antler.com/drunk/ind
 
 ## Install Studio on Windows
 
-On Windows 10 or 11 x64, run the [installer](https://github.com/bluntvicky/DrunkDeer-Studio/releases/latest/download/DrunkDeer-Studio-Setup-x64.exe). On **Additional options**, choose a desktop shortcut, a Start menu shortcut, both or neither. Both boxes start checked. Starting at sign-in is optional and off by default. You can install for your account without administrator rights.
+On Windows 10 or 11 x64, run the [installer](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.1/DrunkDeer-Studio-Setup-x64.exe). On **Additional options**, choose a desktop shortcut, a Start menu shortcut, both or neither. Both boxes start checked. Starting at sign-in is optional and off by default. You can install for your account without administrator rights.
 
 **Already using Studio?** Right-click its icon next to the clock, choose **Quit**, then run the installer in your existing folder. This lets you change your shortcuts and updates the uninstaller. An in-app update replaces the app itself and leaves your shortcuts alone.
 
-To try Studio without installing, extract the [portable ZIP](https://github.com/bluntvicky/DrunkDeer-Studio/releases/latest/download/DrunkDeer-Studio-Portable-x64.zip) into a folder you own and open `DrunkDeer-Studio.exe`. Download from the project's releases page. The files don't have a Windows Authenticode certificate.
+To try Studio without installing, extract the [portable ZIP](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.1/DrunkDeer-Studio-Portable-x64.zip) into a folder you own and open `DrunkDeer-Studio.exe`. Download from the project's releases page. The files don't have a Windows Authenticode certificate.
 
 ### Choose what happens at sign-in
 

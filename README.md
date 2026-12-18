@@ -1,45 +1,46 @@
-# DrunkDeer Studio
+# Keyboard Studio
 
-**[Скачать для Windows 10 и 11 (64 бита)](https://github.com/bluntvicky/DrunkDeer-Studio/releases/latest/download/DrunkDeer-Studio-Setup-x64.exe)** · [Версия без установки](https://github.com/bluntvicky/DrunkDeer-Studio/releases/latest/download/DrunkDeer-Studio-Portable-x64.zip) · [Что нового](https://github.com/bluntvicky/DrunkDeer-Studio/releases/latest)
+[**Попробовать 5.0 Beta 1 для Windows**](https://github.com/bluntvicky/DrunkDeer-Studio/releases/tag/v5.0.0-beta.1) · [Стабильная версия 4.1 для DrunkDeer](https://github.com/bluntvicky/DrunkDeer-Studio/releases/tag/v4.1.0)
 
-[Руководство на русском](docs/README.ru.md) · [English guide](docs/README.en.md) · [简体中文指南](docs/README.zh-CN.md)
+[Русский](docs/README.ru.md) · [English](docs/README.en.md) · [简体中文](docs/README.zh-CN.md)
 
-В Studio можно настроить чувствительность каждой клавиши, подобрать подсветку и сохранить всё вместе в профиле. Например, для игры можно сделать WASD чувствительнее и выделить их цветом. Когда закроешь игру, Studio сможет вернуть привычную раскладку и подсветку для работы.
+Выбери цвет для каждой клавиши, сохрани сцену для вечерней игры или настрой сочетания, которыми пользуешься каждый день. Studio работает на твоём компьютере, в окне Windows или через локальную страницу в Chrome и Edge.
 
-**DrunkDeer Studio — независимый фанатский проект.** Нам нравятся клавиатуры DrunkDeer. В штатном редакторе нам не хватало гибких игровых профилей и простого способа примерить подсветку. Поэтому мы сделали Studio. Программа работает на твоём компьютере без регистрации. Интерфейс доступен на русском, английском и упрощённом китайском.
+**Keyboard Studio — независимый фанатский проект.** Раньше он назывался DrunkDeer Studio. Мы не связаны с производителями клавиатур.
 
-![Профиль MOBA на белой A75. На схеме видно, как будут подсвечены игровые клавиши](docs/screenshots/ru/studio.png)
+![Первое подключение в Keyboard Studio](docs/screenshots/ru/connect.png)
 
-## Первый запуск
+## Что умеет моя клавиатура?
 
-1. **Открой скачанный установщик.** Выбери, где нужны ярлыки. Если скачал ZIP, распакуй его и запусти `DrunkDeer-Studio.exe`.
-2. **Попробуй редактор на экране.** Выбери модель клавиатуры и открой «Подсветку». Выбери цвет и проведи кистью по клавишам. Ластик вернёт цвет сцены, а Ctrl+Z отменит весь мазок.
-3. **Сохрани прежние настройки** в [Antler](https://drunkdeer-antler.com/drunk/index.html) и закрой его. В Studio нажми «Подключить», выбери клавиатуру и сверь модель. [Подробная инструкция](docs/README.ru.md#connect).
+В таблице указаны возможности этой беты. Поддержка четырёх новых брендов пока экспериментальная. Протоколы проверены на имитаторах USB. Для подтверждения совместимости с конкретной ревизией нужен тест на самой клавиатуре.
 
-> **Перед первым сохранением проверь весь профиль.** При подключении Studio открывает локальный профиль. Его настройки могут отличаться от сохранённых на клавиатуре. Кнопка «Сохранить» запишет настройки на подключённое устройство даже при выключенном Live-режиме. Без подключения профиль останется на компьютере.
-
-## Частые вопросы
-
-| Что хочется сделать | Куда нажать |
+| Клавиатура | Что доступно |
 | --- | --- |
-| [Использовать одни сочетания Fn в разных играх](docs/README.ru.md#bindings) | В «Назначениях» включи «Во всех профилях» и нажми «Сохранить». |
-| [Проверить, что сообщает клавиатура](docs/README.ru.md#readout) | Открой «Настройки → Данные клавиатуры». Возможности зависят от модели и прошивки. |
-| [Сохранить раскраску](docs/README.ru.md#lighting) | «Сохранить как новую» добавит копию в «Мои сцены». «Обновить сцену» заменит выбранную версию. |
-| [Сразу видеть цвет на клавиатуре](docs/README.ru.md#live) | Включи «Live-режим» и для первой пробы оставь только подсветку. |
-| [Сохранить свои настройки для игры](docs/README.ru.md#profiles) | Выбери профиль, настрой клавиши и нажми «Сохранить». Создавать копию необязательно. |
-| [Перейти на второй монитор без смены подсветки](docs/README.ru.md#hold) | В «Автопереключении» включи «Сохранять профиль до выхода из игры». |
-| [Добавить ярлык после установки](docs/README.ru.md#windows) | Через значок у часов выбери «Выйти». Ещё раз запусти установщик и отметь нужный ярлык. |
-| Открыть Studio в браузере | Оставь программу запущенной и открой [локальную страницу](http://127.0.0.1:17876/) в Chrome или Edge. |
+| [DrunkDeer](docs/README.ru.md), в том числе A75 | Привычный редактор с 19 вариантами устройств. Чувствительность, Rapid Trigger, подсветка, профили, переключение по игре и диагностика зависят от модели |
+| [ZET GAMING Blade K180 и Blade Optical](docs/ZET-ARDOR.md) | Готовые эффекты и раскраска по клавишам. После отправки проверь результат на самой клавиатуре |
+| [ARDOR GAMING Immortality K210](docs/ZET-ARDOR.md) | Эффекты, яркость, скорость и раскраска отдельных клавиш |
+| [CIDOO V65 V3 и ABM066](docs/CIDOO.md) | Назначения обычных клавиш по слоям. Эффекты и яркость при поддержке прошивкой |
+| [Dark Project ALU87A, ALU87B и One 87](docs/DARK-PROJECT.md) | Чтение подсветки и назначений, готовые эффекты, раскраска клавиш, замена обычных клавиш. У ALU87 до пяти слотов рисунков в активном профиле |
 
-## Нужна помощь?
+У других ревизий могут отличаться адреса клавиш, память и команды. Если Studio не смогла проверить устройство, выбери **«Добавить модель»**. Можно посмотреть сведения USB и скопировать их в заявку. Для проверки обычных клавиш без подключения нажми «Проверить клавиши».
 
-[Задай вопрос или предложи идею](https://github.com/bluntvicky/DrunkDeer-Studio/issues/new/choose). Достаточно указать модель клавиатуры и описать, что ты хотел сделать и что получилось. Страница открыта для всех, поэтому проверь, нет ли личных данных на скриншотах.
+![Редактор подсветки Dark Project ALU87B в тёмной теме, пример на имитаторе](docs/screenshots/ru/dark-project.png)
+
+## Как попробовать бету
+
+1. Сохрани текущие настройки клавиатуры в фирменной программе, затем закрой её. Для теста удобно распаковать [Portable ZIP](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.1/DrunkDeer-Studio-Portable-x64.zip) в отдельную папку. Закрой предыдущую Studio через значок у часов.
+2. Запусти `DrunkDeer-Studio.exe`. Имя файла и адрес репозитория сохранились для совместимости с обновлениями. Для работы в браузере открой [локальную страницу](http://127.0.0.1:17876/), пока Studio запущена.
+3. Подключи клавиатуру кабелем. Нажми **«Подключить»** и разреши доступ. Studio попробует сама открывать единственную разрешённую клавиатуру при следующих запусках. Это можно отключить в настройках.
+4. Сверь модель и расположение клавиш. На новых устройствах изменения видны сначала на схеме. **«Сохранить сцену»** оставит рисунок на этом компьютере. **«Сохранить на клавиатуре»** заменит настройку устройства.
+5. Если у тебя DrunkDeer, редактор доступен и без подключения. Перед сохранением проверь профиль целиком. Подробности про [Live-режим, назначения Fn и профиль игры](docs/README.ru.md).
+
+**Переход с 4.1.** В том же профиле браузера бета один раз скопирует настройки, сцены и правила игр. Автопереключение нужно включить заново. Для возврата с портативной беты закрой её и открой прежнюю версию. Исходные профили 4.1 останутся доступны. Изменения в памяти клавиатуры сохраняются при смене версии программы.
+
+[Сообщить о проблеме или предложить идею](https://github.com/bluntvicky/DrunkDeer-Studio/issues/new/choose) · [Что изменилось](docs/RELEASE.md)
 
 ## English
 
-Studio is an independent fan project with no affiliation to DrunkDeer. Tune individual keys, match the lighting to your keyboard and switch profiles when a game opens. Studio runs locally on Windows 10 and 11 x64. No account is needed.
-
-[Windows installer](https://github.com/bluntvicky/DrunkDeer-Studio/releases/latest/download/DrunkDeer-Studio-Setup-x64.exe) · [Portable ZIP](https://github.com/bluntvicky/DrunkDeer-Studio/releases/latest/download/DrunkDeer-Studio-Portable-x64.zip) · [First connection and safe preview](docs/README.en.md) · [Get help](https://github.com/bluntvicky/DrunkDeer-Studio/issues/new/choose)
+Keyboard Studio is an independent fan project for Windows and the local web. [Beta 1](https://github.com/bluntvicky/DrunkDeer-Studio/releases/tag/v5.0.0-beta.1) adds experimental support for selected ZET, ARDOR, CIDOO and Dark Project devices alongside DrunkDeer. The new adapters have been tested with simulated devices. Back up your settings before writing to hardware. [Read the guide](docs/README.en.md).
 
 <details>
 <summary>Для разработчиков · Устройство проекта, сборка и тесты</summary>
@@ -59,7 +60,7 @@ Studio is an independent fan project with no affiliation to DrunkDeer. Tune indi
 
 ```sh
 cargo test --locked
-node --test tests/protocol.mjs
+npm test
 cargo build --release --locked
 ```
 
