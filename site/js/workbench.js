@@ -34,7 +34,7 @@ export function workbench(root,{tr,hasLight,hasMap,board}){
   '<div class="utilities">'+action('ksReportLink','keyboard',tr('Добавить модель','Request a model','申请新型号'))+'</div>'+
   '<div class="scene" aria-hidden="true"></div>'+
   '<div class="footNav">'+action('ksPreferences','sliders',settings)+action('ksSupportLink','heart',tr('Поддержать проект','Support project','支持项目'))+
-  action('ksVersion','refresh','Studio 5.0 Beta 4')+'</div></aside>'+
+  action('ksVersion','refresh','Studio 5.0 Beta 5')+'</div></aside>'+
   '<main><div class="work"><section class="headline"><div class="ksTabs">'+
   (hasLight?action('ksLight','sun',tr('Подсветка','Lighting','灯光')):'')+
   (hasMap?action('ksMap','keyboard',tr('Назначения','Key mapping','按键映射')):'')+

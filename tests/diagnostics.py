@@ -57,6 +57,21 @@ with sync_playwright() as pw:
     page.click('#clearStats')
     expect(get('#maxDepth')).to_have_text('—')
     expect(get('#clearStats')).to_be_disabled()
+    page.click('[data-tab=sense]')
+    page.click('#keyboard .key[data-id="44"]')
+    page.click('#watch')
+    page.check('#consent')
+    page.click('#accept')
+    # Very short taps can cross both thresholds inside one display interval.
+    assert page.evaluate('''() => {
+        sample(0)
+        sample(2)
+        const pressed=document.querySelector('#travel').classList.contains('fired')
+        sample(0)
+        return pressed && !document.querySelector('#travel').classList.contains('fired')
+    }''')
+    expect(get('#depthPeak')).to_contain_text('2,0')
+    page.click('#watch')
     assert not errors, errors
     browser.close()
     print('A75 diagnostics consent, depth, peak, stop and clear OK')

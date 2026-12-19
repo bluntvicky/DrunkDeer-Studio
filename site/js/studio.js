@@ -461,12 +461,13 @@ function render(){
    $(key).querySelectorAll('.value button').forEach((btn,i)=>btn.disabled=disabled||same&&(i?val>=+slider.max:val<=+slider.min))
  })
  $('mark').setAttribute('transform','translate(0 '+(36+27*Number($('actRange').value))+')')
- $('state').innerHTML=icon(dirty()?'edit':builtIn()?'layers':'ok')+'<span></span>'
+ const modified=dirty()
+ $('state').innerHTML=icon(modified?'edit':builtIn()?'layers':'ok')+'<span></span>'
  const name=document.createElement('span')
  name.translate=false
  name.textContent=builtIn()?translatedLabel(data.showname):data.showname
- $('state').querySelector('span').append(name,(dirty()?' · Черновик':builtIns.modified(id)?t(' · Свои настройки',' · Customized'):builtIn()?' · Встроенный':' · Сохранён'))
- if(dirty()){
+ $('state').querySelector('span').append(name,(modified?' · Черновик':builtIns.modified(id)?t(' · Свои настройки',' · Customized'):builtIn()?' · Встроенный':' · Сохранён'))
+ if(modified){
    const b=document.createElement('button');b.className='restore';b.textContent=t('Сбросить изменения','Discard changes');b.title=t('Вернуть последние сохранённые настройки','Restore last saved settings')
    b.onclick=restore
    $('state').append(b)

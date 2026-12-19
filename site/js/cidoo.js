@@ -1,6 +1,7 @@
 // Wired CIDOO VIA v2 variants. See docs/CIDOO.md for the source of the
 // physical matrix addresses. The USB pair alone does not identify this family.
-export const filters=[{vendorId:0x320f,productId:0x5055,usagePage:0xff60,usage:0x61}]
+import {cidoo as filters} from './filters.js'
+export {filters}
 const models=[
  {model:'V65 V3',name:/^CIDOO[\s_-]+V65[\s_-]+V3(?:[\s_-]+USB)?$/i, modes:25, matrix:[
    '10 11 12 13 14 15 16 17 18 19 1a 1b 1c 1d:2 70 0e 71',

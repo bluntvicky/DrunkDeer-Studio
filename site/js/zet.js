@@ -1,8 +1,8 @@
 // HID wire formats and hardware references are documented in docs/ZET-ARDOR.md.
 // One explicit save per operation. No polling, direct mode, key reports or firmware writes.
-const nuc = Object.freeze({vendorId:0x0416, productId:0xb23c, usagePage:0xff1b, usage:0x91})
-const optical = Object.freeze({vendorId:0x2ea8, productId:0x2125, usagePage:0xff00, usage:0})
-export const filters = Object.freeze([nuc, optical])
+import {zet as filters} from './filters.js'
+export {filters}
+const [nuc,optical]=filters
 const sessions = new WeakMap()
 
 function reportMatches(reports, id) {

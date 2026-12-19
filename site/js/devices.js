@@ -1,15 +1,13 @@
 import {filters as deer} from './protocol.js'
-import * as zet from './zet.js'
-import * as cidoo from './cidoo.js'
-import * as dark from './darkproject.js'
+import {zet,cidoo,darkproject} from './filters.js'
 
 // An adapter is selected only when exactly one vendor collection qualifies.
 // The adapter must independently verify model, firmware and report format.
 export const adapters=[
  {brand:'DrunkDeer',filters:deer,editor:true},
- {brand:'ZET / ARDOR',...zet},
- {brand:'CIDOO',...cidoo},
- {brand:'Dark Project',...dark}
+ {brand:'ZET / ARDOR',filters:zet,detect:async d=>(await import('./zet.js')).detect(d)},
+ {brand:'CIDOO',filters:cidoo,detect:async d=>(await import('./cidoo.js')).detect(d)},
+ {brand:'Dark Project',filters:darkproject,detect:async d=>(await import('./darkproject.js')).detect(d)}
 ]
 export const filters=adapters.flatMap(adapter=>adapter.filters)
 const pair=(f,d)=>f.vendorId===d.vendorId&&f.productId===d.productId

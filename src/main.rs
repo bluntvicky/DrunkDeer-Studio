@@ -13,6 +13,8 @@ use std::{
 #[cfg(windows)]
 mod desktop;
 mod devices;
+#[cfg(any(test, windows))]
+mod games;
 mod system;
 mod update;
 include!(concat!(env!("OUT_DIR"), "/site.rs"));
@@ -81,7 +83,7 @@ fn serve(sock: TcpStream) -> io::Result<()> {
                 "x-studio-hold" => hold = v.trim().parse::<usize>().ok().filter(|i| *i < 40),
                 #[cfg(windows)]
                 "x-studio-menu" => appearance = Some(v.trim().to_owned()),
-                "content-length" => size = v.trim().parse::<usize>().unwrap_or(9999),
+                "content-length" => size = v.trim().parse::<usize>().unwrap_or(usize::MAX),
                 _ => (),
             }
         }
@@ -92,18 +94,28 @@ fn serve(sock: TcpStream) -> io::Result<()> {
     }
     if matches!(
         path,
-        "/api/keyboards" | "/api/desktop" | "/api/update" | "/api/system"
+        "/api/keyboards" | "/api/tray" | "/api/desktop" | "/api/update" | "/api/system"
     ) && method == "POST"
     {
-        if size > 6000 {
+        let limit = if path == "/api/tray" { 131072 } else { 6000 };
+        if size > limit {
             return bad();
         }
         let mut buf = vec![0; size];
         // Drain the bounded body even on origin errors. On Windows closing a
         // socket with unread data can reset the connection before the 403 arrives.
+        // Keep headers bounded separately from the profile data.
+        input.get_mut().set_limit(size as u64);
         input.read_exact(&mut buf)?;
         if !origin || !bridge {
             return bad();
+        }
+        if path == "/api/tray" {
+            #[cfg(windows)]
+            let data = games::api(&buf);
+            #[cfg(not(windows))]
+            let data = r#"{"available":false}"#;
+            return reply(&sock, "200 OK", "application/json", data.as_bytes(), false);
         }
         if path == "/api/keyboards" {
             return reply(
@@ -137,6 +149,9 @@ fn serve(sock: TcpStream) -> io::Result<()> {
         let running = {
             if let Some(style) = appearance {
                 desktop::set_appearance(&style);
+            }
+            if hold.is_none() && !names.is_empty() {
+                desktop::clear_game();
             }
             // Only check the selected rule after the game loses focus.
             hold.filter(|&i| !paused && index != i as i32)

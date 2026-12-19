@@ -1,10 +1,10 @@
 import {storage as localStorage} from './storage.js'
-import {$,mm,copy,show,close,footer,toast,modal,safeSave,message,round,clamp} from './ui.js'
+import {$,mm,copy,show,close,footer,toast,modal,safeSave,message,round,clamp,finishDialog} from './ui.js'
 import {icon} from './art.js'
 import {model,physical,label} from './keyboard.js'
-import {device,inUse,automaticWrite} from './usb.js'
+import {device,inUse,automaticWrite,playInTray} from './usb.js'
 import {trigger} from './trigger.js'
-import {lang} from './language.js'
+import {lang,t} from './language.js'
 import {zones} from './themes.js'
 
 let revision=0
@@ -46,6 +46,25 @@ async function check(names,hold=-1){
 }
 export function initSession(api){
  app=api
+ document.addEventListener('studio-resume',({detail})=>{
+   loadRules()
+   let marker
+   try{marker=JSON.parse(localStorage.getItem('tray.session'))}catch{}
+   const valid=id=>app.entries().some(entry=>entry.id===id)
+   if(marker?.token!==detail.token||marker.model!==model.id||marker.product!==device.info.product||marker.sig!==device.info.sig
+     ||marker.fw!==device.info.fw||!Array.isArray(marker.ids)
+     ||JSON.stringify(marker.rules)!==JSON.stringify(config.rules)||!valid(marker.ids[detail.current])
+     ||(detail.prior!=null&&!valid(marker.ids[detail.prior]))||app.editing()){
+      config.enabled=false;saveRules()
+      toast(t('Проверь профили и включи автопереключение заново.','Check your profiles and turn switching back on.'),6500)
+      return
+   }
+   revision++
+   prior=marker.ids[detail.prior]??null
+   stage=applied=detail.applied??-1
+   app.choose(marker.ids[detail.current])
+   toast(t('Редактор снова управляет клавиатурой.','The editor is back in control.'),4500)
+ })
  document.addEventListener('studio-theme',()=>{if(windows)check([]).catch(()=>{})})
  btn('watch',()=>live?.quick?endStats():startDepth())
  window.addEventListener('focus',()=>{if(live)monitor()})
@@ -83,7 +102,7 @@ async function tick(){
     const need=(windows&&config.enabled)||live?.scope==='games'
     const hold=windows&&config.enabled&&config.hold?(applied>=0?applied:stage):-1
     const state=await check(need?config.rules.map(g=>g.name):[],hold)
-    if(rev!==revision||key!==autoKey||key!=='games.'+model.id)return
+    if(busy||rev!==revision||key!==autoKey||key!=='games.'+model.id)return
     // Commit peak travel only when both foreground samples belong to the same game.
     if(live?.scope==='games'){
        if(!state.paused&&game>=0&&state.index===game&&Date.now()-lastTick<2400){
@@ -143,8 +162,40 @@ function selectProfile(select,id){
  }
  select.value=id
 }
+function supportsTray(){
+ const d=device.info
+ return windows&&device.tray&&d?.vendor===0x352d&&(!d.iso||+localStorage.getItem('current_iso')===model.id)
+    &&!d.turbo&&!d.rdt&&!d.lw&&!d.match
+}
+async function startTray(){
+ if(!supportsTray()||!config.enabled||!config.hardware||paused||!config.rules.length||busy||live||inUse()||app.editing()){
+   return message(t('Перед запуском','Before you start'),t('Сохрани изменения, выключи Live-режим и заверши замеры. Проверь правила и сними паузу в трее.','Save your changes, turn off Live mode and finish any tests. Check your rules and resume switching in the tray.'))
+ }
+ busy=true
+ await finishDialog(async()=>{
+    try{
+       const {trayPlan}=await import('./tray.js')
+       const plan=trayPlan(app,config,device,applied,prior)
+       await playInTray(plan)
+       const url=new URL(location.href)
+       url.searchParams.set('tray','1')
+       location.replace(url)
+    }catch(error){
+       busy=false
+       localStorage.removeItem('tray.session')
+       if(error.message==='cancelled')return
+       const hint=error.message==='tray'?t('В настройках системы включи «Сворачивать в трей при закрытии».','Enable Close to tray in System settings.'):
+          ['profile','invalid','changed'].includes(error.message)?t('Проверь профили в правилах. Для расширенных режимов и Turbo оставь окно открытым.','Review the profiles in your rules. Advanced modes and Turbo need the editor open.'):
+          t('Проверь USB, подключи одну клавиатуру и сними паузу в трее.','Check USB, connect one keyboard and resume switching in the tray.')
+       message(t('Не удалось перейти в трей','Could not switch to tray mode'),hint)
+    }
+ })
+}
 function gameDialog(){
  loadRules()
+ const tray=supportsTray()&&config.enabled&&config.hardware
+ const note=tray?t('В трее работают чувствительность, Rapid Trigger и основная подсветка. Назначения клавиш останутся прежними. Сеанс закончится при подключении в редакторе или выходе из Studio.','Tray mode switches sensitivity, Rapid Trigger and main lighting. Key assignments stay unchanged. Reconnect in the editor or quit Studio to end the session.'):
+    'Без записи меняется только профиль в редакторе. Для USB используется сохранённая версия без черновиков. Оставьте одно окно Studio открытым. Настройки действуют для '+model.name+' · '+model.layout+'.'
  show('Автопереключение','target',
    '<div class="row"><strong>Менять профиль для игр</strong><div class="spacer"></div>'+switcher('autoSwitch',config.enabled,'Автопереключение')+'</div>'+
    '<p class="smallnote">'+(!windows?'Запустите приложение на Windows для распознавания игр. Список можно подготовить здесь.':paused?'Пауза включена в меню значка Studio.':'Открой игру из списка, и Studio выберет её профиль.')+'</p>'+
@@ -153,7 +204,10 @@ function gameDialog(){
    '<p class="smallnote" id="holdHint">Если свернёшь игру или откроешь чат на втором мониторе, профиль и подсветка останутся прежними. Когда выключено, профиль меняется вместе с активным окном.</p></div>'+
    '<label><input id="restoreGame" type="checkbox" '+(config.restore?'checked':'')+'>Возвращать предыдущий профиль после выхода из игры</label>'+
    '<label><input id="autoWrite" type="checkbox" '+(config.hardware?'checked':'')+'>Автоматически записывать на клавиатуру</label>'+
-   '<p class="note smallnote">Без записи меняется только профиль в редакторе. Для USB используется сохранённая версия без черновиков. Оставьте одно окно Studio открытым. Настройки действуют для '+model.name+' · '+model.layout+'.</p><div class="modalfoot"><button class="btn dark" data-close>Готово</button></div>')
+   '<p class="note smallnote">'+note+'</p><div class="modalfoot">'+
+   (tray?'<button class="btn secondary" id="playInTray">'+icon('target')+t('Играть без окна','Play without the editor')+'</button>':'')+
+   '<button class="btn dark" data-close>Готово</button></div>')
+ btn('playInTray',startTray)
  $('autoSwitch').disabled=!windows
  $('autoWrite').disabled=!windows
  $('holdGame').disabled=!windows
@@ -185,7 +239,7 @@ function gameDialog(){
  btn('autoSwitch',()=>{config.enabled=!config.enabled;saveRules();gameDialog()})
  $('restoreGame').onchange=e=>{config.restore=e.target.checked;saveRules(false)}
  $('autoWrite').onchange=e=>{
-   if(!e.target.checked){config.hardware=false;saveRules();return}
+   if(!e.target.checked){config.hardware=false;saveRules();gameDialog();return}
    show('Разрешить автоматическую запись?','keyboard','<p>При смене игры Studio будет без повторного подтверждения отправлять чувствительность и включённые в сохранённый профиль разделы. Настройка продолжит действовать после перезапуска.</p><p class="note">Экспортируйте прежние настройки. На некоторых прошивках запись меняет память, поэтому избегайте частых переключений. Для остановки выключите ползунок или выберите «Пауза смены профилей» в меню значка Studio.</p>'+footer('Разрешить'))
    btn('accept',()=>{config.hardware=true;saveRules();gameDialog()})
  }
@@ -200,6 +254,7 @@ export async function pauseSensors(){
 }
 export function resumeSensors(){suspended=false;monitor()}
 export function depthPanel(visible){
+ if(document.body.dataset.view!=='stats'&&cards.length)cards=[]
  $('watch').hidden=!visible
  if(!visible&&live?.quick)endStats()
 }
@@ -235,6 +290,11 @@ function drawDepth(s,values){
    for(const i of ids)s.samples[i]=trigger(s.samples[i],values[i],app.get().keys_array[i])
  }
  const r=s.tracking?s.samples[id]:null,ap=app.get().keys_array[id].action_point
+ // Always process the sample. Throttle only the visual gauge, never an
+ // activation, release, threshold edit or a change of the selected key.
+ const now=performance.now()
+ if(values&&id===s.paintedKey&&r?.active===s.paintedActive&&ap===s.paintedPoint&&now-s.lastPaint<36)return
+ s.paintedKey=id;s.paintedActive=r?.active;s.paintedPoint=ap;s.lastPaint=now
  const set=(key,txt)=>{if($(key).textContent!==txt)$(key).textContent=txt}
  set('depthKey',label(id))
  set('depthNow',r?mm(r.depth)+' мм':'—')
@@ -318,27 +378,32 @@ function monitor(){
 window.addEventListener('blur',()=>{if(live?.scope==='window')monitor()})
 function draw(){
  if(document.hidden)return
- if(live)$('meter').textContent=(live.tracking?'● Замер ':'Пауза ')+elapsed()
+ const set=(id,text)=>{if($(id).textContent!==text)$(id).textContent=text}
+ if(live)set('meter',(live.tracking?'● Замер ':'Пауза ')+elapsed())
  if(live?.quick){drawDepth(live);return}
  if(document.body.dataset.view!=='stats'||!$('travelNow'))return
- $('measureInfo').textContent=live?(live.tracking?'Идёт замер · ':'Ожидание · ')+elapsed():result?'Замер завершён':'Сбор выключен'
+ set('measureInfo',live?(live.tracking?'Идёт замер · ':'Ожидание · ')+elapsed():result?'Замер завершён':'Сбор выключен')
  const value=d=>d==null?'—':mm(d)+' мм'
  for(const k of cards){
    const id=+k.dataset.id,d=live?.tracking?live.depth[id]:null
+   if(sameDepth.has(k)&&sameDepth.get(k)===d)continue
+   sameDepth.set(k,d)
    k.style.setProperty('--travel',Math.round((d??0)*50)+'%')
    const cell=k.querySelector('small'),next=d==null?'':mm(d)
    if(cell.textContent!==next)cell.textContent=next
    k.title=label(id)+' · '+value(d)
  }
  const id=app.selection()[0]
- $('keySummary').textContent=id==null?'Выберите клавишу':label(id)
- $('travelNow').textContent=value(live?.tracking?live.depth[id]:null)
- $('maxDepth').textContent=value(result?.[id])
- $('travelThreshold').textContent=value(id==null?null:app.get().keys_array[id].action_point)
+ set('keySummary',id==null?'Выберите клавишу':label(id))
+ set('travelNow',value(live?.tracking?live.depth[id]:null))
+ set('maxDepth',value(result?.[id]))
+ set('travelThreshold',value(id==null?null:app.get().keys_array[id].action_point))
  $('clearStats').disabled=!result
 }
+const sameDepth=new WeakMap()
 export function statsPanel(buttons){
  cards=buttons
+ for(const key of cards)sameDepth.delete(key)
  $('aux').innerHTML=icon(live?'x':'sound')+(live?'Остановить':'Начать замер')
  btn('aux',live?()=>endStats():measure)
  $('tool').innerHTML='<span>'+icon('sound')+'Ход в мм</span>'

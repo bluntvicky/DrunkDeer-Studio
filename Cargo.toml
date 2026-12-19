@@ -1,6 +1,6 @@
 [package]
 name = "DrunkDeer-Studio"
-version = "5.0.0-beta.4"
+version = "5.0.0-beta.5"
 edition = "2021"
 description = "Настройка клавиатур в Windows и в браузере"
 repository = "https://github.com/bluntvicky/DrunkDeer-Studio"
@@ -18,3 +18,10 @@ ed25519-dalek = { version = "2.2", default-features = false, features = ["std"] 
 sha2 = "0.10"
 serde_json = "1"
 semver = "1"
+serde = { version = "1", features = ["derive"] }
+
+[target.'cfg(windows)'.dependencies]
+hidapi = { version = "2.6.7", default-features = false, features = ["windows-native"] }
+
+[build-dependencies]
+serde_json = "1"

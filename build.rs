@@ -1,5 +1,6 @@
 use std::{env, fs, path::PathBuf, process::Command};
 fn main() {
+    build_boards(&PathBuf::from(env::var("OUT_DIR").unwrap()));
     println!("cargo:rerun-if-changed=site");
     let mut bundled = String::from("fn asset(key: &str)->Option<&'static [u8]>{match key{");
     let mut files = vec![];
@@ -61,4 +62,49 @@ fn main() {
     } else {
         println!("cargo:warning=Building without resource icon")
     }
+}
+
+// Share USB identities, physical key order and firmware effect codes with
+// WebHID. The three data tables consist of one JSON row per line.
+fn build_boards(out: &std::path::Path) {
+    use serde_json::Value;
+    let catalog = fs::read_to_string("site/js/catalog.js").unwrap();
+    let table = |name: &str| -> Vec<Value> {
+        let start = format!("const {name}");
+        let mut lines = catalog.lines().skip_while(|line| !line.starts_with(&start));
+        assert!(lines.next().unwrap().trim_end().ends_with('['));
+        lines
+            .take_while(|line| line.trim() != "]")
+            .map(|line| {
+                serde_json::from_str(line.trim().trim_end_matches(',')).expect("catalog JSON row")
+            })
+            .collect()
+    };
+    let rows = table("rows");
+    let effects = table("effects");
+    let mut result = String::from("const BOARDS: &[Board] = &[");
+    for variant in table("variants") {
+        let index = |i: usize| variant[i].as_u64().unwrap() as usize;
+        let layout = rows[index(10)].as_array().unwrap();
+        let keys: Vec<u8> = layout
+            .iter()
+            .flat_map(|row| row.as_array().unwrap())
+            .map(|key| u8::try_from(key[0].as_u64().unwrap()).unwrap())
+            .collect();
+        let leds = effects[index(12)].as_array().unwrap();
+        let modes: Vec<(u8, u8, u8)> = leds
+            .iter()
+            .map(|m| serde_json::from_value(m.clone()).unwrap())
+            .collect();
+        let pages = if layout.len() == 5 && index(0) != 603 {
+            6
+        } else {
+            7
+        };
+        result.push_str(&format!(
+            "Board{{model:{},sig:{},high:{},minimum:{},modern:{},keys:&{keys:?},modes:&{modes:?},pages:{pages}}},\n",
+            index(0), variant[3],index(4),index(5),variant[7]));
+    }
+    result.push_str("];");
+    fs::write(out.join("boards.rs"), result).unwrap();
 }

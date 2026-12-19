@@ -65,6 +65,7 @@ extern "system" {
     fn OpenProcess(access: u32, inherit: i32, id: u32) -> H;
     fn QueryFullProcessImageNameW(process: H, flags: u32, name: *mut u16, len: *mut u32) -> i32;
     fn CloseHandle(h: H) -> i32;
+    fn WaitForSingleObject(handle: H, timeout: u32) -> u32;
 }
 #[link(name = "shell32")]
 extern "system" {
@@ -137,17 +138,40 @@ pub fn active_basename() -> Option<String> {
         if h == 0 {
             return None;
         }
-        let mut path = [0u16; 2048];
-        let mut len = path.len() as u32;
-        let ok = QueryFullProcessImageNameW(h, 0, path.as_mut_ptr(), &mut len);
+        let result = process_name(h);
         CloseHandle(h);
-        if ok == 0 {
-            return None;
-        }
-        Path::new(&String::from_utf16_lossy(&path[..len as usize]))
-            .file_name()
-            .map(|n| n.to_string_lossy().into_owned())
+        result
     }
+}
+fn process_name(h: H) -> Option<String> {
+    let mut path = [0u16; 2048];
+    let mut len = path.len() as u32;
+    if unsafe { QueryFullProcessImageNameW(h, 0, path.as_mut_ptr(), &mut len) } == 0 {
+        return None;
+    }
+    Path::new(&String::from_utf16_lossy(&path[..len as usize]))
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+}
+
+// Retain at most one handle. A handle follows the same process even if
+// Windows reuses its PID. Recheck the session on exit/restart or access denial.
+struct PinnedGame(String, H);
+impl Drop for PinnedGame {
+    fn drop(&mut self) {
+        unsafe {
+            CloseHandle(self.1);
+        }
+    }
+}
+static PINNED: std::sync::Mutex<Option<PinnedGame>> = std::sync::Mutex::new(None);
+pub fn pinned_alive(name: &str) -> bool {
+    PINNED.lock().unwrap().as_ref().is_some_and(|game| {
+        game.0.eq_ignore_ascii_case(name) && unsafe { WaitForSingleObject(game.1, 0) } == 258
+    })
+}
+pub fn clear_game() {
+    PINNED.lock().unwrap().take();
 }
 // Check a single configured game, in this Windows session only. No process
 // names, paths or IDs leave the native side. None means "could not check".
@@ -173,6 +197,14 @@ pub fn game_running(name: &str) -> Option<bool> {
         fn ProcessIdToSessionId(pid: u32, session: *mut u32) -> i32;
     }
     unsafe {
+        let mut cached = PINNED.lock().unwrap();
+        if let Some(game) = cached.as_ref() {
+            if game.0.eq_ignore_ascii_case(name) && WaitForSingleObject(game.1, 0) == 258 {
+                return Some(true);
+            }
+        }
+        cached.take();
+        let mut uncertain = false;
         let mut me = 0;
         if ProcessIdToSessionId(std::process::id(), &mut me) == 0 {
             return None;
@@ -191,14 +223,28 @@ pub fn game_running(name: &str) -> Option<bool> {
                 && String::from_utf16_lossy(&process.file[..len]).eq_ignore_ascii_case(name)
             {
                 let mut session = 0;
-                if ProcessIdToSessionId(process.id, &mut session) != 0 && me == session {
+                if ProcessIdToSessionId(process.id, &mut session) == 0 {
+                    uncertain = true;
+                } else if me == session {
+                    // SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION
+                    let handle = OpenProcess(0x101000, 0, process.id);
+                    if handle != 0 {
+                        let game = PinnedGame(name.to_owned(), handle);
+                        if process_name(handle).is_some_and(|s| s.eq_ignore_ascii_case(name))
+                            && ProcessIdToSessionId(process.id, &mut session) != 0
+                            && session == me
+                            && WaitForSingleObject(handle, 0) == 258
+                        {
+                            *cached = Some(game);
+                        }
+                    }
                     found = Some(true);
                     break;
                 }
             }
             ok = Process32NextW(snapshot, &mut process);
         }
-        if ok == 0 && std::io::Error::last_os_error().raw_os_error() == Some(18) {
+        if !uncertain && ok == 0 && std::io::Error::last_os_error().raw_os_error() == Some(18) {
             found = Some(false);
         }
         CloseHandle(snapshot);
@@ -477,6 +523,7 @@ unsafe extern "system" fn window(hwnd: H, msg: u32, w: usize, l: isize) -> isize
                 2 => open(hwnd, true),
                 3 => {
                     PAUSE.store(!paused, Ordering::SeqCst);
+                    clear_game();
                     notify(hwnd, 1);
                 }
                 4 => {
@@ -536,6 +583,7 @@ pub fn tray() -> Result<(), String> {
         if h == 0 || !notify(h, 0) {
             return Err("Не удалось добавить значок в область уведомлений.".into());
         }
+        crate::games::enable_tray();
         let restart = RegisterWindowMessageW(wide("TaskbarCreated").as_ptr());
         if env::args().any(|a| a == "--resume") {
             // The updater reloads its existing window, which may take a few seconds.
@@ -564,6 +612,7 @@ pub fn tray() -> Result<(), String> {
             TranslateMessage(&msg);
             DispatchMessageW(&msg);
         }
+        crate::games::shutdown();
         notify(h, 2);
         Ok(())
     }

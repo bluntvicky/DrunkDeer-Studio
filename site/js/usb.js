@@ -44,7 +44,7 @@ async function identify(){
  const active=matches.find(x=>String(x.id)===localStorage.getItem('current_iso'))||matches.find(x=>x.id===model.id)||matches[0]
  const digits=String(b[8])+b[7],fw=Number(digits)
  if(!fw||b[8]===255||b[7]===255)throw Error('Не удалось определить версию прошивки.')
- return {sig,model:active.id,iso:matches.length>1,fw,digits,high:fw>=active.high,modern:active.modern,rt:!!b[16],turbo:!!b[15],rdt:!!b[18],lw:!!b[19],match:!!b[30],matchMode:b[31],replace:!!b[32],readAt:Date.now()}
+ return {sig,product:hid.productId,vendor:hid.vendorId,firmware:[b[7],b[8]],model:active.id,iso:matches.length>1,fw,digits,high:fw>=active.high,modern:active.modern,rt:!!b[16],turbo:!!b[15],rdt:!!b[18],lw:!!b[19],match:!!b[30],matchMode:b[31],replace:!!b[32],readAt:Date.now()}
 }
 function display(){
  const online=!!device.info
@@ -79,6 +79,39 @@ async function takeLock(){
  })
 }
 function releaseLock(){unlock?.();unlock=null}
+async function trayRequest(body){
+ const res=await fetch('/api/tray',{method:'POST',headers:{'X-Studio':'desktop-3','Content-Type':'application/json'},body:JSON.stringify(body)})
+ if(!res.ok)throw Error('tray')
+ const data=await res.json()
+ if(data.error)throw Error(data.error)
+ return data
+}
+
+// Keep the Web Lock while Windows verifies the same device. On cancellation
+// reacquire the web connection before allowing edits or automatic writes.
+export async function playInTray(plan){
+ if(!hid?.opened||inUse()||!device.info||!device.tray)throw Error('busy')
+ const d=hid,old=device.info
+ choosing=true;display()
+ try{
+   await d.close()
+   const result=await trayRequest({action:'start',plan})
+   if(!result.started)throw Error('device')
+   d.removeEventListener('inputreport',receive)
+   hid=null;device.info=null;device.lastSent={}
+ }catch(error){
+   try{
+     if(d!==hid)throw Error('changed')
+     // A lost response might mean the native session actually started.
+     await trayRequest({action:'take'})
+     if(!d.opened)await d.open()
+     const info=await identify()
+     if(info.model!==old.model||info.sig!==old.sig||info.fw!==old.fw)throw Error('changed')
+     device.info=info
+   }catch{await disconnect();throw Error('device')}
+   throw error
+ }finally{choosing=false;display()}
+}
 const known=d=>filters.some(f=>f.vendorId===d.vendorId&&f.productId===d.productId&&d.collections?.some(c=>c.usagePage===f.usagePage&&c.usage===f.usage))
 export async function connect(boot,auto){
  if(choosing||reading||writing||auto&&(hid||modal.open))return
@@ -90,6 +123,9 @@ export async function connect(boot,auto){
    if(!chosen)return
    if(!known(chosen))throw Error('Неизвестный USB-идентификатор.')
    if(!await takeLock())throw Error('Клавиатура занята в другом окне Studio. Отключите её там перед подключением здесь.')
+   // The native worker must finish its transaction and release USB first.
+   const owner=location.origin==='http://127.0.0.1:17876'?await trayRequest({action:'take'}):{}
+   device.tray=owner.available===true
    hid=chosen
    if(!hid.opened)await hid.open()
    hid.addEventListener('inputreport',receive)
@@ -98,6 +134,8 @@ export async function connect(boot,auto){
    if(info.model!==model.id&&boot(info.model)===false)throw Error('Сначала сохраните или сбросьте текущие изменения.')
    document.dispatchEvent(new CustomEvent('studio-device',{detail:info}))
    toast(fullName(model)+' подключена. Открыт локальный профиль.',4600)
+   if(owner.resume)document.dispatchEvent(new CustomEvent('studio-resume',{detail:owner.resume}))
+   localStorage.removeItem('tray.session')
  }catch(e){
    await disconnect()
    if(!auto&&e.name!=='NotFoundError')message('Не удалось подключиться',e.name==='Error'?e.message:'Закройте другие конфигураторы и проверьте USB-кабель.')
@@ -180,7 +218,7 @@ export function plan(profile,info,sections){
  if(sections.sense||applyPlus){
    if(flags.rapidTriggerMode!==info.rt||applyPlus)packets.push(enc.sendCommonData())
  }
- const layers=[0,1,2].map(j=>defaultsForLayer(map,j))
+ const layers=sections.map?[0,1,2].map(j=>defaultsForLayer(map,j)):null
  const addLayer=(keys,n)=>{for(let part=1;part<=14;part++)packets.push(enc.sendRemapKeyData(keys,part,n))}
  if(sections.map)layers.forEach((v,j)=>addLayer(v,j+1))
  if(sections.knobs)map.knobs.forEach((c,j)=>{

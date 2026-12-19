@@ -36,7 +36,6 @@ def measure(pw, path):
             context.add_init_script(script="if(location.origin==='http://127.0.0.1:17876'){" +
                                     MOCK + ";hid.getDevices=async()=>[keyboard]}")
             page = context.new_page()
-            tab = context.new_cdp_session(page)
 
             def sample():
                 page.wait_for_timeout(900)
@@ -54,6 +53,14 @@ def measure(pw, path):
             page.goto(HOME + "?studio=app", wait_until="networkidle")
             page.wait_for_selector("#status.online", timeout=8000)
             results["editor"] = sample()
+            # Close just Studio, keeping the same browser and a blank tab alive.
+            blank_tab = context.new_page()
+            page.close()
+            page = blank_tab
+            results["closed"] = sample()
+            tab = context.new_cdp_session(page)
+            page.goto(HOME + "?studio=app", wait_until="networkidle")
+            page.wait_for_selector("#status.online", timeout=8000)
             for _ in range(3):
                 page.evaluate("""() => {
                   for(let i=0;i<5;i++)
@@ -75,6 +82,7 @@ def measure(pw, path):
             results["again"] = sample()
             results["browser"] = browser.version
             browser.close()
+            results["serverAfter"] = round(private(server.pid), 1)
             return results
         finally:
             server.terminate()
@@ -85,4 +93,23 @@ if __name__ == "__main__":
         raise SystemExit("Pass one or more Studio executable paths.")
     with sync_playwright() as pw:
         for path in sys.argv[1:]:
-            print(json.dumps(measure(pw, path)), flush=True)
+            results = measure(pw, path)
+            # A hosted runner may lack a Windows Explorer shell. Never
+            # start the interactive tray on a user's machine in this test.
+            if sys.platform == "win32" and os.getenv("RUNNER_ENVIRONMENT") == "github-hosted":
+                from urllib.request import Request, urlopen
+                proc = subprocess.Popen([Path(path).resolve(), "--no-browser"])
+                try:
+                    time.sleep(2)
+                    req = Request(HOME + "api/tray", data=b'{"action":"status"}',
+                                  headers={"Origin": HOME.rstrip("/"), "X-Studio":"desktop-3"})
+                    with urlopen(req, timeout=3) as response:
+                        if json.load(response).get("available"):
+                            results["idleTray"] = round(private(proc.pid), 1)
+                except OSError:
+                    pass
+                finally:
+                    if proc.poll() is None:
+                        proc.terminate()
+                    proc.wait(5)
+            print(json.dumps(results), flush=True)

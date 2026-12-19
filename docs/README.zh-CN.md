@@ -12,7 +12,7 @@
 
 离线编辑请选择「DrunkDeer 编辑器」。点击 Keyboard Studio 标志即可返回首页。下方部分截图使用旧名称。
 
-[下载 Windows 安装程序](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.4/DrunkDeer-Studio-Setup-x64.exe) · [免安装版](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.4/DrunkDeer-Studio-Portable-x64.zip) · [Русский](README.ru.md) · [English](README.en.md) · [项目主页](../README.md)
+[下载 Windows 安装程序](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.5/DrunkDeer-Studio-Setup-x64.exe) · [免安装版](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.5/DrunkDeer-Studio-Portable-x64.zip) · [Русский](README.ru.md) · [English](README.en.md) · [项目主页](../README.md)
 
 Keyboard Studio 是由键盘爱好者独立开发的项目，与 DrunkDeer 官方无关。我们希望调节每个按键的灵敏度、更改灯光、为不同游戏设置配置都能更方便。Studio 在本地运行，无需注册。
 
@@ -78,7 +78,11 @@ A75 系列可以点击 **设置 Fn**，为配置中空闲的 Fn + F7–F12 添�
 
 打开 **自动切换配置**，将游戏的 .exe 文件与配置关联，开启 **保持当前配置，直到游戏退出**。游戏激活后，即使最小化或切到另一台显示器，配置也会保留。请选游戏本身的程序名，启动器可能在游戏退出后继续运行。如果希望配置跟随前台窗口，请关闭此选项。要让键盘也自动切换，还需单独允许自动写入。
 
-游戏时请使用最小化按钮保持 USB 连接。关闭窗口后，托盘图标和本地服务可以继续运行，但编辑器会关闭。右键点击托盘图标可暂停配置切换，同时结束当前测量。恢复后请手动重新开始测量。
+**关闭编辑器后继续游戏（实验功能）** 适用于 Windows 上兼容的 DrunkDeer 键盘。仅经过模拟器测试。请先备份设置，只连接一把键盘，保存修改，停止测量并关闭实时模式。启用关闭时最小化到托盘、游戏配置自动切换和自动写入。选中日常配置，设置游戏规则，点击「关闭编辑器后继续游戏」，在 Windows 中确认。显示托盘提示后即可关闭浏览器。
+
+托盘模式可切换灵敏度、普通快速触发和已允许用于游戏的主灯光。按键映射、旋钮和侧灯保持原样。如需切换这些设置、使用 Turbo、RT Plus 或诊断，请最小化编辑器。重新连接编辑器或退出 Studio 后，本次托盘会话结束。重启后需要再次开启。退出前请等待日常配置恢复，键盘可能保留最后写入的设置。
+
+普通模式下，游戏时请使用最小化按钮保持 USB 连接。关闭窗口后，托盘图标和本地服务可以继续运行，但编辑器会关闭。右键点击托盘图标可暂停配置切换，同时结束当前测量。恢复后请手动重新开始测量。
 
 ## 数据和更新
 

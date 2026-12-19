@@ -13,7 +13,7 @@ import json
 import re
 from urllib.request import Request, urlopen
 
-VERSION = "5.0.0-beta.4"
+VERSION = "5.0.0-beta.5"
 
 
 def release_info(beta):
@@ -50,13 +50,15 @@ class LocalFiles(SimpleHTTPRequestHandler):
                       '.js': 'text/javascript', '.css': 'text/css'}
 
     def do_POST(self):
-        if (self.path not in ('/api/desktop','/api/update','/api/keyboards') or
+        if (self.path not in ('/api/desktop','/api/update','/api/keyboards','/api/tray') or
             self.headers.get('Host')!=f'{HOST}:{PORT}' or
             self.headers.get('Origin')!=URL[:-1] or
             self.headers.get('X-Studio')!='desktop-3'):
             self.send_error(403)
             return
         data = {"windows":False, "paused":False, "index":-1}
+        if self.path=='/api/tray':
+            data = {'available':False}
         if self.path=='/api/keyboards':
             data = []
         if self.path=='/api/update':

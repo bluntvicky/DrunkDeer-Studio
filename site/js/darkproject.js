@@ -1,12 +1,7 @@
 // Dark Project Web Lab families. See docs/DARK-PROJECT.md for packet sources and limits.
 // Detection is passive. Settings may persist in flash, so there is no animation loop.
-const alu = {vendorId:0x342d, usagePage:0xff01, usage:1}
-const one = {vendorId:0x1a2c, usagePage:0xff00, usage:2}
-export const filters = Object.freeze([
-  {...alu,productId:0xe40f}, {...alu,productId:0xe410},
-  {...one,productId:0x1514}, {...one,productId:0x1513}
-].map(Object.freeze))
-
+import {darkproject as filters} from './filters.js'
+export {filters}
 const boards = new Map()
 function register(productId,name,model,slug) {
   const isOne = productId === 0x1514 || productId === 0x1513

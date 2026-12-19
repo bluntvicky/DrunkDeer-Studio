@@ -11,7 +11,7 @@ import {device} from './usb.js'
 import {catalog,actions} from './catalog.js'
 import {model,fullName,physical,coords,label,eventCode,letters,buildBoard} from './keyboard.js'
 import {palette,tones,customColor,command,groupsNames,knobLabels,protectedKey,titleFor,effect,modes,customAllowed,hasKnob} from './profile.js'
-let app,tab='sense',layer=0,knob=0,category=1,query='',preview=true,frameId,lastTick=0,dragging=null,buttons=[]
+let app,tab='sense',layer=0,knob=0,category=1,query='',preview=true,frameId,delayId,lastTick=0,dragging=null,buttons=[]
 const keys=()=>[...$('keyboard').querySelectorAll('.key')]
 const get=()=>app.get().studio
 const edit=(section,fn,drag=false)=>app.change(o=>{fn(o[section]);if(section!=='map')o[section].enabled=true},drag)
@@ -68,8 +68,13 @@ function switchTab(name){
 export function initEditor(api){
  app=api
  initPainting(app)
+ window.addEventListener('focus',()=>{
+   if(tab==='light'&&!document.hidden&&delayId!=null){
+      cancelPreview();lastTick=0;updatePreview(performance.now())
+   }
+ })
  document.addEventListener('visibilitychange',()=>{
-   cancelAnimationFrame(frameId)
+   cancelPreview()
    if(document.hidden){pulses=[];return}
    if(tab==='light'){lastTick=0;updatePreview(performance.now())}
  })
@@ -98,7 +103,7 @@ export function refresh(data,selection){
  $('keyboard').classList.toggle('values',sense&&$('numbers').getAttribute('aria-pressed')==='true')
  $('keyboard').classList.toggle('glow',light)
  $('keyboard').classList.toggle('mapping',mapping&&layer!==3)
- cancelAnimationFrame(frameId)
+ cancelPreview()
  if(light){lastTick=0;updatePreview(performance.now())}
  if(mapping&&layer!==3){
    for(const b of buttons){
@@ -128,22 +133,31 @@ export function refresh(data,selection){
     if(tab==='map'&&hasKnob())f.knobEnabled=f.enabled&&f.knobs.some(Boolean)
  }))
 }
+function cancelPreview(){
+ cancelAnimationFrame(frameId)
+ clearTimeout(delayId)
+ delayId=null
+}
 let pulses=[]
 const reactive=n=>[8,10,13].includes(n)
 function updatePreview(now){
  if(tab!=='light'||document.hidden)return
- const l=tones(get().light),mode=effect(l.mode),press=reactive(l.mode)
+ const raw=get().light,mode=effect(raw.mode),press=reactive(raw.mode)
+ const l=raw.mode===21?tones(raw):raw
  const duration=l.mode===10?750:1550-l.speed*105
  pulses=pulses.filter(p=>preview&&p.mode===l.mode&&now-p.time<duration)
- const animate=preview&&l.brightness>0&&(press?pulses.length>0:mode.speed&&l.speed>0)
+ // A single-colour rainbow has a constant hue and brightness.
+ const fixed=l.mode===3&&mode.color&&l.color
+ const animate=preview&&!fixed&&l.brightness>0&&(press?pulses.length>0:mode.speed&&l.speed>0)
  if(!animate||now-lastTick>=48||!lastTick){
     lastTick=now
     const t=animate?now/1000*(.13+l.speed*.065):.27
     const a=palette[l.color-1]||'#ff6940'
-    for(const k of buttons){
+    const phase=t*Math.PI*2
+    for(const [idx,k] of buttons.entries()){
       const id=+k.dataset.id,[x,y]=coords[id]
       let val=1,base=l.color&&mode.color?a:null
-      const phase=t*Math.PI*2,dist=Math.hypot(x-.5,(y-.5)*.51),idx=physical.indexOf(id)
+      const dist=(l.mode===12||l.mode===16)?Math.hypot(x-.5,(y-.5)*.51):0
       let hue=(x*.82+y*.18-t)*360
       switch(l.mode){
        case 1: val=0;break
@@ -180,17 +194,22 @@ function updatePreview(now){
        case 25: val=.2+.8*Math.abs(Math.cos(idx*12+phase*.85));break
        case 26: hue=340+40*Math.sin(x*5+phase);val=.2+.8*Math.abs(Math.sin(phase+idx*.55));break
       }
-      k.style.setProperty('--led',base||'hsl('+hue+' 100% 58%)')
-      k.style.setProperty('--power',Math.round(100*val*l.brightness/9)+'%')
+      const color=base||'hsl('+hue+' 100% 58%)',power=Math.round(100*val*l.brightness/9)+'%'
+      if(k.style.getPropertyValue('--led')!==color)k.style.setProperty('--led',color)
+      if(k.style.getPropertyValue('--power')!==power)k.style.setProperty('--power',power)
     }
  }
- if(animate)frameId=requestAnimationFrame(updatePreview)
+ if(!animate)return
+ // Don't run a callback on every screen refresh on the second monitor.
+ if(!press&&!document.hasFocus()){
+   delayId=setTimeout(()=>{delayId=null;frameId=requestAnimationFrame(updatePreview)},145)
+ }else frameId=requestAnimationFrame(updatePreview)
 }
 function pulse(id){
  if(tab!=='light'||!preview||!coords[id]||!reactive(get().light.mode))return
  pulses.push({id,mode:get().light.mode,time:performance.now()})
  if(pulses.length>12)pulses.shift()
- cancelAnimationFrame(frameId);lastTick=0;updatePreview(performance.now())
+ cancelPreview();lastTick=0;updatePreview(performance.now())
 }
 $('keyboard').addEventListener('pointerdown',e=>{const b=e.target.closest('.key');if(b)pulse(+b.dataset.id)})
 const extraCodes={0:'Escape',14:'Delete',21:'Backquote',32:'Minus',33:'Equal',34:'Backspace',36:'Home',

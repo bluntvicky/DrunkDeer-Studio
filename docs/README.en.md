@@ -12,7 +12,7 @@ Use a USB data cable, click Connect and allow access in Chrome or Edge. On the n
 
 For offline editing, select DrunkDeer editor. Click the Keyboard Studio logo to return home. Some screenshots below show the previous name.
 
-[Download for Windows](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.4/DrunkDeer-Studio-Setup-x64.exe) · [Руководство на русском](README.ru.md) · [Ask for help](https://github.com/bluntvicky/DrunkDeer-Studio/issues/new/choose)
+[Download for Windows](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.5/DrunkDeer-Studio-Setup-x64.exe) · [Руководство на русском](README.ru.md) · [Ask for help](https://github.com/bluntvicky/DrunkDeer-Studio/issues/new/choose)
 
 Studio is an independent fan project, unaffiliated with DrunkDeer. Choose Russian, English or [Simplified Chinese](README.zh-CN.md) under **Settings → Language**.
 
@@ -24,11 +24,11 @@ Back up your current settings in [Antler](https://drunkdeer-antler.com/drunk/ind
 
 ## Install Studio on Windows
 
-On Windows 10 or 11 x64, run the [installer](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.4/DrunkDeer-Studio-Setup-x64.exe). On **Additional options**, choose a desktop shortcut, a Start menu shortcut, both or neither. Both boxes start checked. Starting at sign-in is optional and off by default. You can install for your account without administrator rights.
+On Windows 10 or 11 x64, run the [installer](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.5/DrunkDeer-Studio-Setup-x64.exe). On **Additional options**, choose a desktop shortcut, a Start menu shortcut, both or neither. Both boxes start checked. Starting at sign-in is optional and off by default. You can install for your account without administrator rights.
 
 **Already using Studio?** Right-click its icon next to the clock, choose **Quit**, then run the installer in your existing folder. This lets you change your shortcuts and updates the uninstaller. An in-app update replaces the app itself and leaves your shortcuts alone.
 
-To try Studio without installing, extract the [portable ZIP](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.4/DrunkDeer-Studio-Portable-x64.zip) into a folder you own and open `DrunkDeer-Studio.exe`. Download from the project's releases page. The files don't have a Windows Authenticode certificate.
+To try Studio without installing, extract the [portable ZIP](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.5/DrunkDeer-Studio-Portable-x64.zip) into a folder you own and open `DrunkDeer-Studio.exe`. Download from the project's releases page. The files don't have a Windows Authenticode certificate.
 
 ### Choose what happens at sign-in
 
@@ -41,7 +41,7 @@ Open **Settings → System**. Windows saves the changes immediately for your acc
 - **Start minimized** becomes available when you turn on startup. The window loads and minimizes so game switching can work. You may briefly see it open.
 - **Keep Studio in the tray on close** keeps the local server and tray icon running after you close the editor. Switch this off if you want the close button in the standalone window to quit Studio.
 
-**Use Minimize to keep USB and game switching active.** Closing the window ends the editor session. Opening the shortcut again brings back the existing window or reopens the editor if only the tray icon is left.
+**Minimize the editor for full game profiles.** Closing it normally ends switching. For sensitivity, Rapid Trigger and main lighting, try [Play without the editor](#tray-games).
 
 Prefer a tab? Open [your local Studio page](http://127.0.0.1:17876/) in Chrome or Edge while Studio is running. Use the same browser and browser profile to see your saved settings. Keep just one editor connected to USB.
 
@@ -135,6 +135,11 @@ After connecting, open **Live mode** next to **Save**. Start with **Lighting** a
 **RT Plus.** In **Modes**, compare Last Win and RDT in the help card. Choose a mode, Ctrl-click two keys and click **Add**. Turning RT Plus off hides up to five saved pairs. On a standard A75, enable both **Remap** and **Modes** to write RT Plus. Check the primary layer and your game's rules first. RDT thresholds vary by model. In high precision mode with RT on, zero travel may be encoded as 0.01 mm. Turbo turns off RT Plus and sensor monitoring and limits lighting.
 
 ### Keep your game profile on a second monitor
+
+<a id="tray-games"></a>
+**Play without the editor** is experimental on compatible DrunkDeer devices in Windows. Back up your settings first. Connect one keyboard, save changes, finish tests and turn off Live mode. Enable **Keep Studio in the tray on close**, game switching and automatic writes. Choose your usual profile, set up your rules, then select **Play without the editor** and confirm in Windows. You can close the browser when the tray page appears.
+
+Sensitivity, standard Rapid Trigger and main lighting enabled for games can switch in the tray. Assignments, knob settings and side lighting stay unchanged. Keep the editor minimized for those, Turbo, RT Plus or diagnostics. Pause with the tray icon. Reconnecting in the editor or quitting Studio ends the session. Start it again after restarting Windows. Wait for the previous profile to return before quitting. Keyboard firmware may retain changes. Tray writes have been tested with simulators.
 
 In **Game switching**, link the game executable to a saved profile and enable **Keep the profile until the game closes**. Wait for the game to activate once. You can now minimize it or use another display. Studio keeps the first game profile until that process ends, even when another game opens. Pick the actual game executable, since launchers can keep running after you quit a game.
 

@@ -33,6 +33,7 @@ async function enter(){
  })
  await ready
  waiting?.remove()
+ if(waiting&&localStorage.getItem('ks5:tray.session'))await trayPage()
 }
 
 function standby(open){
@@ -53,8 +54,32 @@ function standby(open){
  return card
 }
 
+async function trayPage(){
+ const url=new URL(location.href)
+ url.searchParams.delete('tray')
+ history.replaceState(null,'',url)
+ const res=await fetch('/api/tray',{method:'POST',headers:{'X-Studio':'desktop-3'},body:'{"action":"status"}'})
+ if(!res.ok||!(await res.json()).active)return
+ const lang=localStorage.getItem('ks5:dd31.lang')
+ const tr=(ru,en,zh)=>lang==='en'?en:lang==='zh'?zh:ru
+ document.documentElement.lang=lang==='en'?'en':lang==='zh'?'zh-CN':'ru'
+ const app=url.searchParams.get('studio')==='app'
+ document.title='Keyboard Studio'+(app?' — ':' · ')+tr('В трее','Tray mode','托盘模式')
+ const card=document.createElement('section')
+ card.id='standby'
+ card.className='card'
+ card.innerHTML='<img src="images/mark.svg" width="48" height="48" alt=""><h1>'+
+    tr('Studio работает в трее','Studio is running in the tray','Studio 正在托盘中运行')+'</h1><p>'+
+    tr('Это окно можно закрыть. Профили будут меняться в играх. Для паузы нажми на значок у часов правой кнопкой мыши.','You can close this window. Profiles will switch in games. Right-click the tray icon to pause switching.','可以关闭此窗口。游戏中会自动切换配置。右键单击托盘图标即可暂停。')+
+    '</p><button class="btn secondary" id="returnEditor">'+tr('Вернуться в редактор','Return to editor','返回编辑器')+'</button>'
+ document.body.append(card)
+ if(app&&history.length===1)window.close()
+ await new Promise(resolve=>card.querySelector('button').onclick=resolve)
+ card.remove()
+}
 try{
  migrate(localStorage)
+ if(new URLSearchParams(location.search).has('tray'))await trayPage()
  await enter()
  const {start}=await import('./dashboard.js')
  await start()

@@ -9,7 +9,7 @@ import {lang,t,translatedLabel} from './language.js'
 
 const repo='https://github.com/bluntvicky/DrunkDeer-Studio'
 let editsPending=()=>false, generic=false, initialized=false
-const current='5.0.0-beta.4',read=k=>localStorage.getItem('dd31.'+k),save=(k,v)=>safeSave('dd31.'+k,v)
+const current='5.0.0-beta.5',read=k=>localStorage.getItem('dd31.'+k),save=(k,v)=>safeSave('dd31.'+k,v)
 const enabled=k=>read(k)==='1',channel=()=>read('channel')!=='stable'?'beta':'stable'
 const when=ms=>new Date(+ms).toLocaleString(lang==='zh'?'zh-CN':lang==='en'?'en-GB':'ru-RU',{dateStyle:'short',timeStyle:'short'})
 const on=(key,fn)=>{if($(key))$(key).onclick=fn}
@@ -152,7 +152,7 @@ function systemSettings(){
        button.closest('.systemRow').classList.toggle('inactive',blocked)
     }
     $('closeHint').textContent=state.tray?
-      t('Крестик закроет окно, но Studio останется рядом с часами. Чтобы сохранить связь с клавиатурой и переключать профили в играх, сверни окно кнопкой «−».','Closing the window keeps the local server and tray icon running. Use Minimize to keep USB and game switching active.'):
+      t('Крестик закроет редактор. Для смены профилей сверни окно кнопкой «−» или заранее выбери «Играть без окна» в автопереключении, если этот режим доступен.','Closing the window leaves Studio in the tray. To keep switching profiles, minimize the editor or select Play without the editor first, if available.'):
       t('Крестик в отдельном окне завершит работу Studio и локального сервера.','Closing the standalone window also stops Studio and the local server.')
  }
  async function change(action='status'){
