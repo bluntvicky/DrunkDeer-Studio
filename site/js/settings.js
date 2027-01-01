@@ -18,7 +18,7 @@ const item=(id,title,symbol)=>'<button class="ddLink" id="'+id+'">'+icon(symbol)
 const toggle=(id,title,value)=>'<div class="ddBool"><span>'+title+'</span><button aria-label="'+title+'" role="switch" class="toggle" aria-checked="'+!!value+'" id="'+id+'"></button></div>'
 const note=txt=>'<p class="smallnote">'+txt+'</p>'
 let found=null,checking=false,updating=false,feedback='',caps={},history=[]
-const scoped=/^(studio\.(profile\.\d+|a75\.ansi\.v1|model|rgb\.(?:scenes\.\d+|favorites|recent))|finish\.\d+|games\.\d+|dd\.theme|current_iso)$/
+const scoped=/^(studio\.(profile\.\d+|selected\.\d+|a75\.ansi\.v1|model|rgb\.(?:scenes\.\d+|favorites|recent))|finish\.\d+|games\.\d+|dd\.theme|current_iso)$/
 function listCopies(){
  try{const a=JSON.parse(read('copies'));if(Array.isArray(a))return a.slice(0,10)}catch{}
  return []

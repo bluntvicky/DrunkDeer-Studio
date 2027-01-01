@@ -2,6 +2,7 @@ import {storage as localStorage} from './storage.js'
 import {initHelp,tip} from './help.js'
 import {t,translatedLabel} from './language.js'
 import {builtInProfiles} from './builtins.js'
+import {lockProfiles,mergeProfile} from './profile-store.js'
 import {initSettings,snapshot,beforeUpgrade} from './settings.js'
 import {tuneTemplates,visibleGroups,initialSelection,useFinish,storedFinish} from './themes.js'
 import {initSession,isMeasuring,endStats,loadRules} from './session.js'
@@ -15,7 +16,14 @@ import {device,connect,autoConnect} from './usb.js'
 import {initPreview,queuePreview,previewBase,previewing,pendingRecovery,savingHardware,saveToKeyboard,commitPreview,refreshPreviewBase,flushPreview,restore,leavePreview,syncStatus} from './live.js'
 import {startWizard} from './wizard.js'
 
-let storeKey,base,paint,builtIns,sharedMap=null
+let storeKey,base,paint,builtIns,sharedMap=null,storing=false
+const selectionKey=()=> 'studio.selected.'+model.id
+const rememberSelection=selected=>safeSave(selectionKey(),selected)
+function readCollection(){
+ const value=JSON.parse(localStorage.getItem(storeKey)??'{}')
+ if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Invalid profile collection')
+ return value
+}
 const fields=['action_point','downstroke','upstroke']
 const keyRT=k=>k.upstroke>0||k.downstroke>0
 const valid=(n,min)=>typeof n==='number'&&Number.isFinite(n)&&n>=min&&n<=2&&round(n)===n
@@ -41,14 +49,30 @@ function boot(n){
  configure(n);tuneTemplates();loadRules()
  storeKey=keyForStore()
  safeSave('studio.model',model.id)
- saved={};user=[];id='b2'
- try{saved=JSON.parse(localStorage.getItem(storeKey)||'{}')||{}}catch{toast('Не удалось восстановить часть локальных профилей. Проверьте сохранённые копии.')}
+ saved={};id='b2'
+ try{saved=readCollection()}catch{toast('Не удалось восстановить часть локальных профилей. Проверьте сохранённые копии.')}
  const preference=storedFinish(localStorage.getItem('finish.'+model.id),saved.caseIndex)
  caseKnown=preference!==null
  savedCase=preference??0
  useFinish(savedCase)
  factory.forEach(v=>v.profile.studio=optionsFor(+v.id[1]))
  base=factory.find(p=>p.id==='b0').profile
+ loadProfiles(saved)
+ const selectedId=localStorage.getItem(selectionKey())??saved.id
+ if(entries().some(entry=>entry.id===selectedId))id=selectedId
+ $('device').querySelector('strong').textContent='DrunkDeer '+model.name
+ $('device').querySelector('.tag').textContent=model.layout
+ $('device').title=fullName(model)+' · Выбрать модель'
+ $('keyboard').setAttribute('aria-label','Клавиши '+fullName(model))
+ const appWindow=new URLSearchParams(location.search).get('studio')==='app'||matchMedia('(display-mode: standalone)').matches
+ document.title=(appWindow?'Keyboard Studio — ':'Keyboard Studio · ')+fullName(model)
+ initBoard()
+ resetEditor()
+ choose(id,false)
+}
+function loadProfiles(collection){
+ saved=collection
+ user=[]
  const invalid=()=>toast('Не удалось восстановить часть локальных профилей. Проверьте сохранённые копии.')
  builtIns=builtInProfiles(factory,saved.builtIns,validate,invalid)
  sharedMap=null
@@ -56,33 +80,70 @@ function boot(n){
     try{sharedMap=readOptions({...optionsFor(),map:saved.sharedMap}).map}catch{invalid()}
  }
  try{
- for(const v of saved.user||[])if(/^u[0-9a-f-]+$/.test(v.id))user.push({id:v.id,profile:validate(v.profile),art:'folder'})
- for(const entry of entries()){
-   if(saved.drafts?.[entry.id]){
-     const profile=validate(saved.drafts[entry.id])
-     profile.showname=uniqueName(profile.showname.slice(0,27)+' · 3.1.0')
-     user.push({id:'u'+crypto.randomUUID(),profile,art:'folder'})
-   }
-   if(saved.id===entry.id)id=entry.id
- }
-}catch{toast('Не удалось восстановить часть локальных профилей. Проверьте сохранённые копии.')}
- $('device').querySelector('strong').textContent='DrunkDeer '+model.name
- $('device').querySelector('.tag').textContent=model.layout
- $('device').title=fullName(model)+' · Выбрать модель'
- $('keyboard').setAttribute('aria-label','Клавиши '+fullName(model))
- const appWindow=new URLSearchParams(location.search).get('studio')==='app'||matchMedia('(display-mode: standalone)').matches
- document.title=(appWindow?'Keyboard Studio — ':'Keyboard Studio · ')+fullName(model)
- if(saved?.drafts&&snapshot('migration'))persist()
- initBoard()
- resetEditor()
- choose(id,false)
+    for(const v of saved.user||[])if(/^u[0-9a-f-]+$/.test(v.id))user.push({id:v.id,profile:validate(v.profile),art:'folder'})
+    if(!saved.drafts)return
+    for(const entry of entries()){
+       if(!saved.drafts[entry.id])continue
+       const profile=validate(saved.drafts[entry.id])
+       profile.showname=uniqueName(profile.showname.slice(0,27)+' · 3.1.0')
+       user.push({id:'u'+crypto.randomUUID(),profile,art:'folder'})
+    }
+    migrateDrafts()
+ }catch{invalid()}
 }
 const entries=()=>builtIns.entries().concat(user)
 const entry=()=>entries().find(v=>v.id===id)
 const builtIn=()=>id.startsWith('b')
-// Shared bindings live alongside the profiles for just this physical layout.
-// The original maps remain intact until the user explicitly edits them locally.
-const persist=(selected=previewBase()||id,caseIndex=savedCase,profiles=builtIns.saved(),shared=sharedMap)=>safeSave(storeKey,JSON.stringify({id:selected,user,caseIndex,builtIns:profiles,sharedMap:shared}))
+const storageError=()=>toast('Браузер не смог сохранить изменения. Экспортируйте профиль в файл.',6500)
+async function migrateDrafts(){
+ const source=saved,converted={...saved,user},key=storeKey
+ delete converted.drafts
+ const ok=await lockProfiles(key,()=>{
+    if(saved!==source||JSON.stringify(source)!==JSON.stringify(readCollection()))return
+    return snapshot('migration')&&safeSave(key,JSON.stringify(converted))
+ }).catch(storageError)
+ if(ok&&saved===source)saved=converted
+}
+
+// A stale tab must never advance its baseline for profiles that it hasn't
+// reloaded. In particular a later edit must still detect a concurrent delete.
+async function persist(change,{reason,prepare,selected,background=false}={}){
+ if(storing)return false
+ const source=saved,chosen=id,key=storeKey
+ const unchanged=()=>source===saved&&chosen===id&&key===storeKey
+ let stored=false
+ if(previewing()&&!background&&!Object.hasOwn(change,'sharedMap'))change.sharedMap=sharedMap
+ storing=true
+ document.body.inert=true
+ try{
+    const check=prepare&&(()=>{
+       if(!unchanged())return false
+       if(!mergeProfile(source,readCollection(),change)){conflict();return false}
+       return prepare()
+    })
+    let local
+    const ok=await lockProfiles(key,()=>{
+       if(!unchanged())return false
+       const current=readCollection()
+       if(change.creating)change.profile.showname=uniqueName(change.profile.showname,current.user)
+       const next=mergeProfile(source,current,change)
+       local=background?mergeProfile(source,source,change):next
+       if(!next||!local){conflict(!!prepare&&!!device.info);return false}
+       if(reason)snapshot(reason)
+       stored=safeSave(key,JSON.stringify(next))
+       return stored
+    },check)
+    if(!ok||!unchanged())return false
+    if(selected)rememberSelection(selected)
+    loadProfiles(local)
+    return true
+ }catch{
+    if(stored)toast(t('Профиль записан на ПК. Не удалось подтвердить синхронизацию вкладок. Проверь сохранённые данные.','Profile saved on this PC. Tab synchronization could not be confirmed. Check the saved data.'),6500)
+    else storageError()
+    return false
+ }
+ finally{storing=false;document.body.inert=false}
+}
 function effective(p){
  if(!sharedMap)return p
  return {...p,studio:{...p.studio,map:{...sharedMap,shared:true}}}
@@ -90,7 +151,7 @@ function effective(p){
 const effectiveEntries=()=>entries().map(v=>({...v,profile:effective(v.profile)}))
 const original=()=>({...effective(entry().profile),caseIndex:savedCase})
 const dirty=()=>!!data&&(previewBase()&&id!==previewBase()||JSON.stringify(data)!==JSON.stringify(original()))
-const editing=()=>!!(dirty()||previewing()||pendingRecovery()||savingHardware())
+const editing=()=>!!(storing||dirty()||previewing()||pendingRecovery()||savingHardware())
 function changed(){
  useFinish(data.caseIndex)
  render();queuePreview()
@@ -115,7 +176,7 @@ function choose(next,remember=true){
  data=copy(original())
  selected=new Set(initialSelection(data.studio))
  past=[];future=[];adjusting=false
- if(remember)persist()
+ if(remember)rememberSelection(previewBase()||id)
  document.body.classList.remove('drawer')
  renderNav();render();queuePreview()
 }
@@ -192,7 +253,6 @@ function confirmReset(v){
     if(store!==builtIns||active!==(key===id))return
     const defaults={...copy(effective(store.original(key))),caseIndex:savedCase}
     const previous=data
-    snapshot('reset')
     // A live reset uses the same USB transaction as Save. If it fails,
     // the previously saved version and the open draft remain available.
     if(active){
@@ -203,9 +263,9 @@ function confirmReset(v){
     const revert=()=>{
        if(active&&data===defaults){data=previous;changed()}
     }
-    if(active&&previewing()&&!await readyToSave()){revert();return}
-    if(store!==builtIns||active&&data!==defaults)return
-    if(!store.write(key,null,next=>persist(active?key:undefined,savedCase,next))){revert();return}
+    const ok=await persist({id:key,profile:null},{reason:'reset',selected:active?key:null,
+       prepare:active&&previewing()?()=>readyToSave():null,background:!active})
+    if(!ok){revert();return}
     if(active){
        choose(key,false)
        commitPreview()
@@ -216,8 +276,43 @@ function confirmReset(v){
     toast(t('Восстановлены исходные настройки профиля «','Restored original settings for “')+name+t('»','”'))
  })
 }
-function uniqueName(n){
- const names=entries().map(o=>o.profile.showname.toLowerCase())
+function conflict(sent=false){
+ const reload=!previewing()&&!pendingRecovery()&&!savingHardware()
+ const action=(key,art,title)=>'<button class="ddLink" id="'+key+'">'+icon(art)+'<span>'+title+'</span>'+icon('right')+'</button>'
+ show(t('Конфликт профилей','Profile conflict'),'layers',
+    '<p>'+t('В другой вкладке изменились профили или общие настройки. Черновик остался здесь.','Profiles or shared settings changed in another tab. Your draft is still open here.')+'</p>'+
+    (sent?'<p class="warn">'+t('Проверь клавиатуру. Настройки могли уже примениться.','Check your keyboard. Settings may already have been applied.')+'</p>':'')+
+    action('conflictCopy','plus',t('Сохранить черновик как копию на ПК','Save draft as a copy on this PC'))+
+    (reload?action('conflictReload','undo',t('Отбросить черновик и загрузить с ПК','Discard draft and reload from this PC')):'')+
+    action('conflictExport','export',t('Экспортировать','Export'))+
+    '<div class="modalfoot"><button class="btn secondary" data-close>'+t('Остаться','Stay')+'</button></div>')
+ $('conflictExport').onclick=()=>exportProfile(data)
+ $('conflictCopy').onclick=()=>finishDialog(async()=>{
+    const profile=localProfile(data)
+    profile.showname=profile.showname.slice(0,30)+t(' · копия',' · copy')
+    const key='u'+crypto.randomUUID()
+    const background=previewing()||pendingRecovery()
+    if(!await persist({id:key,profile,creating:true},{background,selected:background?null:key}))return
+    if(background)renderNav()
+    else choose(key,false)
+    toast(t('Копия добавлена в «Мои профили»','Copy added to My profiles'))
+ })
+ if(reload)$('conflictReload').onclick=()=>{
+    if(previewing()||pendingRecovery()||savingHardware())return
+    try{
+       const current=readCollection()
+       const finish=storedFinish(localStorage.getItem('finish.'+model.id),current.caseIndex)
+       savedCase=finish??0
+       caseKnown=finish!==null
+       useFinish(savedCase)
+       loadProfiles(current)
+       close()
+       choose(entry()?id:'b2')
+    }catch{storageError()}
+ }
+}
+function uniqueName(n,others=[]){
+ const names=entries().concat(others).map(o=>o.profile.showname.toLowerCase())
  let name=n.slice(0,40)
  for(let i=2;names.includes(name.toLowerCase());i++)name=n.slice(0,35)+' '+i
  return name
@@ -235,25 +330,25 @@ async function readyToSave(write=false){
 }
 function savedSuccessfully(saveColor=pickedCase===data.caseIndex||savedCase!==data.caseIndex,written=false){
  savedCase=data.caseIndex
+ data=copy(original())
  if(saveColor&&safeSave('finish.'+model.id,savedCase))caseKnown=true
  pickedCase=null
  commitPreview()
  renderNav();render()
  toast(written?'Профиль сохранён и применён на клавиатуре':device.info?'Изменения сохранены в профиле':'Профиль сохранён на компьютере')
 }
-function add(profile,imported,background=false){
- const p=localProfile(profile);p.showname=uniqueName(p.showname)
- const v={id:'u'+crypto.randomUUID(),profile:p,art:'folder'}
- user.push(v)
+async function add(profile,imported,background=false){
+ const v={id:'u'+crypto.randomUUID(),profile:localProfile(profile),creating:true}
  if(background){
-    if(!persist()){user.pop();return}
+    if(!await persist(v,{background:true}))return
     renderNav()
     toast(t('Копия добавлена в «Мои профили»','Copy added to My profiles'))
     return
  }
  const next=imported?savedCase:data.caseIndex
  const saveColor=pickedCase===next||next!==savedCase
- if(!persist(imported&&previewing()?previewBase():v.id,next)){user.pop();return}
+ if(!await persist({...v,caseIndex:next},{selected:imported&&previewing()?previewBase():v.id,
+    reason:imported?'import':null,background:imported&&previewing()}))return
  savedCase=next
  choose(v.id,false)
  if(!imported)savedSuccessfully(saveColor)
@@ -277,7 +372,9 @@ function saveAs(manage=false,imported=null,background=null){
    $('delete').onclick=()=>{
       if(previewing())return toast('Перед удалением выключите Live-режим.')
       show('Удалить профиль?','trash','<p>Профиль и его черновик исчезнут из этого браузера.</p>'+footer('Удалить'))
-      $('accept').onclick=()=>{snapshot('delete');user=user.filter(p=>p.id!==id);close();choose('b2')}
+      $('accept').onclick=()=>finishDialog(async()=>{
+         if(await persist({id,profile:null},{reason:'delete',selected:'b2'}))choose('b2',false)
+      })
    }
  }
  input.onkeydown=e=>{if(e.key==='Enter')$('accept').click()}
@@ -287,33 +384,22 @@ function saveAs(manage=false,imported=null,background=null){
     if(!manage&&!imported&&!background&&!await readyToSave())return
     close()
     if(manage){
-      entry().profile.showname=n;data.showname=n
+      if(!await persist({id,profile:{...entry().profile,showname:n}},{background:true}))return
+      data.showname=n
       for(const h of past.concat(future))h.showname=n
-      persist();changed();renderNav()
+      changed();renderNav()
     }else{
-      if(imported)snapshot('import')
-      const p=copy(source);p.showname=n;add(p,!!imported,!!background)
+      const p=copy(source);p.showname=n;await add(p,!!imported,!!background)
     }
  }
 }
 $('save').onclick=async()=>{
  const online=!!device.info
- if(online)document.body.inert=true
- try{
-    if(!await readyToSave(true))return
- }finally{if(online)document.body.inert=false}
- snapshot('save')
  const profile=localProfile(data)
  const nextMap=data.studio.map.shared?profile.studio.map:null
  if(nextMap)profile.studio.map=copy(entry().profile.studio.map)
- if(builtIn()){
-    if(!builtIns.write(id,profile,next=>persist(id,data.caseIndex,next,nextMap)))return
- }else{
-    const prev=entry().profile
-    entry().profile=profile
-    if(!persist(id,data.caseIndex,undefined,nextMap)){entry().profile=prev;return}
- }
- sharedMap=nextMap
+ const change={id,profile:builtIn()?builtIns.override(id,profile):profile,caseIndex:data.caseIndex,sharedMap:nextMap}
+ if(!await persist(change,{selected:id,reason:'save',prepare:online?()=>readyToSave(true):null}))return
  savedSuccessfully(undefined,online)
 }
 $('new').onclick=$('create').onclick=()=>saveAs()

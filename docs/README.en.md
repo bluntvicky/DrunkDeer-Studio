@@ -67,6 +67,8 @@ In **MOBA**, QWER, Space, ZXC and D/F start at 0.8 mm. Numbers 1–6 start at 0.
 
 **Save** applies the profile to the connected keyboard and keeps it in the current preset, even with live mode off. Without a keyboard it saves on this computer. A dot marks the presets you've customized. Each layout has its own profiles.
 
+**Two tabs.** You can save changes to different DrunkDeer profiles in the same browser profile. If another tab changes or deletes the same profile, Studio keeps your draft open. Choose [**Save draft as a copy on this PC**](screenshots/en/profile-conflict.png) to keep both versions, or export the draft as JSON. Choose **Discard draft and reload from this PC** only if you no longer need the draft. This option is hidden during live mode and pending recovery. Saving a copy leaves changes already sent over USB in place.
+
 | What you want to do | How to do it |
 | --- | --- |
 | Undo the latest edits | **Discard changes** returns to the last saved version. |

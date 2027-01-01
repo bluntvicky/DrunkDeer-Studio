@@ -20,6 +20,7 @@ export function builtInProfiles(factory,stored,validate,onInvalid){
  function matches(id,profile){
     return equal(comparable(profile),comparable(templates.get(id)))
  }
+ const override=(id,profile)=>!profile||matches(id,profile)?null:profile
  for(const [id,original] of templates){
     if(!stored||!Object.hasOwn(stored,id))continue
     try{
@@ -34,11 +35,12 @@ export function builtInProfiles(factory,stored,validate,onInvalid){
     original:id=>templates.get(id),
     modified:id=>Object.hasOwn(saved,id),
     saved:()=>saved,
+    override,
     // Update the visible list only after storage accepts the change.
     write(id,profile,persist){
        if(!templates.has(id))return false
        const next={...saved}
-       if(!profile||matches(id,profile))delete next[id]
+       if(!override(id,profile))delete next[id]
        else next[id]=profile
        if(!persist(next))return false
        saved=next

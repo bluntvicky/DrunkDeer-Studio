@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {detect,filters} from '../site/js/cidoo.js'
 import {report,match,identifyNative} from '../site/js/devices.js'
 import {migrate} from '../site/js/storage.js'
+import {mergeProfile} from '../site/js/profile-store.js'
 
 class Via extends EventTarget {
  constructor(name='CIDOO V65 V3'){
@@ -137,4 +138,29 @@ test('migration is once-only, independent of stable changes, opt-in and reversib
  migrate(db)
  assert.equal(db['ks5:studio.a75.ansi.v1'],'ongoing')
  assert.equal(db['studio.a75.ansi.v1'],'original')
+})
+
+test('a stale preset cannot reset another edit or discard shared layout changes',()=>{
+ const base={builtIns:{b2:{value:1.2}},user:[],sharedMap:null,caseIndex:1}
+ const now={...base,builtIns:{b2:{value:1.4}},sharedMap:{enabled:true},caseIndex:2}
+ const edit={id:'b3',profile:{value:1.5}}
+ assert.equal(mergeProfile(base,now,{id:'b2',profile:null}),null)
+ assert.equal(mergeProfile(base,now,{...edit,sharedMap:null}),null)
+ assert.equal(mergeProfile(base,now,{...edit,caseIndex:1}),null)
+ const merged=mergeProfile(base,now,edit)
+ assert.deepEqual(merged,{...now,builtIns:{b2:{value:1.4},b3:{value:1.5}}})
+ assert.equal(now.builtIns.b3,undefined)
+})
+
+test('stale rename, save and delete never replace or recreate a user profile',()=>{
+ const entry={id:'u1',profile:{showname:'First'}}
+ const renamed={id:'u1',profile:{showname:'Second'}}
+ const base={user:[entry]},current={user:[renamed]}
+ for(const change of [entry,{...entry,profile:null}]){
+    assert.equal(mergeProfile(base,current,change),null)
+    assert.equal(mergeProfile(base,{user:[]},change),null)
+    assert.equal(mergeProfile({}, {},change),null)
+ }
+ assert.equal(mergeProfile(base,current,{...renamed,id:'u2',creating:true}),null)
+ assert.deepEqual(mergeProfile(base,base,renamed).user,[renamed])
 })
