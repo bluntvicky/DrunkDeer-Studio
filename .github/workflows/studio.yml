@@ -28,6 +28,8 @@ jobs:
         run: npm test
       - name: Сборка приложения для Windows
         run: cargo build --locked --release
+      - name: Проверка значка в EXE и отказа при потере ресурсов
+        run: python tests/windows_icon.py
       - name: Запуск приложения и проверка локального сервера
         run: python tools/smoke.py target/release/DrunkDeer-Studio.exe
 

@@ -57,10 +57,10 @@ fn main() {
             .arg(&obj)
             .status()
     };
-    if result.map(|s| s.success()).unwrap_or(false) {
+    if result.as_ref().is_ok_and(|s| s.success()) {
         println!("cargo:rustc-link-arg={}", obj.display());
     } else {
-        println!("cargo:warning=Building without resource icon")
+        println!("cargo:warning=Building without resource icon: {result:?}")
     }
 }
 
