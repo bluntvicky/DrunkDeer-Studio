@@ -36,6 +36,20 @@ jobs:
         run: |
           if (!(Test-Path 'C:\Program Files (x86)\NSIS\makensis.exe')) { choco install nsis -y --no-progress }
           python tools/windows_smoke.py
+      - name: Проверка Portable ZIP и метаданных обновления без ключа
+        run: python tests/candidate.py
+      - name: Файлы кандидата для проверки до подписи
+        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'release/') && github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/upload-artifact@v4
+        with:
+          name: Keyboard-Studio-unsigned-${{ github.event.pull_request.head.sha }}
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            dist/DrunkDeer-Studio.exe
+            dist/DrunkDeer-Studio-Setup-x64.exe
+            dist/DrunkDeer-Studio-Portable-x64.zip
+            dist/update.json
 
   browser:
     name: Chromium и имитаторы USB
