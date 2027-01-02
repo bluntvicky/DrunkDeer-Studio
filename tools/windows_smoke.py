@@ -68,18 +68,26 @@ def check_resume(exe):
     pending.rename(exe)
     check_icon(exe)
     assert desktop.is_file() and menu.is_file()
-    subprocess.run(["pwsh", "-NoProfile", "-NonInteractive", "-Command", """
+    links = subprocess.check_output(["pwsh", "-NoProfile", "-NonInteractive", "-Command", """
         $ErrorActionPreference = 'Stop'
         $shell = New-Object -ComObject WScript.Shell
         foreach ($path in $env:STUDIO_DESKTOP, $env:STUDIO_MENU) {
             $link = $shell.CreateShortcut($path)
-            if ($link.TargetPath -ne $env:STUDIO_EXE -or
-                $link.IconLocation -notin @('', ',0', "$env:STUDIO_EXE,0")) {
-                throw "Shortcut does not use the installed EXE for its target and icon"
-            }
+            $link | Select-Object TargetPath, IconLocation | ConvertTo-Json -Compress
         }
-    """], check=True, timeout=20, env=dict(os.environ, STUDIO_EXE=str(exe),
-                                          STUDIO_DESKTOP=str(desktop), STUDIO_MENU=str(menu)))
+    """], timeout=20, env=dict(os.environ, STUDIO_DESKTOP=str(desktop), STUDIO_MENU=str(menu)))
+    for location, line in zip(("Desktop", "Start menu"), links.splitlines(), strict=True):
+        link = json.loads(line)
+        target = Path(link["TargetPath"])
+        icon = link["IconLocation"] or ""
+        print(f"{location}: target matches path={target == exe}, icon={icon!r}")
+        assert target.samefile(exe), f"{location} points to a different file"
+        # WScript returns a comma-separated path and index. An empty path
+        # uses the target itself, which may have a short (8.3) name.
+        if icon:
+            path, sep, index = icon.rpartition(",")
+            assert sep and int(index) == 0, f"{location} has a different icon index"
+            assert not path or Path(path).samefile(exe), f"{location} uses another icon"
     shell, user = ctypes.windll.shell32, ctypes.windll.user32
     icon = wintypes.HICON()
     assert shell.ExtractIconExW(str(exe), -101, None, ctypes.byref(icon), 1) == 1 and icon
