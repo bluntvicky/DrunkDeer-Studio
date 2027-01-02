@@ -5,11 +5,10 @@ import {model,physical,label} from './keyboard.js'
 import {device,inUse,automaticWrite,playInTray} from './usb.js'
 import {trigger} from './trigger.js'
 import {lang,t} from './language.js'
-import {zones} from './themes.js'
 
 let revision=0
 let app,windows=false,desktop=false,paused=false,game=-1,stage=-1,since=0,applied=-1,prior=null
-let busy=false,engine=false,live=null,result=null,refreshId,autoKey,config,lastTick=0
+let busy=false,live=null,result=null,refreshId,autoKey,config,lastTick=0
 let cards=[],suspended=false,polling=false
 const switcher=(id,active,text)=>'<button role="switch" class="toggle" aria-checked="'+!!active+'" id="'+id+'" aria-label="'+text+'"></button>'
 const btn=(id,fn)=>{if($(id))$(id).onclick=fn}
@@ -82,7 +81,7 @@ export function initSession(api){
  window.addEventListener('keydown',e=>{
     if(modal.open||e.repeat||!e.altKey||!e.shiftKey||!/^Digit[1-6]$/.test(e.code))return
     const target=app.entries()[+e.code.at(-1)-1]
-    if(target){e.preventDefault();app.choose(target.id);toast('Открыт профиль «'+target.profile.showname+'»')}
+    if(target){e.preventDefault();app.requestProfile(target.id,()=>toast('Открыт профиль «'+target.profile.showname+'»'))}
  })
 }
 // No periodic work for an idle editor. Restart on a rule, model or test
@@ -144,8 +143,11 @@ async function switchTo(id){
      const {map,light,plus}=target.studio
      await automaticWrite(target,{sense:true,light:light.enabled,map:map.enabled,plus:plus.enabled,knobs:map.enabled&&map.knobEnabled})
    }
+   // A local edit can start while a previously authorized USB write is in flight.
+   const editing=app.editing()
+   if(editing&&!config.hardware)return false
    if(prior===null)prior=app.current()
-   app.choose(id)
+   if(!editing)app.choose(id)
    toast((config.hardware?'Отправлен':'Открыт')+' профиль «'+target.showname+'»'+(config.hardware?' · сохранённая версия':''))
    return true
  }catch(e){

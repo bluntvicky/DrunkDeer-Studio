@@ -18,7 +18,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "dist"
 APP = "DrunkDeer-Studio.exe"
-VERSION = tomllib.loads((ROOT / "Cargo.toml").read_text())["package"]["version"]
+VERSION = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["package"]["version"]
 REPO = "bluntvicky/DrunkDeer-Studio"
 PORTABLE = "DrunkDeer-Studio-Portable-x64.zip"
 SETUP = "DrunkDeer-Studio-Setup-x64.exe"
@@ -46,6 +46,19 @@ def package(binary, signing_key):
         shutil.copyfile(binary, OUT/APP)
     nsis = shutil.which("makensis") or r"C:\Program Files (x86)\NSIS\makensis.exe"
     run(nsis, "/V2" if os.name == "nt" else "-V2", "installer/installer.nsi")
+    files, meta = archive_and_manifest()
+    signature = OUT/"update.sig"
+    run("openssl","pkeyutl","-sign","-rawin","-inkey",signing_key,"-in",meta,"-out",signature)
+    with tempfile.TemporaryDirectory() as work:
+        der=Path(work)/'public.der'
+        der.write_bytes(public)
+        run("openssl","pkeyutl","-verify","-rawin","-pubin","-keyform","DER","-inkey",der,
+            "-in",meta,"-sigfile",signature)
+    (OUT/"SHA256SUMS.txt").write_bytes("".join(f"{sha(f)}  {f.name}\n" for f in [*files,meta,signature]).encode())
+
+
+def archive_and_manifest():
+    """Package the Windows files already in dist, including during unsigned CI checks."""
     with zipfile.ZipFile(OUT/PORTABLE, "w", zipfile.ZIP_DEFLATED, compresslevel=8) as z:
         z.write(OUT/APP, APP)
         for f in ["README.md", "LICENSE", "SECURITY.md", "site/NOTICES.txt", "site/fonts/Onest-LICENSE.txt",
@@ -63,15 +76,9 @@ def package(binary, signing_key):
         "asset":APP, "bytes":(OUT/APP).stat().st_size,"sha256":sha(OUT/APP),
         "distributions":{f.name:sha(f) for f in files[1:]}
     }
-    meta, signature = OUT/"update.json", OUT/"update.sig"
+    meta = OUT/"update.json"
     meta.write_bytes((json.dumps(manifest,indent=2,sort_keys=True)+"\n").encode())
-    run("openssl","pkeyutl","-sign","-rawin","-inkey",signing_key,"-in",meta,"-out",signature)
-    with tempfile.TemporaryDirectory() as work:
-        der=Path(work)/'public.der'
-        der.write_bytes(public)
-        run("openssl","pkeyutl","-verify","-rawin","-pubin","-keyform","DER","-inkey",der,
-            "-in",meta,"-sigfile",signature)
-    (OUT/"SHA256SUMS.txt").write_bytes("".join(f"{sha(f)}  {f.name}\n" for f in [*files,meta,signature]).encode())
+    return files, meta
 
 
 if __name__ == "__main__":

@@ -12,6 +12,10 @@ Windows сообщает локальной странице пары USB-код
 
 Профили беты и стабильного выпуска хранятся отдельно. В том же браузере при первом запуске беты Studio копирует локальные настройки из прежней версии. Прежняя история резервных копий остаётся в 4.1.
 
+При восстановлении Studio временно хранит предыдущий набор данных DrunkDeer в том же браузере. Журнал удаляется после завершения или отмены операции. Если окно закрылось раньше, проверка продолжится при следующем запуске. Сеансы Live и трея из копии не переносятся.
+
+При сохранении профилей DrunkDeer вкладки сверяют случайную отметку последней записи для этой раскладки в localStorage и IndexedDB. В IndexedDB для этой проверки хранится только отметка. Она остаётся в браузере на этом компьютере.
+
 ## Где мои настройки?
 
 **На этом компьютере.** Локальный сервер доступен только по адресу `127.0.0.1:17876`. Браузер хранит для этого адреса профили, сцены, цвет корпуса, правила переключения игр, до 12 недавних и 12 избранных цветов и до десяти резервных копий. Если открыть другой браузер или другой профиль, список может оказаться пустым.
@@ -48,6 +52,10 @@ Windows сообщает локальной странице пары USB-код
 # Privacy in Studio
 
 Windows supplies USB vendor and product IDs locally. Device paths and serial numbers are excluded. The optional key test shows the last key only while the dialog has focus. You decide whether to copy the USB report and submit it on GitHub. Beta profiles use separate local storage.
+
+During a restore, Studio temporarily keeps the previous DrunkDeer data in the same browser. It removes this journal after completion or rollback, including on the next launch after an interruption. Live and tray sessions are excluded from restores.
+
+When saving DrunkDeer profiles, tabs compare a random marker for the latest save of this layout in localStorage and IndexedDB. Only the marker is stored in IndexedDB for this check. It stays in your browser on this computer.
 
 Studio works without an account. There is no developer telemetry.
 

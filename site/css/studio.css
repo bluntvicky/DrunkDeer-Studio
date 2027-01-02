@@ -206,6 +206,7 @@ body:has(dialog[open]){overflow:hidden}
 .modalfoot{justify-content:end;margin-top:24px;flex-wrap:wrap}
 dialog p,dialog li{color:var(--muted);line-height:1.55;font-size:14px;font-weight:440;margin:12px 0}
 dialog strong{color:var(--text)}
+#draftName{overflow-wrap:anywhere}
 dialog input[type=text],select{width:100%;border-radius:11px;background:var(--panel);border:1px solid var(--stroke);padding:12px 13px;margin-top:6px}
 dialog .smallnote{font-size:13px;color:var(--muted)}
 dialog .note{background:var(--soft);border-radius:12px;padding:13px 15px}

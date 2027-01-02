@@ -1,6 +1,8 @@
 # Keyboard Studio
 
-[**Попробовать 5.0 Beta 5 для Windows**](https://github.com/bluntvicky/DrunkDeer-Studio/releases/tag/v5.0.0-beta.5) · [Стабильная версия 4.1 для DrunkDeer](https://github.com/bluntvicky/DrunkDeer-Studio/releases/tag/v4.1.0)
+**Кандидат 5.0.0-beta.6.** Studio предупреждает о черновике перед сменой профиля, проверяет копии до восстановления и объясняет причину отказа подключения Blade. В клиенте обновление появится после публикации в канале Beta.
+
+[**Опубликованные сборки для Windows**](https://github.com/bluntvicky/DrunkDeer-Studio/releases) · [Стабильная версия 4.1 для DrunkDeer](https://github.com/bluntvicky/DrunkDeer-Studio/releases/tag/v4.1.0)
 
 [Русский](docs/README.ru.md) · [English](docs/README.en.md) · [简体中文](docs/README.zh-CN.md)
 
@@ -36,7 +38,7 @@
 
 ## Как попробовать бету
 
-1. Сохрани текущие настройки клавиатуры в фирменной программе, затем закрой её. Для теста удобно распаковать [Portable ZIP](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.5/DrunkDeer-Studio-Portable-x64.zip) в отдельную папку. Закрой предыдущую Studio через значок у часов.
+1. Сохрани текущие настройки клавиатуры в фирменной программе, затем закрой её. Для теста удобно распаковать [Portable ZIP](https://github.com/bluntvicky/DrunkDeer-Studio/releases) в отдельную папку. Закрой предыдущую Studio через значок у часов.
 2. Запусти `DrunkDeer-Studio.exe`. Имя файла и адрес репозитория сохранились для совместимости с обновлениями. Для работы в браузере открой [локальную страницу](http://127.0.0.1:17876/), пока Studio запущена.
 3. Подключи клавиатуру кабелем. Нажми **«Подключить»** и разреши доступ. Studio попробует сама открывать единственную разрешённую клавиатуру при следующих запусках. Это можно отключить в настройках.
 4. Сверь модель и расположение клавиш. На новых устройствах изменения видны сначала на схеме. **«Сохранить сцену»** оставит рисунок на этом компьютере. **«Сохранить на клавиатуре»** заменит настройку устройства.
@@ -48,7 +50,7 @@
 
 ## English
 
-Keyboard Studio is an independent fan project for Windows and the local web. [Beta 5](https://github.com/bluntvicky/DrunkDeer-Studio/releases/tag/v5.0.0-beta.5) adds optional tray-based game switching for compatible DrunkDeer keyboards. New device adapters and tray switching have been tested with simulators. Back up your settings before writing to hardware. [Read the guide](docs/README.en.md).
+Keyboard Studio is an independent fan project for Windows and the local web. The 5.0.0-beta.6 candidate protects drafts and backups and improves Blade connection diagnostics. [Published Windows builds](https://github.com/bluntvicky/DrunkDeer-Studio/releases) are listed separately. New device adapters and tray switching have been tested with simulators. Back up your settings before writing to hardware. [Read the guide](docs/README.en.md).
 
 <details>
 <summary>Для разработчиков · Устройство проекта, сборка и тесты</summary>
@@ -76,6 +78,11 @@ cargo build --release --locked
 
 - Для проверки готовой сборки закрой Studio и выполни `python tools/smoke.py target/release/DrunkDeer-Studio.exe`.
 - Для проверки интерфейса запусти сервер, установи Playwright для Python и Chromium. Выполни `python tests/desktop.py` и `python tests/diagnostics.py` для проверки профилей и датчиков A75. Команда `python tests/boards.py` проверит редактор новых устройств. Тесты работают на имитаторах USB.
+- Команда `python tests/profile_tabs.py` проверяет сохранение профилей DrunkDeer в двух вкладках, одновременные правки, удаление, сбои хранилища и переход с 4.1.
+- `python tests/backup_restore.py` проверяет нехватку места, повреждённые копии, второе окно и перезапуск на разных этапах восстановления.
+- `python tests/zet_connect.py` проверяет отказы доступа, опрос версии и повторное подключение Blade. `python tests/zet_idle.py` проверяет шесть минут простоя на имитаторе. [Диагностика ZET и ARDOR](docs/ZET-ARDOR.md).
+- Для полного прогона интерфейса установи Python 3.12, `python -m pip install playwright==1.62.0` и `python -m playwright install --only-shell chromium`. Освободи порт 17876 и запусти `python tools/browser_tests.py`. Сценарий сам запустит и остановит локальный сервер. Замеры расхода памяти выполняются отдельно.
+- Команда `python tests/drafts.py` проверяет черновики на имитаторе A75 при смене профиля, импорте, работе Live и игровых правил. Сохранение на ПК при переходе проверяется отдельно от записи на клавиатуру.
 - Команда `python tests/memory.py` проверяет открытие второй вкладки. Команда `python tests/tray.py` проверяет отмену запуска и возврат из трея на имитаторе A75. Для сравнения расхода памяти закрой локальный сервер, укажи путь к Chrome в `CHROMIUM_PATH` и выполни `python tests/footprint.py старый.exe новый.exe`. Для этого нужны Playwright и psutil. В результате указана частная резидентная память в МиБ для чистого браузера и отдельно для сервера.
 
 [Как выпустить обновление](docs/PUBLISH.md) · [Компоненты / Credits](site/NOTICES.txt) · [Onest](site/fonts/Onest-LICENSE.txt)

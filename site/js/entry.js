@@ -1,4 +1,5 @@
 import {migrate} from './storage.js'
+import {openEditor} from './restore.js'
 
 // Acquire the editor slot before loading the UI, reading USB or starting timers.
 // This lock is independent of the exclusive device lock used for actual writes.
@@ -81,6 +82,7 @@ try{
  migrate(localStorage)
  if(new URLSearchParams(location.search).has('tray'))await trayPage()
  await enter()
+ await openEditor()
  const {start}=await import('./dashboard.js')
  await start()
 }catch(e){

@@ -9,6 +9,7 @@ const tr=(ru,en,zh)=>({ru,en,zh})[lang]
 const query=new URLSearchParams(location.search)
 const route=new AbortController()
 let shell,active,release,controller,busy=false,opening=false,stopTest
+let replugged=false
 const text=(name,ru,en,zh)=>'<button type="button" class="ksLink" id="'+name+'">'+tr(ru,en,zh)+'</button>'
 const canUse=()=>navigator.hid?.requestDevice&&window.isSecureContext
 const noUSB=()=>toast(tr('Для доступа по USB открой Studio в Chrome или Edge.','USB requires Chrome or Edge.','请使用 Chrome 或 Edge 连接 USB。'))
@@ -106,13 +107,23 @@ function home(message='',device){
  $('ksTest').onclick=test
  $('ksRequest').onclick=()=>request(device)
 }
+function connectionError(stage){
+ switch(stage){
+   case 'access':return tr('Доступ к USB заблокирован. Проверь разрешения Studio в браузере.','USB access blocked. Check Studio permissions in your browser.','USB 访问被阻止。请检查浏览器中 Studio 的权限。')
+   case 'open':return tr('Не удалось открыть USB-интерфейс. Закрой другие программы подсветки и повтори подключение.','Could not open the USB interface. Close other lighting apps and reconnect.','无法打开 USB 接口。请关闭其他灯光软件并重新连接。')
+   case 'timeout':return tr('Клавиатура не ответила на запрос версии. Переподключи кабель и нажми «Подключить».','No reply to the version request. Reconnect the cable and click Connect.','键盘未响应版本请求。请重新插拔连接线并点击连接。')
+   case 'request':return tr('Не удалось запросить версию по USB. Проверь кабель и повтори подключение.','Could not request the version over USB. Check the cable and reconnect.','无法通过 USB 请求版本信息。请检查连接线并重试。')
+   case 'revision':return tr('Версия клавиатуры не распознана. Можно добавить модель через GitHub.','Unrecognized revision. You can request support via GitHub.','未识别此版本。可在 GitHub 上申请支持。')
+   default:return tr('Не удалось открыть редактор. Перезапусти Studio.','Could not open the editor. Restart Studio.','无法打开编辑器。请重启 Studio。')
+ }
+}
 async function connect(d){
  const adapter=match(d)
  if(!adapter||busy||active||modal.open)return
  if(adapter.editor){busy=true;return editor(d)}
  busy=true
  if($('ksConnect'))$('ksConnect').disabled=true
- const failed=tr('Версия клавиатуры не распознана. Можно добавить модель через GitHub.','Unrecognized revision. You can request support via GitHub.','未识别此版本。可在 GitHub 上申请支持。')
+ let stage='open'
  try{
    release=await acquire()
    if(!release){home(tr('Клавиатура занята в другом окне Studio.','Another Studio window is using this keyboard.','另一个窗口正在使用键盘。'));return}
@@ -120,9 +131,11 @@ async function connect(d){
    if(!d.opened)await d.open()
    if($('ksHint'))$('ksHint').textContent=tr('Проверяю модель и читаю настройки…','Checking model and reading settings…','正在检查型号和读取设置…')
    if(d!==active){if(d.opened)await d.close();return}
-   const adapterDevice=await adapter.detect(d)
+   stage='revision'
+   const adapterDevice=await adapter.detect(d,reason=>{stage=reason})
    if(d!==active)return
    if(!adapterDevice||!d.opened)throw Error('Unknown revision')
+   stage='editor'
    if(adapterDevice.readLighting&&!adapterDevice.initialLight){
      // Read a verified baseline before showing any lighting sliders. A failed
      // lighting probe must not unlock writes or make key mapping disappear.
@@ -139,11 +152,12 @@ async function connect(d){
      home()
    }})
  }catch{
-   if(active===d){await abandon();home(failed,d)}
+   if(active===d){await abandon();home(connectionError(stage),d)}
    else if(!active&&d.opened)await d.close().catch(()=>{})
  }finally{
    busy=false
    if($('ksConnect'))$('ksConnect').disabled=false
+   checkReplug()
  }
 }
 async function choose(){
@@ -155,8 +169,18 @@ async function choose(){
    const selected=devices.filter(match)
    if(selected.length===1)await connect(selected[0])
    else if(devices.length)home(tr('Неоднозначный USB-интерфейс. Подготовь заявку на поддержку.','Ambiguous USB interface. Please request support.','USB 接口不明确，请申请支持。'),devices[0])
- }catch(e){if(e.name!=='NotFoundError')noUSB()}
- finally{opening=false}
+ }catch(e){
+   if(e.name==='SecurityError'||e.name==='NotAllowedError')home(connectionError('access'))
+   else if(e.name!=='NotFoundError')home(connectionError('open'))
+ }
+ finally{opening=false;checkReplug()}
+}
+// A disconnect clears active immediately. A matching connect event can
+// arrive while the previous identity request still owns the opening slot.
+function checkReplug(){
+ if(!replugged||busy||opening)return
+ replugged=false
+ if(!route.signal.aborted)discover()
 }
 async function discover(){
  if(busy||opening||active||modal.open||storage.getItem('studio.reconnect')==='off'||!navigator.hid?.getDevices)return
@@ -177,7 +201,7 @@ export async function start(){
  shell=document.createElement('div')
  shell.className='ksShell'
  shell.setAttribute('translate','no')
- shell.innerHTML='<div class="ksTop"><div class="ksLogo"><img src="images/mark.svg" alt=""><b>Keyboard</b> Studio</div><div class="ksSpacer"></div><button id="ksTheme" class="icon" aria-label="'+tr('Сменить тему','Theme','主题')+'"></button><button id="ksConfig" class="icon" aria-label="'+tr('Настройки','Settings','设置')+'">'+icon('sliders')+'</button></div><div id="ksBody"></div><div class="ksBottom">'+text('ksUpdates','5.0 · Бета 5','5.0 · Beta 5','5.0 · 测试版 5')+text('ksSupport','Поддержать проект','Support the project','支持项目')+'</div>'
+ shell.innerHTML='<div class="ksTop"><div class="ksLogo"><img src="images/mark.svg" alt=""><b>Keyboard</b> Studio</div><div class="ksSpacer"></div><button id="ksTheme" class="icon" aria-label="'+tr('Сменить тему','Theme','主题')+'"></button><button id="ksConfig" class="icon" aria-label="'+tr('Настройки','Settings','设置')+'">'+icon('sliders')+'</button></div><div id="ksBody"></div><div class="ksBottom">'+text('ksUpdates','5.0 · Бета 6','5.0 · Beta 6','5.0 · 测试版 6')+text('ksSupport','Поддержать проект','Support the project','支持项目')+'</div>'
  document.body.append(shell)
  if(query.get('editor')==='drunkdeer')return editor()
  home()
@@ -197,7 +221,11 @@ export async function start(){
  window.addEventListener('beforeunload',event=>{
    if(controller?.editing()){event.preventDefault();event.returnValue=true}
  },options)
- navigator.hid?.addEventListener('connect',()=>{discover();inventory()},options)
+ navigator.hid?.addEventListener('connect',()=>{
+   if(busy&&!active)replugged=true
+   else discover()
+   inventory()
+ },options)
  navigator.hid?.addEventListener('disconnect',async e=>{
    if(e.device!==active)return
    if(modal.open)close()

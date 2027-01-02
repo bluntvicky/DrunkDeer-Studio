@@ -2,6 +2,8 @@
 
 使用 USB 数据线连接键盘，点击「连接」，在 Chrome 或 Edge 中授权。下次启动时，如果只有一台已授权的键盘，Studio 可以自动连接。在右上角的设置中可以更改语言、主题和自动连接。按键测试只在测试窗口打开时显示最近一个按键。
 
+如果 Blade 或 Immortality [未及时响应](screenshots/zh-CN/zet-timeout.png)，请重新插拔连接线并点击「连接」。如果版本未被识别，请点击「申请新型号」查看 USB 信息。
+
 **新增型号为实验性支持，仅在模拟设备上测试。** 请先在厂商软件中备份设置，然后关闭该软件并核对布局。保存场景会在本机保存副本，保存到键盘则会在确认后写入设备。
 
 - ZET Blade K180、Blade Optical 和 ARDOR Immortality K210 支持灯效和单键配色。
@@ -12,7 +14,7 @@
 
 离线编辑请选择「DrunkDeer 编辑器」。点击 Keyboard Studio 标志即可返回首页。下方部分截图使用旧名称。
 
-[下载 Windows 安装程序](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.5/DrunkDeer-Studio-Setup-x64.exe) · [免安装版](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.5/DrunkDeer-Studio-Portable-x64.zip) · [Русский](README.ru.md) · [English](README.en.md) · [项目主页](../README.md)
+[Windows 安装程序和免安装版](https://github.com/bluntvicky/DrunkDeer-Studio/releases) · [Русский](README.ru.md) · [English](README.en.md) · [项目主页](../README.md)
 
 Keyboard Studio 是由键盘爱好者独立开发的项目，与 DrunkDeer 官方无关。我们希望调节每个按键的灵敏度、更改灯光、为不同游戏设置配置都能更方便。Studio 在本地运行，无需注册。
 
@@ -43,6 +45,10 @@ USB 支持仍在测试中。自动化测试使用模拟设备。连接时 Studio
 ## 保存和实时预览有什么区别？
 
 **保存** 会将配置保存在当前浏览器中。连接键盘后，点击保存还会将灵敏度、灯光及配置过的按键映射、模式和支持的旋钮设置写入键盘。无需开启实时预览。写入期间请勿拔掉 USB 线。如果中途断开，部分设置可能已经生效。请重新连接并检查。
+
+**有草稿时切换配置。** 通过列表、菜单或 Alt+Shift+1–6 切换配置时，Studio 会询问如何处理更改。选择[「保存在本机」](screenshots/zh-CN/profile-draft.png)会更新当前浏览器中的配置并打开下一个配置。即使连接了键盘，此操作也不会写入键盘。选择「放弃」会丢弃更改并切换配置。选择「留在此页」或按 Esc 可以保留草稿和撤销记录。此时导入 JSON 会将新配置添加到列表，当前草稿仍保持打开。切换配置前，请先保存需要保留的更改，然后关闭实时预览。
+
+**使用两个标签页。** 在同一浏览器用户配置下，你可以分别保存对不同 DrunkDeer 配置的修改。如果另一个标签页更改或删除了同一配置，Studio 会保留当前草稿。选择[「在本机将草稿另存为副本」](screenshots/zh-CN/profile-conflict.png)可保留两个版本，也可以将草稿导出为 JSON。如果不再需要草稿，可以选择「放弃草稿并从本机重新加载」。实时预览期间或等待恢复设置时，此选项会隐藏。保存副本不会撤销已通过 USB 发送的修改。
 
 **实时预览** 适合边调整边观察键盘。首次试用时，可以只勾选灯光。确认后，所选项目会立即应用到整个键盘。只想试看颜色时，请点击 **放弃更改**。点击 **保存** 还会应用未勾选预览的设置。请在关闭窗口前保存或放弃更改。如果预览意外中断，请在同一浏览器中重新连接同一把键盘并恢复设置。
 
@@ -89,5 +95,7 @@ A75 系列可以点击 **设置 Fn**，为配置中空闲的 Fn + F7–F12 添�
 键程监测和诊断每次都需要你的同意。仅限游戏的测量只在游戏位于前台时进行。使用所有应用模式时，输入密码前请先停止测量。
 
 浏览器和独立窗口使用同一个本地地址 [127.0.0.1:17876](http://127.0.0.1:17876/)。请使用同一个浏览器和用户配置。清除网站数据也会清除本地备份，重要配置请先导出为 JSON。
+
+在「设置 → 备份」中恢复前，请保存草稿并关闭其他 Studio 编辑器。请使用支持 Web Locks 的 Chrome 或 Edge。Studio 会检查备份并在浏览器中临时保留原数据。如果操作中断，请在同一浏览器配置中重新打开 Studio。成功后可使用恢复前的快照。遇到[写入错误](screenshots/zh-CN/backup-error.png)时，请将重要配置导出为 JSON。恢复 DrunkDeer 数据会关闭自动切换和自动写入，其他品牌的场景保持不变。
 
 点击左下角的版本号即可检查更新。需要反馈时可以[在 GitHub 上提交问题](https://github.com/bluntvicky/DrunkDeer-Studio/issues/new/choose)。请勿公开个人信息或键盘序列号。

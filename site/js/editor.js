@@ -5,11 +5,11 @@ import {initPainting,paintBar,painting,resetPainting} from './painting.js'
 import {t,translatedLabel} from './language.js'
 import {finish,finishes,visibleGroups,builtInGroups,setGroupEdit,resetBuiltInGroups} from './themes.js'
 import {statsPanel,depthPanel} from './session.js'
-import {$,show,close,footer,message,toast,modal,safeSave,clamp} from './ui.js'
+import {$,show,close,footer,toast,modal,safeSave} from './ui.js'
 import {icon} from './art.js'
 import {device} from './usb.js'
 import {catalog,actions} from './catalog.js'
-import {model,fullName,physical,coords,label,eventCode,letters,buildBoard} from './keyboard.js'
+import {model,fullName,physical,coords,label,eventCode,buildBoard} from './keyboard.js'
 import {palette,tones,customColor,command,groupsNames,knobLabels,protectedKey,titleFor,effect,modes,customAllowed,hasKnob} from './profile.js'
 let app,tab='sense',layer=0,knob=0,category=1,query='',preview=true,frameId,delayId,lastTick=0,dragging=null,buttons=[]
 const keys=()=>[...$('keyboard').querySelectorAll('.key')]
@@ -89,7 +89,7 @@ export function resetEditor(){
  layer=0;knob=0;category=1;query='';dragging=null;pulses=[]
  buttons=keys()
 }
-export function refresh(data,selection){
+export function refresh(data){
  const l=tones(data.studio.light)
  const light=tab==='light',mapping=tab==='map',sense=tab==='sense'
  document.body.dataset.view=tab

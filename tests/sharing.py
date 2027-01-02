@@ -20,11 +20,15 @@ def profiles(page):
         return get(f'#keyboard .key[data-id="{i}"]')
     def state():
         return page.evaluate("JSON.parse(localStorage['ks5:studio.a75.ansi.v1'])")
+    def save_local():
+        expect(get('#state .restore')).to_be_visible()
+        click('#save')
+        expect(get('#state .restore')).to_have_count(0)
     click('[data-tab="map"]')
     switch('b4')
     key(9).click()
     bind('1:5')
-    click('#save')
+    save_local()
     switch('b2')
     get('#layer').select_option('1')
     key(9).click()
@@ -34,7 +38,7 @@ def profiles(page):
     click('#accept')
     click('#shareMap')
     click('#include')
-    click('#save')
+    save_local()
     original=state()['sharedMap']
     assert original['enabled']
     assert original['layers'][1]=={'8':'6:2','9':'1:3','10':'6:3','11':'6:4','12':'6:1','13':'6:0'}
@@ -44,7 +48,7 @@ def profiles(page):
     click('#bindingList summary')
     get('#bindingList button').last.click()
     bind('6:4')
-    click('#save')
+    save_local()
     page.reload()
     click('[data-tab="map"]')
     switch('b2')
@@ -71,7 +75,7 @@ def profiles(page):
     page.keyboard.press('Control+z')
     expect(get('#shareMap')).to_have_attribute('aria-checked','true')
     click('#shareMap')
-    click('#save')
+    save_local()
     assert not state()['sharedMap']
     assert state()['builtIns']['b4']['studio']['map']['layers'][0]['9']=='1:5'
     click('#connect')

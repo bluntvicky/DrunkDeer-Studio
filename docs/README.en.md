@@ -8,11 +8,13 @@ Use a USB data cable, click Connect and allow access in Chrome or Edge. On the n
 - CIDOO V65 V3 and ABM066 support ordinary key assignments and, on compatible firmware, effect and brightness.
 - Dark Project ALU87A/B and One 87 support lighting, individual colors and basic key mapping. Macros, hardware profile switching, Snap Tap and firmware updates still require the vendor software.
 
+If Blade or Immortality [does not reply in time](screenshots/en/zet-timeout.png), reconnect the cable and click Connect. If the revision is unrecognized, use Request a model to review USB details.
+
 ## DrunkDeer editor
 
 For offline editing, select DrunkDeer editor. Click the Keyboard Studio logo to return home. Some screenshots below show the previous name.
 
-[Download for Windows](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.5/DrunkDeer-Studio-Setup-x64.exe) · [Руководство на русском](README.ru.md) · [Ask for help](https://github.com/bluntvicky/DrunkDeer-Studio/issues/new/choose)
+[Download for Windows](https://github.com/bluntvicky/DrunkDeer-Studio/releases) · [Руководство на русском](README.ru.md) · [Ask for help](https://github.com/bluntvicky/DrunkDeer-Studio/issues/new/choose)
 
 Studio is an independent fan project, unaffiliated with DrunkDeer. Choose Russian, English or [Simplified Chinese](README.zh-CN.md) under **Settings → Language**.
 
@@ -24,11 +26,11 @@ Back up your current settings in [Antler](https://drunkdeer-antler.com/drunk/ind
 
 ## Install Studio on Windows
 
-On Windows 10 or 11 x64, run the [installer](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.5/DrunkDeer-Studio-Setup-x64.exe). On **Additional options**, choose a desktop shortcut, a Start menu shortcut, both or neither. Both boxes start checked. Starting at sign-in is optional and off by default. You can install for your account without administrator rights.
+On Windows 10 or 11 x64, run the [installer](https://github.com/bluntvicky/DrunkDeer-Studio/releases). On **Additional options**, choose a desktop shortcut, a Start menu shortcut, both or neither. Both boxes start checked. Starting at sign-in is optional and off by default. You can install for your account without administrator rights.
 
 **Already using Studio?** Right-click its icon next to the clock, choose **Quit**, then run the installer in your existing folder. This lets you change your shortcuts and updates the uninstaller. An in-app update replaces the app itself and leaves your shortcuts alone.
 
-To try Studio without installing, extract the [portable ZIP](https://github.com/bluntvicky/DrunkDeer-Studio/releases/download/v5.0.0-beta.5/DrunkDeer-Studio-Portable-x64.zip) into a folder you own and open `DrunkDeer-Studio.exe`. Download from the project's releases page. The files don't have a Windows Authenticode certificate.
+To try Studio without installing, extract the [portable ZIP](https://github.com/bluntvicky/DrunkDeer-Studio/releases) into a folder you own and open `DrunkDeer-Studio.exe`. Download from the project's releases page. The files don't have a Windows Authenticode certificate.
 
 ### Choose what happens at sign-in
 
@@ -66,6 +68,10 @@ Prefer a tab? Open [your local Studio page](http://127.0.0.1:17876/) in Chrome o
 In **MOBA**, QWER, Space, ZXC and D/F start at 0.8 mm. Numbers 1–6 start at 0.9 mm. If you keep hitting Space by mistake, select it under **Sensitivity** and raise its threshold a little. You now need to press it a bit further. Try guided tuning on up to 16 selected keys to find a comfortable setting.
 
 **Save** applies the profile to the connected keyboard and keeps it in the current preset, even with live mode off. Without a keyboard it saves on this computer. A dot marks the presets you've customized. Each layout has its own profiles.
+
+**Switching profiles with a draft.** When you switch from the list, a menu or Alt+Shift+1–6, Studio asks what to do with your changes. [**Save on this PC**](screenshots/en/profile-draft.png) updates the profile in this browser and opens the next one without writing to the keyboard, even when connected. **Discard** drops the edits and switches profiles. **Stay** or Esc keeps your draft and undo history. Importing JSON while editing adds a profile to the list and keeps your draft open.
+
+**Two tabs.** You can save changes to different DrunkDeer profiles in the same browser profile. If another tab changes or deletes the same profile, Studio keeps your draft open. Choose [**Save draft as a copy on this PC**](screenshots/en/profile-conflict.png) to keep both versions, or export the draft as JSON. Choose **Discard draft and reload from this PC** only if you no longer need the draft. This option is hidden during live mode and pending recovery. Saving a copy leaves changes already sent over USB in place.
 
 | What you want to do | How to do it |
 | --- | --- |
@@ -121,7 +127,7 @@ G65 Lite supports firmware effects only. X60 Future has a light strip. A75 Ultra
 After connecting, open **Live mode** next to **Save**. Start with **Lighting** alone and check which profile you'll return to. Confirming immediately applies the selected sections to the whole keyboard. You can now watch your changes as you drag the sliders. Automatic game switching pauses during preview.
 
 - **Happy with the result?** Save it. This also applies sections you left out of the preview. If you only wanted to preview lighting, discard changes before leaving.
-- **Changed your mind?** Choose **Discard changes**, turn off live mode or disconnect with the Studio button to restore the saved Studio settings. Switching profiles drops unsaved edits.
+- **Changed your mind?** Choose **Discard changes**, turn off live mode or disconnect with the Studio button to restore the saved Studio settings. Before switching profiles, save any changes you want to keep and turn off live mode.
 - **Lost the connection?** Reconnect the same keyboard in the same browser and choose **Restore settings**. Check the physical keyboard yourself. Two devices may share a model and firmware version. On X60, undoing a strip preview turns the strip off if the saved profile had no strip mode.
 
 **Save or discard before closing.** Firmware may store changes immediately. Unplugging halfway through a write can leave partial changes. A closed window can't send the commands to undo them.
@@ -152,6 +158,8 @@ Leave this option off to follow the foreground window as before. Restoring the p
 Click the version in the sidebar to check for updates, choose Stable or Beta, or enable daily checks. Save your changes, end diagnostics, quit the game and close extra Studio windows before confirming a restart. Startup preferences carry over. To go back, open **Updates** or run the file ending in `.previous.exe`.
 
 **Settings → Backups** holds up to ten local snapshots. Restoring one turns off writing and game switching. Export important profiles as JSON before clearing browser data. Clearing it also removes the snapshots.
+
+Save your draft and close other Studio editors first. In Chrome or Edge with Web Locks, Studio checks the backup and temporarily keeps the previous data in this browser. If interrupted, reopen Studio in the same browser profile. A successful restore adds a “Before restore” snapshot. On a [storage error](screenshots/en/backup-error.png), export important profiles as JSON. Restoring DrunkDeer data leaves scenes for other brands in place.
 
 To remove Studio, quit through the tray icon and uninstall from Windows Settings. The uninstaller included with Setup 3.3.1 and later removes the shortcuts it created and the startup entry. For portable copies or older installers, turn off startup before deleting Studio.
 

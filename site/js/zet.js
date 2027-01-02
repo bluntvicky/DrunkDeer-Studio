@@ -136,11 +136,12 @@ function parseVersion(data) {
 }
 
 function queryVersion(device) {
-  return new Promise(resolve => {
-    function finish(board) {
+  return new Promise((resolve, reject) => {
+    function finish(board, error) {
       clearTimeout(timer)
       device.removeEventListener('inputreport', receive)
-      resolve(board)
+      if (error) reject(error)
+      else resolve(board)
     }
     function receive(event) {
       if (event.target !== device || event.reportId !== 1 || !(event.data instanceof DataView)) return
@@ -149,11 +150,12 @@ function queryVersion(device) {
       finish(parseVersion(data))
     }
     device.addEventListener('inputreport', receive)
-    const timer = setTimeout(() => finish(null), 800)
+    // Allow a slow first response after USB wake-up, without sending a retry.
+    const timer = setTimeout(() => finish(null, new DOMException('Version timeout', 'TimeoutError')), 2000)
     const message = new Uint8Array(63)
     message[0] = 0x0d
-    try { device.sendReport(1, message).catch(() => finish(null)) }
-    catch { finish(null) }
+    try { device.sendReport(1, message).catch(error => finish(null, error)) }
+    catch (error) { finish(null, error) }
   })
 }
 
@@ -235,7 +237,7 @@ function opticalPackets({code, brightness, speed, palette, pixels}) {
 }
 
 const pause = delay => new Promise(resolve => setTimeout(resolve, delay))
-export async function detect(device) {
+export async function detect(device, onFailure) {
   const family = transport(device)
   if (!family || sessions.get(device)?.busy) return null
   const session = {busy:true, next:sessions.get(device)?.next ?? 0}
@@ -244,7 +246,8 @@ export async function detect(device) {
   let board
   try {
     board = family === optical ? bladeOptical : await queryVersion(device)
-  } catch {
+  } catch (error) {
+    onFailure?.(error.name === 'TimeoutError' ? 'timeout' : 'request')
     return null
   } finally {
     session.busy = false

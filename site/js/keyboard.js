@@ -9,6 +9,18 @@ export const physicalLetter=i=>'QWERTYUIOP'[i-43]||'ASDFGHJKL'[i-64]||'ZXCVBNM'[
 export const eventCode=i=>({73:'Semicolon',111:'Space',84:'ShiftLeft',105:'ControlLeft',107:'AltLeft',42:'Tab'}[i]||(i>=22&&i<=31?'Digit'+(i-21)%10:letters.includes(i)?'Key'+physicalLetter(i):null))
 const arrows={left:'←',right:'→',up:'↑',down:'↓'}
 export const fullName=m=>m.name+' · '+m.layout
+// Backup validation is synchronous. Run the existing model-specific decoders
+// without switching the visible editor, rebuilding its DOM or touching USB.
+export function checkLayout(id,check){
+ if(!catalog.some(m=>m.id===id))throw Error('Unknown layout')
+ const previous=[model,physical,letters,groups,labels,factory,coords]
+ try{
+    configure(id)
+    check(factory.find(p=>p.id==='b0').profile)
+ }finally{
+    [model,physical,letters,groups,labels,factory,coords]=previous
+ }
+}
 export function configure(id){
  model=catalog.find(x=>x.id===+id)||catalog[0]
  labels={};coords={}

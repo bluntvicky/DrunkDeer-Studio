@@ -5,7 +5,7 @@ import {zet,cidoo,darkproject} from './filters.js'
 // The adapter must independently verify model, firmware and report format.
 export const adapters=[
  {brand:'DrunkDeer',filters:deer,editor:true},
- {brand:'ZET / ARDOR',filters:zet,detect:async d=>(await import('./zet.js')).detect(d)},
+ {brand:'ZET / ARDOR',filters:zet,detect:async (d,onFailure)=>(await import('./zet.js')).detect(d,onFailure)},
  {brand:'CIDOO',filters:cidoo,detect:async d=>(await import('./cidoo.js')).detect(d)},
  {brand:'Dark Project',filters:darkproject,detect:async d=>(await import('./darkproject.js')).detect(d)}
 ]
