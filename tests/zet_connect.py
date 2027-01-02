@@ -4,6 +4,28 @@ import os
 from zet_idle import EMULATOR, K180, OPTICAL, URL, expect, sync_playwright
 
 
+def replug_during_probe(browser):
+    p = browser.new_page()
+    p.add_init_script(script=EMULATOR + K180 + """
+        const send=dev.sendReport
+        dev.sendReport=async(id,b)=>{
+            dev.reads.push(b[0])
+            dev.sendReport=send
+        }
+    """)
+    p.goto(URL + "?home=1")
+    p.click("#ksConnect")
+    p.wait_for_function("()=>fake.reads.length===1")
+    p.evaluate("fakeBus.dispatchEvent(Object.assign(new Event('disconnect'),{device:fake}))")
+    expect(p.locator("#ksHint")).to_contain_text("отключена")
+    p.evaluate("fakeBus.dispatchEvent(new Event('connect'))")
+    expect(p.locator("#ksName")).to_contain_text("K180")
+    assert p.evaluate("fake.reads") == [13, 13]
+    assert p.evaluate("fake.opened && !fake.writes.length")
+    p.close()
+    print("Replugged during the version request, one probe per connection, no writes")
+
+
 def check(browser, device, model, fault="", message="", reads=0):
     p = browser.new_page(viewport={"width": 1366, "height": 768})
     errors = []
@@ -44,6 +66,7 @@ def check(browser, device, model, fault="", message="", reads=0):
 if __name__ == "__main__":
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
+        replug_during_probe(browser)
         for device, model in [(K180, "Blade (K180)"), (OPTICAL, "Blade Optical")]:
             check(browser, device, model, """
                 dev.open=async()=>{throw new DOMException('Denied','NotAllowedError')}

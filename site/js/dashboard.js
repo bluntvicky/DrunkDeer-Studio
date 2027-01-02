@@ -9,6 +9,7 @@ const tr=(ru,en,zh)=>({ru,en,zh})[lang]
 const query=new URLSearchParams(location.search)
 const route=new AbortController()
 let shell,active,release,controller,busy=false,opening=false,stopTest
+let replugged=false
 const text=(name,ru,en,zh)=>'<button type="button" class="ksLink" id="'+name+'">'+tr(ru,en,zh)+'</button>'
 const canUse=()=>navigator.hid?.requestDevice&&window.isSecureContext
 const noUSB=()=>toast(tr('Для доступа по USB открой Studio в Chrome или Edge.','USB requires Chrome or Edge.','请使用 Chrome 或 Edge 连接 USB。'))
@@ -156,6 +157,7 @@ async function connect(d){
  }finally{
    busy=false
    if($('ksConnect'))$('ksConnect').disabled=false
+   checkReplug()
  }
 }
 async function choose(){
@@ -171,7 +173,14 @@ async function choose(){
    if(e.name==='SecurityError'||e.name==='NotAllowedError')home(connectionError('access'))
    else if(e.name!=='NotFoundError')home(connectionError('open'))
  }
- finally{opening=false}
+ finally{opening=false;checkReplug()}
+}
+// A disconnect clears active immediately. A matching connect event can
+// arrive while the previous identity request still owns the opening slot.
+function checkReplug(){
+ if(!replugged||busy||opening)return
+ replugged=false
+ if(!route.signal.aborted)discover()
 }
 async function discover(){
  if(busy||opening||active||modal.open||storage.getItem('studio.reconnect')==='off'||!navigator.hid?.getDevices)return
@@ -212,7 +221,11 @@ export async function start(){
  window.addEventListener('beforeunload',event=>{
    if(controller?.editing()){event.preventDefault();event.returnValue=true}
  },options)
- navigator.hid?.addEventListener('connect',()=>{discover();inventory()},options)
+ navigator.hid?.addEventListener('connect',()=>{
+   if(busy&&!active)replugged=true
+   else discover()
+   inventory()
+ },options)
  navigator.hid?.addEventListener('disconnect',async e=>{
    if(e.device!==active)return
    if(modal.open)close()
