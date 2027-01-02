@@ -8,6 +8,8 @@ Use a USB data cable, click Connect and allow access in Chrome or Edge. On the n
 - CIDOO V65 V3 and ABM066 support ordinary key assignments and, on compatible firmware, effect and brightness.
 - Dark Project ALU87A/B and One 87 support lighting, individual colors and basic key mapping. Macros, hardware profile switching, Snap Tap and firmware updates still require the vendor software.
 
+If Blade or Immortality [does not reply in time](screenshots/en/zet-timeout.png), reconnect the cable and click Connect. If the revision is unrecognized, use Request a model to review USB details.
+
 ## DrunkDeer editor
 
 For offline editing, select DrunkDeer editor. Click the Keyboard Studio logo to return home. Some screenshots below show the previous name.
