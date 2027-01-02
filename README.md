@@ -77,6 +77,7 @@ cargo build --release --locked
 - Для проверки готовой сборки закрой Studio и выполни `python tools/smoke.py target/release/DrunkDeer-Studio.exe`.
 - Для проверки интерфейса запусти сервер, установи Playwright для Python и Chromium. Выполни `python tests/desktop.py` и `python tests/diagnostics.py` для проверки профилей и датчиков A75. Команда `python tests/boards.py` проверит редактор новых устройств. Тесты работают на имитаторах USB.
 - Команда `python tests/profile_tabs.py` проверяет сохранение профилей DrunkDeer в двух вкладках, одновременные правки, удаление, сбои хранилища и переход с 4.1.
+- `python tests/backup_restore.py` проверяет нехватку места, повреждённые копии, второе окно и перезапуск на разных этапах восстановления.
 - Команда `python tests/memory.py` проверяет открытие второй вкладки. Команда `python tests/tray.py` проверяет отмену запуска и возврат из трея на имитаторе A75. Для сравнения расхода памяти закрой локальный сервер, укажи путь к Chrome в `CHROMIUM_PATH` и выполни `python tests/footprint.py старый.exe новый.exe`. Для этого нужны Playwright и psutil. В результате указана частная резидентная память в МиБ для чистого браузера и отдельно для сервера.
 
 [Как выпустить обновление](docs/PUBLISH.md) · [Компоненты / Credits](site/NOTICES.txt) · [Onest](site/fonts/Onest-LICENSE.txt)

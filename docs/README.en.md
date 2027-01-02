@@ -155,6 +155,8 @@ Click the version in the sidebar to check for updates, choose Stable or Beta, or
 
 **Settings → Backups** holds up to ten local snapshots. Restoring one turns off writing and game switching. Export important profiles as JSON before clearing browser data. Clearing it also removes the snapshots.
 
+Save your draft and close other Studio editors first. In Chrome or Edge with Web Locks, Studio checks the backup and temporarily keeps the previous data in this browser. If interrupted, reopen Studio in the same browser profile. A successful restore adds a “Before restore” snapshot. On a [storage error](screenshots/en/backup-error.png), export important profiles as JSON. Restoring DrunkDeer data leaves scenes for other brands in place.
+
 To remove Studio, quit through the tray icon and uninstall from Windows Settings. The uninstaller included with Setup 3.3.1 and later removes the shortcuts it created and the startup entry. For portable copies or older installers, turn off startup before deleting Studio.
 
 For the web interface alone, run `python tools/server.py`. Chrome and Edge support WebHID. The Windows executable adds game detection, sign-in preferences, the tray icon and in-app installation of updates.

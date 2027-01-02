@@ -92,4 +92,6 @@ A75 系列可以点击 **设置 Fn**，为配置中空闲的 Fn + F7–F12 添�
 
 浏览器和独立窗口使用同一个本地地址 [127.0.0.1:17876](http://127.0.0.1:17876/)。请使用同一个浏览器和用户配置。清除网站数据也会清除本地备份，重要配置请先导出为 JSON。
 
+在「设置 → 备份」中恢复前，请保存草稿并关闭其他 Studio 编辑器。请使用支持 Web Locks 的 Chrome 或 Edge。Studio 会检查备份并在浏览器中临时保留原数据。如果操作中断，请在同一浏览器配置中重新打开 Studio。成功后可使用恢复前的快照。遇到[写入错误](screenshots/zh-CN/backup-error.png)时，请将重要配置导出为 JSON。恢复 DrunkDeer 数据会关闭自动切换和自动写入，其他品牌的场景保持不变。
+
 点击左下角的版本号即可检查更新。需要反馈时可以[在 GitHub 上提交问题](https://github.com/bluntvicky/DrunkDeer-Studio/issues/new/choose)。请勿公开个人信息或键盘序列号。

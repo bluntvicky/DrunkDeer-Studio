@@ -27,9 +27,9 @@ function readCollection(){
 const fields=['action_point','downstroke','upstroke']
 const keyRT=k=>k.upstroke>0||k.downstroke>0
 const valid=(n,min)=>typeof n==='number'&&Number.isFinite(n)&&n>=min&&n<=2&&round(n)===n
-function validate(p){
+function validate(p,template=base){
  if(!p||!(new RegExp('^'+model.prefix+'[0-9]+$')).test(p.storagename)||!Array.isArray(p.keys_array)||p.keys_array.length!==126||typeof p.showname!=='string')throw Error('Нужен JSON для выбранной модели. Для импорта профиля другой модели сначала выберите её вверху.')
- const out=copy(base)
+ const out=copy(template)
  out.showname=p.showname.trim().slice(0,40)||'Импорт'
  out.keys_array.forEach((v,i)=>{
    const k=p.keys_array[i]

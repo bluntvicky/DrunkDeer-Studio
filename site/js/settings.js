@@ -1,5 +1,6 @@
 import {storage as localStorage} from './storage.js'
-import {$,toast,safeSave,show,modal,close,footer,message} from './ui.js'
+import {localData,restoreSnapshot,recoveryPending} from './restore.js'
+import {$,toast,safeSave,show,modal,close,footer,message,finishDialog} from './ui.js'
 import {icon} from './art.js'
 import {isMeasuring,activeGame} from './session.js'
 import {inUse,device,readKeyboard} from './usb.js'
@@ -18,15 +19,10 @@ const item=(id,title,symbol)=>'<button class="ddLink" id="'+id+'">'+icon(symbol)
 const toggle=(id,title,value)=>'<div class="ddBool"><span>'+title+'</span><button aria-label="'+title+'" role="switch" class="toggle" aria-checked="'+!!value+'" id="'+id+'"></button></div>'
 const note=txt=>'<p class="smallnote">'+txt+'</p>'
 let found=null,checking=false,updating=false,feedback='',caps={},history=[]
-const scoped=/^(studio\.(profile\.\d+|selected\.\d+|a75\.ansi\.v1|model|rgb\.(?:scenes\.\d+|favorites|recent))|finish\.\d+|games\.\d+|dd\.theme|current_iso)$/
+let validateProfile
 function listCopies(){
  try{const a=JSON.parse(read('copies'));if(Array.isArray(a))return a.slice(0,10)}catch{}
  return []
-}
-function localData(){
- const map={}
- for(const key of localStorage.keys())if(scoped.test(key))map[key]=localStorage.getItem(key)
- return map
 }
 // Kept outside the rolling list so normal saves never evict the pre-upgrade copy.
 export function beforeUpgrade(){
@@ -45,6 +41,37 @@ export function snapshot(reason){
  toast(t('Недостаточно места для копии. Экспортируйте профили.','Storage full. Please export your profiles.'))
  return false
 }
+const available=()=>!editsPending()&&!inUse()&&!isMeasuring()&&!activeGame()
+async function restoreCopy(copy){
+ const title=t('Копия не восстановлена','Backup not restored')
+ const error=text=>{
+    show(title,'info','<p id="backupError">'+text+'</p><div class="modalfoot"><button class="btn dark" data-close>'+t('Закрыть','Close')+'</button></div>')
+    modal.querySelector('.modalfoot button').focus()
+ }
+ let map
+ try{
+    const {prepareBackup}=await import('./backup.js')
+    map=prepareBackup(copy.map,validateProfile)
+ }catch{
+    return error(t('Копия повреждена или несовместима. Выбери другую копию.','This backup is damaged or incompatible. Choose another backup.'))
+ }
+ try{
+    const result=await restoreSnapshot(map,listCopies,available)
+    if(result==='busy')return error(t('Закрой другие редакторы Studio и заверши редактирование, тест или игру.','Close other Studio editors and finish editing, testing or playing.'))
+    if(result==='unsupported')return error(t('Для безопасного восстановления открой Studio в Chrome или Edge с поддержкой Web Locks.','To restore safely, open Studio in Chrome or Edge with Web Locks support.'))
+    location.reload()
+ }catch{
+    if(recoveryPending()){
+       show(t('Восстановление прервано','Restore interrupted'),'info',
+         '<p id="backupError">'+t('Перезапусти Studio, чтобы завершить проверку локальных данных.','Restart Studio to finish checking local data.')+'</p>'+
+         '<div class="modalfoot"><button class="btn dark" id="retryRecovery">'+t('Перезапустить','Restart')+'</button></div>',null,true)
+       on('retryRecovery',()=>location.reload())
+       $('retryRecovery').focus()
+       return
+    }
+    error(t('Не удалось записать копию. Экспортируй важные профили в JSON, проверь свободное место и повтори попытку.','Could not save the backup. Export important profiles as JSON, check free space and try again.'))
+ }
+}
 function copies(){
  const list=listCopies()
  try{
@@ -58,22 +85,14 @@ function copies(){
  const reasons={manual:t('Вручную','Manual'),reset:t('До сброса','Before reset'),save:t('До сохранения','Before save'),delete:t('До удаления','Before deletion'),import:t('До импорта','Before import'),update:t('До обновления','Before update'),restore:t('До восстановления','Before restore')}
  reasons.before4=t('До обновления до 4.0','Before the 4.0 update')
  for(const copy of list){
+   if(!copy||!Number.isFinite(copy.ms)||!Number.isFinite(new Date(copy.ms).getTime()))continue
    const b=document.createElement('button');b.className='ddLink'
    b.textContent=(reasons[copy.reason]||'Studio')+' · '+when(copy.ms)
    b.insertAdjacentHTML('beforeend',icon('undo'))
    b.onclick=()=>{
-     if(editsPending()||inUse()||isMeasuring()||activeGame())return toast(t('Завершите редактирование, тест или игру.','Finish testing, playing or writing first.'))
+     if(!available())return toast(t('Завершите редактирование, тест или игру.','Finish testing, playing or writing first.'))
      show(t('Восстановить копию?','Restore backup?'),'undo',note(t('Профили всех моделей будут заменены. Автопереключение отключится. Studio перезагрузится.','Profiles for all devices will be replaced. Game switching will be turned off and Studio will reload.'))+footer(t('Восстановить','Restore')))
-     on('accept',()=>{
-       if(!snapshot('restore'))return
-       for(const key of localStorage.keys())if(scoped.test(key))localStorage.removeItem(key)
-       for(let [key,value] of Object.entries(copy.map)){
-          if(!scoped.test(key))continue
-          if(key.startsWith('games.'))value=JSON.stringify({...JSON.parse(value),enabled:false,hardware:false})
-          safeSave(key,value)
-       }
-       location.reload()
-     })
+     on('accept',()=>finishDialog(()=>restoreCopy(copy)))
    }
    $('copyList').append(b)
  }
@@ -288,6 +307,7 @@ function scheduled(){
 }
 export function initSettings(app){
  editsPending=app.editing
+ validateProfile=app.validate
  generic=!!app.generic
  if(initialized)return
  initialized=true
