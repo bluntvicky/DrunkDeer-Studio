@@ -15,6 +15,8 @@ import tempfile
 import tomllib
 import zipfile
 
+from windows_icon import check_icon
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "dist"
 APP = "DrunkDeer-Studio.exe"
@@ -33,6 +35,7 @@ def run(*args, **kw):
 
 
 def package(binary, signing_key):
+    check_icon(binary)
     OUT.mkdir(exist_ok=True)
     for f in ["site/js/settings.js", "tools/server.py"]:
         if ("'" + VERSION + "'") not in (ROOT / f).read_text(encoding="utf-8").replace('"', "'"):
@@ -70,6 +73,9 @@ def archive_and_manifest():
             screenshots = ROOT / "docs/screenshots" / language
             for screenshot in sorted(screenshots.glob("*.png")):
                 z.write(screenshot, screenshot.relative_to(ROOT))
+    with zipfile.ZipFile(OUT/PORTABLE) as z:
+        if z.read(APP) != (OUT/APP).read_bytes():
+            raise SystemExit("Portable executable differs from the Windows build")
     files = [OUT/name for name in [APP, PORTABLE, SETUP]]
     manifest = {
         "project":REPO, "target":"windows-x64", "version":VERSION,

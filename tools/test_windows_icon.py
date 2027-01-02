@@ -4,9 +4,9 @@ import struct
 import sys
 import tempfile
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "tools"))
 from windows_icon import check_icon
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def without_icon(source, destination):
