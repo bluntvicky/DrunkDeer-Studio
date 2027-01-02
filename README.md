@@ -1,6 +1,6 @@
 # Keyboard Studio
 
-**Кандидат 5.0.0-beta.6.** Studio предупреждает о черновике перед сменой профиля, проверяет копии до восстановления и объясняет причину отказа подключения Blade. В клиенте обновление появится после публикации в канале Beta.
+**[Выпущена Keyboard Studio 5.0.0-beta.6](https://github.com/bluntvicky/DrunkDeer-Studio/releases/tag/v5.0.0-beta.6).** Studio предупреждает о черновике перед сменой профиля, проверяет копии до восстановления и объясняет причину отказа подключения Blade. Обновление доступно в клиенте: номер версии → канал Beta → «Проверить обновления». Перед обновлением экспортируй важные профили в JSON.
 
 [**Опубликованные сборки для Windows**](https://github.com/bluntvicky/DrunkDeer-Studio/releases) · [Стабильная версия 4.1 для DrunkDeer](https://github.com/bluntvicky/DrunkDeer-Studio/releases/tag/v4.1.0)
 
@@ -50,7 +50,7 @@
 
 ## English
 
-Keyboard Studio is an independent fan project for Windows and the local web. The 5.0.0-beta.6 candidate protects drafts and backups and improves Blade connection diagnostics. [Published Windows builds](https://github.com/bluntvicky/DrunkDeer-Studio/releases) are listed separately. New device adapters and tray switching have been tested with simulators. Back up your settings before writing to hardware. [Read the guide](docs/README.en.md).
+Keyboard Studio is an independent fan project for Windows and the local web. [Version 5.0.0-beta.6 is available](https://github.com/bluntvicky/DrunkDeer-Studio/releases/tag/v5.0.0-beta.6). It protects drafts and backups and improves Blade connection diagnostics. Update from the app using the Beta channel; export important profiles to JSON first. New device adapters and tray switching have been tested with simulators. Back up your settings before writing to hardware. [Read the guide](docs/README.en.md).
 
 <details>
 <summary>Для разработчиков · Устройство проекта, сборка и тесты</summary>
