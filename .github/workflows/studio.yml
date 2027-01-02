@@ -18,10 +18,14 @@ jobs:
         uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
       - name: Тесты приложения
         run: cargo test --locked
       - name: Клавиши, профили и подсветка
-        run: node --test tests/protocol.mjs tests/devices.mjs tests/zet.mjs tests/darkproject.mjs
+        run: npm test
       - name: Сборка приложения для Windows
         run: cargo build --locked --release
       - name: Запуск приложения и проверка локального сервера
@@ -33,9 +37,29 @@ jobs:
           if (!(Test-Path 'C:\Program Files (x86)\NSIS\makensis.exe')) { choco install nsis -y --no-progress }
           python tools/windows_smoke.py
 
+  browser:
+    name: Chromium и имитаторы USB
+    runs-on: windows-2025
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Установка Playwright и связанной версии Chromium
+        run: >-
+          python -m pip install playwright==1.62.0 &&
+          python -m playwright install --only-shell chromium
+      - name: Проверка редакторов и локального хранилища
+        run: python tools/browser_tests.py
+
   publish:
     name: Публикация обновления
-    needs: test
+    needs: [test, browser]
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && vars.STUDIO_AUTO_RELEASE == 'true' && github.repository == 'bluntvicky/DrunkDeer-Studio'
     runs-on: windows-latest
     permissions:
