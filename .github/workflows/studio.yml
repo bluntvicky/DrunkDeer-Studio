@@ -56,6 +56,16 @@ jobs:
           python -m playwright install --only-shell chromium
       - name: Проверка редакторов и локального хранилища
         run: python tools/browser_tests.py
+      - name: Исходный интерфейс Beta 5 для проверки перехода
+        uses: actions/checkout@v6
+        with:
+          ref: v5.0.0-beta.5
+          path: beta5
+          persist-credentials: false
+      - name: Сохранность профилей после обновления с Beta 5 на имитаторе
+        run: python tests/beta_update.py
+        env:
+          KS5_BETA5_ROOT: beta5
 
   publish:
     name: Публикация обновления

@@ -6,19 +6,23 @@
 
 GitHub показывает рядом с каждым файлом заголовок последнего коммита. Короткая фраза о том, что увидит пользователь, помогает понять, где искать нужную настройку. Для нового выбора ярлыков подойдёт «Ярлыки на рабочем столе и в меню „Пуск“». Технические подробности можно оставить в тексте коммита.
 
-Обнови версию в `Cargo.toml`, `site/js/settings.js`, `site/index.html` и `tools/server.py`. Запусти `cargo check`, чтобы обновился `Cargo.lock`. В `docs/RELEASE.md` коротко расскажи, что изменилось и что нужно сделать после обновления. Если поменялось поведение программы, проверь русское, английское и китайское руководства в `docs/`.
+Обнови версию в `Cargo.toml`, `site/js/settings.js`, `site/js/dashboard.js`, `site/js/workbench.js`, `site/index.html` и `tools/server.py`. Запусти `cargo check`, чтобы обновился `Cargo.lock`. В `docs/RELEASE.md` коротко расскажи, что изменилось и что нужно сделать после обновления. Если поменялось поведение программы, проверь русское, английское и китайское руководства в `docs/`.
 
 Тег начинается с `v` и повторяет версию из Cargo. Например, для `3.3.1` подойдёт `v3.3.1`. Для тестовой сборки можно взять `3.4.0-beta.1` и отметить релиз как **Pre-release**.
 
 ## 2. Проверь сборку
 
-Для Windows x64 нужны Rust 1.88+, MSVC, Windows SDK, NSIS 3, OpenSSL 3, Python 3.11+ и Node.js 22+. Используй свежий Git с поддержкой репозиториев SHA-256. Закрой запущенную Studio, чтобы освободить локальный порт, и выполни в Git Bash следующие команды.
+Для Windows x64 нужны Rust 1.88+, MSVC, Windows SDK, NSIS 3, OpenSSL 3, Python 3.11+ и Node.js 22+. Используй свежий Git с поддержкой репозиториев SHA-256. Для теста перехода нужен тег `v5.0.0-beta.5` или путь к исходникам этой версии в `KS5_BETA5_ROOT`. Закрой запущенную Studio, чтобы освободить локальный порт, и выполни в Git Bash следующие команды.
 
 ```bash
 cargo test --locked
-node --test tests/protocol.mjs
+npm test
 cargo build --release --locked
 python tools/smoke.py target/release/DrunkDeer-Studio.exe
+python -m pip install playwright==1.62.0
+python -m playwright install --only-shell chromium
+python tools/browser_tests.py
+python tests/beta_update.py
 ```
 
 GitHub Actions на Windows также проверяет ярлыки, автозапуск, повторную установку и удаление. Этот тест работает на одноразовой машине GitHub. Перед выпуском проверь на тестовом компьютере запуск при входе в Windows, повторный щелчок по ярлыку и обновление с предыдущей версии. Для изменений USB проверь результат на настоящей клавиатуре и укажи, какие модели удалось проверить.
@@ -38,7 +42,7 @@ python tools/package.py --key ../studio.pem
 
 ## 4. Опубликуй все шесть файлов вместе
 
-Для ручной публикации создай черновик в [GitHub Releases](https://github.com/bluntvicky/DrunkDeer-Studio/releases) и выбери проверенный коммит в `main`. Укажи тег версии и вставь текст из `docs/RELEASE.md`. Прикрепи из `dist` только эти файлы.
+После согласования публикации выбери проверенный коммит линии 5.x в `beta/keyboard-studio-5`. Ветка `main` предназначена для 4.1. При ручном выпуске создай черновик в [GitHub Releases](https://github.com/bluntvicky/DrunkDeer-Studio/releases), укажи тег версии и вставь текст из `docs/RELEASE.md`. Установи отметку Pre-release для беты. Прикрепи из `dist` только эти файлы.
 
 | Файл | Зачем он нужен |
 | --- | --- |

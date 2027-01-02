@@ -201,7 +201,7 @@ export async function start(){
  shell=document.createElement('div')
  shell.className='ksShell'
  shell.setAttribute('translate','no')
- shell.innerHTML='<div class="ksTop"><div class="ksLogo"><img src="images/mark.svg" alt=""><b>Keyboard</b> Studio</div><div class="ksSpacer"></div><button id="ksTheme" class="icon" aria-label="'+tr('Сменить тему','Theme','主题')+'"></button><button id="ksConfig" class="icon" aria-label="'+tr('Настройки','Settings','设置')+'">'+icon('sliders')+'</button></div><div id="ksBody"></div><div class="ksBottom">'+text('ksUpdates','5.0 · Бета 5','5.0 · Beta 5','5.0 · 测试版 5')+text('ksSupport','Поддержать проект','Support the project','支持项目')+'</div>'
+ shell.innerHTML='<div class="ksTop"><div class="ksLogo"><img src="images/mark.svg" alt=""><b>Keyboard</b> Studio</div><div class="ksSpacer"></div><button id="ksTheme" class="icon" aria-label="'+tr('Сменить тему','Theme','主题')+'"></button><button id="ksConfig" class="icon" aria-label="'+tr('Настройки','Settings','设置')+'">'+icon('sliders')+'</button></div><div id="ksBody"></div><div class="ksBottom">'+text('ksUpdates','5.0 · Бета 6','5.0 · Beta 6','5.0 · 测试版 6')+text('ksSupport','Поддержать проект','Support the project','支持项目')+'</div>'
  document.body.append(shell)
  if(query.get('editor')==='drunkdeer')return editor()
  home()
