@@ -39,24 +39,28 @@ fn main() {
 
 fn build_icon() {
     println!("cargo:rerun-if-changed=assets/studio.ico");
-    let target = env::var("TARGET").unwrap();
     let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
     // Both resource compilers can resolve this ASCII name even when the
     // checkout path contains spaces or characters outside the RC code page.
     let icon = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap()).join("assets/studio.ico");
     fs::copy(icon, out.join("studio.ico")).expect("copy assets/studio.ico to OUT_DIR");
     fs::write(out.join("studio.rc"), "101 ICON \"studio.ico\"\n").unwrap();
-    let msvc = target.ends_with("msvc");
+    let msvc = env::var("CARGO_CFG_TARGET_ENV").unwrap() == "msvc";
     let obj = out.join(if msvc { "icon.res" } else { "icon.o" });
     let mut compiler = if msvc {
         // Cargo can find the linker without adding the SDK bin directory to PATH.
         println!("cargo:rerun-if-env-changed=RC");
-        let rc = env::var_os("RC").map(PathBuf::from).or_else(|| {
-            let sdk = find_msvc_tools::find_windows_sdk(&target)?;
-            let rc = sdk.path().map(|dir| dir.join("rc.exe")).find(|p| p.is_file());
-            rc
-        });
-        let mut cmd = Command::new(rc.unwrap_or_else(|| "rc.exe".into()));
+        let arch = env::var("CARGO_CFG_TARGET_ARCH").unwrap();
+        let rc = env::var_os("RC")
+            .map(PathBuf::from)
+            .or_else(|| {
+                find_msvc_tools::find_windows_sdk(&arch)?
+                    .path()
+                    .map(|dir| dir.join("rc.exe"))
+                    .find(|p| p.is_file())
+            })
+            .unwrap_or_else(|| "rc.exe".into());
+        let mut cmd = Command::new(rc);
         cmd.args(["/nologo", "/fo", "icon.res", "studio.rc"]);
         cmd
     } else {
@@ -66,9 +70,15 @@ fn build_icon() {
         cmd
     };
     let status = compiler.current_dir(&out).status().unwrap_or_else(|err| {
-        panic!("Cannot compile assets/studio.ico with {compiler:?}: {err}. Install Windows SDK or set RC (MSVC) / WINDRES (GNU).")
+        panic!(
+            "Cannot compile assets/studio.ico with {compiler:?}: {err}. \
+             Install Windows SDK or set RC (MSVC) / WINDRES (GNU)."
+        )
     });
-    assert!(status.success(), "Icon compiler {compiler:?} failed: {status}");
+    assert!(
+        status.success(),
+        "Icon compiler {compiler:?} failed: {status}"
+    );
     println!("cargo:rustc-link-arg={}", obj.display());
 }
 
