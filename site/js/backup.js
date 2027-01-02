@@ -1,6 +1,6 @@
 import {scoped} from './restore.js'
 import {checkLayout} from './keyboard.js'
-import {optionsFor,readOptions} from './profile.js'
+import {keyForStore,optionsFor,readOptions} from './profile.js'
 import {isHex,styleCount} from './spectrum.js'
 
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)
@@ -51,7 +51,9 @@ export function prepareBackup(source,validate){
        const colors=JSON.parse(value)
        requireValid(Array.isArray(colors)&&colors.length<=12&&colors.every(isHex))
     }else{
-       const id=key==='studio.a75.ansi.v1'?75:Number(key==='studio.model'?value:key.split('.').at(-1))
+       const suffix=key==='studio.a75.ansi.v1'?'75':key==='studio.model'?value:key.split('.').at(-1)
+       const id=Number(suffix)
+       requireValid(suffix===String(id))
        checkLayout(id,template=>{
           if(key==='studio.model')return
           if(key.startsWith('finish.'))return requireValid(/^[0-6]$/.test(value))
@@ -69,7 +71,10 @@ export function prepareBackup(source,validate){
                 if(scene.preset!=null)requireValid(Number.isInteger(scene.preset)&&scene.preset>=0&&scene.preset<styleCount&&finish(scene.finish))
                 else requireValid(typeof scene.title==='string'&&scene.title.trim()&&scene.title.length<=36)
              }
-          }else profiles(parsed,p=>validate(p,template))
+          }else{
+             requireValid(key===keyForStore())
+             profiles(parsed,p=>validate(p,template))
+          }
        })
     }
  }

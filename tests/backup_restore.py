@@ -88,6 +88,21 @@ def malformed(browser, key, value):
     print("Rejected corrupt data in", key)
 
 
+def renamed_profile(browser):
+    p, errors = prepare(browser)
+    p.evaluate("""()=>{
+        const list=JSON.parse(localStorage['ks5:dd31.copies'])
+        const map=list.find(c=>c.reason==='manual').map
+        map['studio.profile.75']=map['studio.a75.ansi.v1']
+        delete map['studio.a75.ansi.v1']
+        localStorage['ks5:dd31.copies']=JSON.stringify(list)
+    }""")
+    before = contents(p)
+    start(p)
+    failed(p, before, errors)
+    print("Rejected a profile stored under the wrong key for A75")
+
+
 def interrupted(browser):
     p, errors = prepare(browser)
     before = contents(p)
@@ -194,6 +209,7 @@ def restore(browser):
 if __name__ == "__main__":
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
+        renamed_profile(browser)
         for key in [KEY, "ks5:restore.pending", "ks5:studio.rgb.favorites", "ks5:dd31.copies"]:
             quota(browser, key)
         malformed(browser, "games.75", "{")
