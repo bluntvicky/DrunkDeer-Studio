@@ -32,36 +32,54 @@ fn main() {
         bundled,
     )
     .unwrap();
+    if env::var("CARGO_CFG_TARGET_OS").unwrap() == "windows" {
+        build_icon();
+    }
+}
+
+fn build_icon() {
     println!("cargo:rerun-if-changed=assets/studio.ico");
-    if !env::var("TARGET").unwrap().contains("windows") {
-        return;
-    }
-    let out = PathBuf::from(env::var("OUT_DIR").unwrap());
-    let rc = out.join("studio.rc");
-    fs::write(&rc, "101 ICON \"assets/studio.ico\"\n").unwrap();
-    let msvc = env::var("TARGET").unwrap().ends_with("msvc");
+    let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
+    // Both resource compilers can resolve this ASCII name even when the
+    // checkout path contains spaces or characters outside the RC code page.
+    let icon = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap()).join("assets/studio.ico");
+    fs::copy(icon, out.join("studio.ico")).expect("copy assets/studio.ico to OUT_DIR");
+    fs::write(out.join("studio.rc"), "101 ICON \"studio.ico\"\n").unwrap();
+    let msvc = env::var("CARGO_CFG_TARGET_ENV").unwrap() == "msvc";
     let obj = out.join(if msvc { "icon.res" } else { "icon.o" });
-    let result = if msvc {
-        Command::new("rc.exe")
-            .arg("/nologo")
-            .arg("/fo")
-            .arg(&obj)
-            .arg(&rc)
-            .status()
+    let mut compiler = if msvc {
+        // Cargo can find the linker without adding the SDK bin directory to PATH.
+        println!("cargo:rerun-if-env-changed=RC");
+        let arch = env::var("CARGO_CFG_TARGET_ARCH").unwrap();
+        let rc = env::var_os("RC")
+            .map(PathBuf::from)
+            .or_else(|| {
+                find_msvc_tools::find_windows_sdk(&arch)?
+                    .path()
+                    .map(|dir| dir.join("rc.exe"))
+                    .find(|p| p.is_file())
+            })
+            .unwrap_or_else(|| "rc.exe".into());
+        let mut cmd = Command::new(rc);
+        cmd.args(["/nologo", "/fo", "icon.res", "studio.rc"]);
+        cmd
     } else {
-        Command::new(env::var("WINDRES").unwrap_or_else(|_| "windres".into()))
-            .arg(&rc)
-            .arg("-O")
-            .arg("coff")
-            .arg("-o")
-            .arg(&obj)
-            .status()
+        println!("cargo:rerun-if-env-changed=WINDRES");
+        let mut cmd = Command::new(env::var_os("WINDRES").unwrap_or_else(|| "windres".into()));
+        cmd.args(["studio.rc", "-O", "coff", "-o", "icon.o"]);
+        cmd
     };
-    if result.map(|s| s.success()).unwrap_or(false) {
-        println!("cargo:rustc-link-arg={}", obj.display());
-    } else {
-        println!("cargo:warning=Building without resource icon")
-    }
+    let status = compiler.current_dir(&out).status().unwrap_or_else(|err| {
+        panic!(
+            "Cannot compile assets/studio.ico with {compiler:?}: {err}. \
+             Install Windows SDK or set RC (MSVC) / WINDRES (GNU)."
+        )
+    });
+    assert!(
+        status.success(),
+        "Icon compiler {compiler:?} failed: {status}"
+    );
+    println!("cargo:rustc-link-arg={}", obj.display());
 }
 
 // Share USB identities, physical key order and firmware effect codes with
