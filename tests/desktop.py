@@ -76,7 +76,9 @@ def test_desktop(page):
            for(const type of ['input','change'])el.dispatchEvent(new Event(type))
         }""", str(mm))
     def save():
+        expect(get("#state .restore")).to_be_visible()
         click("#save")
+        expect(get("#state .restore")).to_have_count(0)
         expect(get("#save")).to_have_attribute("aria-busy", "false")
         expect(get("#toast")).to_contain_text("применён на клавиатуре")
     click("#connect")

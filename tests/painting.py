@@ -94,7 +94,9 @@ def run(page):
     click('#accept')
     assert len(page.evaluate("testKeyboard.reports"))==1
     click('#connect')
+    expect(get('#state .restore')).to_be_visible()
     click('#save')
+    expect(get('#state .restore')).to_have_count(0)
     page.reload()
     page.wait_for_selector("html:not(.launch)")
     click('[data-tab="light"]')

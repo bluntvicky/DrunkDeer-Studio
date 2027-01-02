@@ -67,6 +67,8 @@ In **MOBA**, QWER, Space, ZXC and D/F start at 0.8 mm. Numbers 1–6 start at 0.
 
 **Save** applies the profile to the connected keyboard and keeps it in the current preset, even with live mode off. Without a keyboard it saves on this computer. A dot marks the presets you've customized. Each layout has its own profiles.
 
+**Switching profiles with a draft.** When you switch from the list, a menu or Alt+Shift+1–6, Studio asks what to do with your changes. [**Save on this PC**](screenshots/en/profile-draft.png) updates the profile in this browser and opens the next one without writing to the keyboard, even when connected. **Discard** drops the edits and switches profiles. **Stay** or Esc keeps your draft and undo history. Importing JSON while editing adds a profile to the list and keeps your draft open.
+
 **Two tabs.** You can save changes to different DrunkDeer profiles in the same browser profile. If another tab changes or deletes the same profile, Studio keeps your draft open. Choose [**Save draft as a copy on this PC**](screenshots/en/profile-conflict.png) to keep both versions, or export the draft as JSON. Choose **Discard draft and reload from this PC** only if you no longer need the draft. This option is hidden during live mode and pending recovery. Saving a copy leaves changes already sent over USB in place.
 
 | What you want to do | How to do it |
@@ -123,7 +125,7 @@ G65 Lite supports firmware effects only. X60 Future has a light strip. A75 Ultra
 After connecting, open **Live mode** next to **Save**. Start with **Lighting** alone and check which profile you'll return to. Confirming immediately applies the selected sections to the whole keyboard. You can now watch your changes as you drag the sliders. Automatic game switching pauses during preview.
 
 - **Happy with the result?** Save it. This also applies sections you left out of the preview. If you only wanted to preview lighting, discard changes before leaving.
-- **Changed your mind?** Choose **Discard changes**, turn off live mode or disconnect with the Studio button to restore the saved Studio settings. Switching profiles drops unsaved edits.
+- **Changed your mind?** Choose **Discard changes**, turn off live mode or disconnect with the Studio button to restore the saved Studio settings. Before switching profiles, save any changes you want to keep and turn off live mode.
 - **Lost the connection?** Reconnect the same keyboard in the same browser and choose **Restore settings**. Check the physical keyboard yourself. Two devices may share a model and firmware version. On X60, undoing a strip preview turns the strip off if the saved profile had no strip mode.
 
 **Save or discard before closing.** Firmware may store changes immediately. Unplugging halfway through a write can leave partial changes. A closed window can't send the commands to undo them.

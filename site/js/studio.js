@@ -180,6 +180,35 @@ function choose(next,remember=true){
  document.body.classList.remove('drawer')
  renderNav();render();queuePreview()
 }
+// Only manual navigation can ask what to do with a draft. Restore and game
+// switching use their own saved profile and must never confirm a draft.
+function requestProfile(next,after){
+ if(next===id){
+    document.body.classList.remove('drawer')
+    return after?.()
+ }
+ if(storing||savingHardware()||previewing()||pendingRecovery()){
+    return toast(t('Перед сменой профиля заверши запись, Live-режим или возврат настроек.','Finish saving, live mode or recovery before switching profiles.'))
+ }
+ const open=()=>{
+    // Saving can refresh the collection after another tab deleted the target.
+    if(!entries().some(v=>v.id===next))return toast(t('В другой вкладке удалили этот профиль.','Another tab deleted this profile.'))
+    choose(next)
+    after?.()
+ }
+ if(!dirty())return open()
+ show(t('Сохранить черновик?','Save draft?'),'edit',
+   '<p>'+t('В профиле «','You have unsaved changes in “')+'<strong id="draftName" translate="no"></strong>'+t('» остались несохранённые изменения.','”.')+'</p>'+
+   '<p class="note">'+t('Сохранение на ПК обновит профиль в этом браузере. Настройки на клавиатуре останутся прежними.','Saving on this PC updates the profile in this browser and leaves the keyboard unchanged.')+'</p>'+
+   '<div class="modalfoot"><button class="btn secondary" data-close id="draftStay">'+t('Остаться','Stay')+'</button>'+
+   '<button class="btn secondary" id="draftDiscard">'+t('Отбросить','Discard')+'</button>'+
+   '<button class="btn primary" id="draftSave">'+t('Сохранить на ПК','Save on this PC')+'</button></div>')
+ $('draftName').textContent=builtIn()?translatedLabel(data.showname):data.showname
+ $('draftDiscard').onclick=()=>{close();open()}
+ $('draftSave').onclick=()=>finishDialog(async()=>{
+    if(await saveProfile())open()
+ })
+}
 function renderNav(){
  $('templates').replaceChildren();$('custom').replaceChildren()
  for(const v of entries()){
@@ -200,7 +229,7 @@ function renderNav(){
      b.title+=' · '+dot.title
      b.setAttribute('aria-label',b.title)
    }
-   b.onclick=()=>v.id===id?document.body.classList.remove('drawer'):choose(v.id)
+   b.onclick=()=>requestProfile(v.id)
    row.append(b)
    const m=document.createElement('button')
    m.className='icon'
@@ -208,7 +237,7 @@ function renderNav(){
    m.setAttribute('aria-haspopup','dialog')
    if(custom){
      m.title='Изменить профиль'
-     m.onclick=()=>{if(v.id!==id)choose(v.id);saveAs(true)}
+     m.onclick=()=>requestProfile(v.id,()=>saveAs(true))
    }else{
      m.dataset.profileMenu=v.id
      m.title=t('Меню профиля «','Profile menu “')+translatedLabel(v.profile.showname)+t('»','”')
@@ -339,16 +368,15 @@ function savedSuccessfully(saveColor=pickedCase===data.caseIndex||savedCase!==da
 }
 async function add(profile,imported,background=false){
  const v={id:'u'+crypto.randomUUID(),profile:localProfile(profile),creating:true}
- if(background){
-    if(!await persist(v,{background:true}))return
+ if(background||imported&&editing()){
+    if(!await persist(v,{background:true,reason:imported?'import':null}))return
     renderNav()
     toast(t('Копия добавлена в «Мои профили»','Copy added to My profiles'))
     return
  }
  const next=imported?savedCase:data.caseIndex
  const saveColor=pickedCase===next||next!==savedCase
- if(!await persist({...v,caseIndex:next},{selected:imported&&previewing()?previewBase():v.id,
-    reason:imported?'import':null,background:imported&&previewing()}))return
+ if(!await persist({...v,caseIndex:next},{selected:v.id,reason:imported?'import':null}))return
  savedCase=next
  choose(v.id,false)
  if(!imported)savedSuccessfully(saveColor)
@@ -393,15 +421,16 @@ function saveAs(manage=false,imported=null,background=null){
     }
  }
 }
-$('save').onclick=async()=>{
- const online=!!device.info
+async function saveProfile(writeToKeyboard=false){
  const profile=localProfile(data)
  const nextMap=data.studio.map.shared?profile.studio.map:null
  if(nextMap)profile.studio.map=copy(entry().profile.studio.map)
  const change={id,profile:builtIn()?builtIns.override(id,profile):profile,caseIndex:data.caseIndex,sharedMap:nextMap}
- if(!await persist(change,{selected:id,reason:'save',prepare:online?()=>readyToSave(true):null}))return
- savedSuccessfully(undefined,online)
+ if(!await persist(change,{selected:id,reason:'save',prepare:writeToKeyboard?()=>readyToSave(true):null}))return false
+ savedSuccessfully(undefined,writeToKeyboard)
+ return true
 }
+$('save').onclick=()=>saveProfile(!!device.info)
 $('new').onclick=$('create').onclick=()=>saveAs()
 $('import').onclick=()=>$('file').click()
 $('file').onchange=async e=>{
@@ -582,7 +611,7 @@ function offerFinish(){
  setupPending=false
  if(!caseKnown)askFinish(rememberFinish)
 }
-const context={dirty,editing,offerFinish,connect:connection,validate,saved:()=>copy(original()),reset:n=>choose(n,false),setFinish:i=>{pickedCase=i;edit(()=>{data.caseIndex=i})},entries:effectiveEntries,privateMap:()=>copy(entry().profile.studio.map),current:()=>id,choose,history:()=>past,replace:p=>edit(()=>{data=copy(p)}),get:()=>data,selection:()=>[...selected],change:(fn,drag=false)=>edit(()=>fn(data.studio),drag),end:()=>adjusting=false,pick:ids=>{selected=new Set(ids);render()},boot,render}
+const context={dirty,editing,offerFinish,connect:connection,validate,saved:()=>copy(original()),reset:n=>choose(n,false),setFinish:i=>{pickedCase=i;edit(()=>{data.caseIndex=i})},entries:effectiveEntries,privateMap:()=>copy(entry().profile.studio.map),current:()=>id,choose,requestProfile,history:()=>past,replace:p=>edit(()=>{data=copy(p)}),get:()=>data,selection:()=>[...selected],change:(fn,drag=false)=>edit(()=>fn(data.studio),drag),end:()=>adjusting=false,pick:ids=>{selected=new Set(ids);render()},boot,render}
 initEditor(context);initSession(context);initPreview(context)
 // Let ISO layout selection and recovery take priority over the first color prompt.
 document.addEventListener('studio-device',()=>{setupPending=true;offerFinish()})

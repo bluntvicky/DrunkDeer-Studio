@@ -82,7 +82,7 @@ export function initSession(api){
  window.addEventListener('keydown',e=>{
     if(modal.open||e.repeat||!e.altKey||!e.shiftKey||!/^Digit[1-6]$/.test(e.code))return
     const target=app.entries()[+e.code.at(-1)-1]
-    if(target){e.preventDefault();app.choose(target.id);toast('Открыт профиль «'+target.profile.showname+'»')}
+    if(target){e.preventDefault();app.requestProfile(target.id,()=>toast('Открыт профиль «'+target.profile.showname+'»'))}
  })
 }
 // No periodic work for an idle editor. Restart on a rule, model or test
@@ -144,8 +144,11 @@ async function switchTo(id){
      const {map,light,plus}=target.studio
      await automaticWrite(target,{sense:true,light:light.enabled,map:map.enabled,plus:plus.enabled,knobs:map.enabled&&map.knobEnabled})
    }
+   // A local edit can start while a previously authorized USB write is in flight.
+   const editing=app.editing()
+   if(editing&&!config.hardware)return false
    if(prior===null)prior=app.current()
-   app.choose(id)
+   if(!editing)app.choose(id)
    toast((config.hardware?'Отправлен':'Открыт')+' профиль «'+target.showname+'»'+(config.hardware?' · сохранённая версия':''))
    return true
  }catch(e){
