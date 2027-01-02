@@ -7,9 +7,35 @@ the foreground window and USB device, so it leaves the physical keyboard alone.
 import json
 import os
 import re
+from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright, expect
 
 URL = "http://127.0.0.1:17876/?editor=drunkdeer"
+
+
+def observe_startup(events):
+    """Keep CI diagnostics limited to local static files and error types."""
+    def asset(url):
+        path = urlsplit(url).path
+        return path if re.fullmatch(r"/(?:js/[a-zA-Z0-9_-]+\.js)?", path) else "<other>"
+
+    def request_error(request, reason):
+        if request.resource_type in ("document", "script"):
+            print("Load failed:", asset(request.url), reason, flush=True)
+
+    def console_error(message):
+        if message.type != "error":
+            return
+        location = message.location
+        kind = re.match(r"[A-Za-z]*Error\b", message.text)
+        print("Browser error:", asset(location.get("url", "")), location.get("lineNumber"),
+              kind.group() if kind else "console.error", flush=True)
+
+    events.on("requestfailed", lambda r: request_error(r, r.failure))
+    events.on("response", lambda r: request_error(r.request, r.status) if r.status >= 400 else None)
+    events.on("console", console_error)
+
+
 MOCK = """
 class Keyboard extends EventTarget {
     vendorId=13613

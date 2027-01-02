@@ -2,12 +2,13 @@
 import json
 import os
 
-from desktop import MOCK, URL, expect, sync_playwright
+from desktop import MOCK, URL, expect, observe_startup, sync_playwright
 from profile_tabs import KEY, change, save
 
 
 def prepare(browser):
     ctx = browser.new_context(viewport={"width": 1366, "height": 768})
+    observe_startup(ctx)
     ctx.set_default_timeout(6000)
     ctx.add_init_script(script="if(location.origin==='http://127.0.0.1:17876'){" + MOCK + "}")
     errors = []

@@ -1,7 +1,7 @@
 """Run against the local Studio server. No keyboard or USB access is needed."""
 import json
 import os
-from desktop import MOCK, URL, expect, sync_playwright
+from desktop import MOCK, URL, expect, observe_startup, sync_playwright
 
 
 def report(page):
@@ -162,6 +162,7 @@ if __name__=='__main__':
         errors=[]
         for test in (profiles,readout):
             page=browser.new_page(viewport=dict(width=1366,height=890))
+            observe_startup(page)
             page.set_default_timeout(4800)
             page.on('pageerror',lambda e: errors.append(str(e)))
             test(page)

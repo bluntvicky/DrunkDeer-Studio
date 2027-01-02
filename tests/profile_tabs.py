@@ -2,13 +2,14 @@
 import json
 import os
 
-from desktop import MOCK, URL, expect, sync_playwright
+from desktop import MOCK, URL, expect, observe_startup, sync_playwright
 
 KEY = "ks5:studio.a75.ansi.v1"
 
 
 def editors(browser, locks=True, setup=""):
     ctx = browser.new_context(viewport={"width": 1366, "height": 768})
+    observe_startup(ctx)
     ctx.set_default_timeout(6000)
     if not locks:
         setup += ";Object.defineProperty(navigator,'locks',{value:undefined})"
