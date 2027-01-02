@@ -18,7 +18,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "dist"
 APP = "DrunkDeer-Studio.exe"
-VERSION = tomllib.loads((ROOT / "Cargo.toml").read_text())["package"]["version"]
+VERSION = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["package"]["version"]
 REPO = "bluntvicky/DrunkDeer-Studio"
 PORTABLE = "DrunkDeer-Studio-Portable-x64.zip"
 SETUP = "DrunkDeer-Studio-Setup-x64.exe"
