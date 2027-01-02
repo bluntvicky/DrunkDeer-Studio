@@ -34,7 +34,6 @@ export function builtInProfiles(factory,stored,validate,onInvalid){
     entries:()=>factory.map(v=>saved[v.id]?{...v,profile:saved[v.id]}:v),
     original:id=>templates.get(id),
     modified:id=>Object.hasOwn(saved,id),
-    saved:()=>saved,
     override,
     // Update the visible list only after storage accepts the change.
     write(id,profile,persist){

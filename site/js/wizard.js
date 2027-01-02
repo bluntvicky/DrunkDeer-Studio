@@ -1,4 +1,4 @@
-import {$,mm,clamp,round,toast,show,message,footer,close} from './ui.js'
+import {$,mm,clamp,round,toast,show,footer,close} from './ui.js'
 import {indices,label,eventCode} from './keyboard.js'
 import {zones} from './themes.js'
 const median=s=>[...s].sort((a,b)=>a-b)[Math.floor(s.length/2)]

@@ -1,4 +1,4 @@
-import {model,physical,letters,indices,factory,groups} from './keyboard.js'
+import {physical,letters,indices,factory,groups} from './keyboard.js'
 // Each palette has a soft background, a main group and four quieter accents.
 export const finishes=[
  ['Кремовый','#e8d5b9','Карамель',['#50332a','#ff8754','#ffcb86','#9edcba','#aaadff','#ff997b']],

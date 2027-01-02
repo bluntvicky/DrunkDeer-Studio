@@ -587,7 +587,7 @@ function render(){
    b.onclick=restore
    $('state').append(b)
  }
- refresh(data,selected)
+ refresh(data)
  syncStatus()
 }
 async function connection(){

@@ -5,11 +5,10 @@ import {model,physical,label} from './keyboard.js'
 import {device,inUse,automaticWrite,playInTray} from './usb.js'
 import {trigger} from './trigger.js'
 import {lang,t} from './language.js'
-import {zones} from './themes.js'
 
 let revision=0
 let app,windows=false,desktop=false,paused=false,game=-1,stage=-1,since=0,applied=-1,prior=null
-let busy=false,engine=false,live=null,result=null,refreshId,autoKey,config,lastTick=0
+let busy=false,live=null,result=null,refreshId,autoKey,config,lastTick=0
 let cards=[],suspended=false,polling=false
 const switcher=(id,active,text)=>'<button role="switch" class="toggle" aria-checked="'+!!active+'" id="'+id+'" aria-label="'+text+'"></button>'
 const btn=(id,fn)=>{if($(id))$(id).onclick=fn}

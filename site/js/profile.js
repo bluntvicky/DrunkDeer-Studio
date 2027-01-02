@@ -2,7 +2,7 @@ import {stylesFor,styleCount,isHex as hex,saturate,interpolate,position,directio
 import {model,physical,coords,indices,label} from './keyboard.js'
 import {zoneColor,sceneSet,finishIndex,builtInGroups,setGroupEdit} from './themes.js'
 import {actions} from './catalog.js'
-import {copy,clamp} from './ui.js'
+import {clamp} from './ui.js'
 
 export const palette=['#ff0000','#00ff00','#0000ff','#ffff00','#ff00ff','#00ffff','#ffffff']
 const legacyScenes=[
