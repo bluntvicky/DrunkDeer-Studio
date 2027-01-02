@@ -4,6 +4,8 @@
 
 [Руководство на русском](docs/README.ru.md) · [English guide](docs/README.en.md) · [简体中文指南](docs/README.zh-CN.md)
 
+**Экспериментальная версия / Beta / 测试版:** [Keyboard Studio 5.0.0-beta.6](https://github.com/bluntvicky/DrunkDeer-Studio/releases/tag/v5.0.0-beta.6) · [Руководство](https://github.com/bluntvicky/DrunkDeer-Studio/blob/v5.0.0-beta.6/docs/README.ru.md) · [English guide](https://github.com/bluntvicky/DrunkDeer-Studio/blob/v5.0.0-beta.6/docs/README.en.md) · [简体中文指南](https://github.com/bluntvicky/DrunkDeer-Studio/blob/v5.0.0-beta.6/docs/README.zh-CN.md)
+
 В Studio можно настроить чувствительность каждой клавиши, подобрать подсветку и сохранить всё вместе в профиле. Например, для игры можно сделать WASD чувствительнее и выделить их цветом. Когда закроешь игру, Studio сможет вернуть привычную раскладку и подсветку для работы.
 
 **DrunkDeer Studio — независимый фанатский проект.** Нам нравятся клавиатуры DrunkDeer. В штатном редакторе нам не хватало гибких игровых профилей и простого способа примерить подсветку. Поэтому мы сделали Studio. Программа работает на твоём компьютере без регистрации. Интерфейс доступен на русском, английском и упрощённом китайском.
