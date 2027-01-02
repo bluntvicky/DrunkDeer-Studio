@@ -160,10 +160,12 @@ def other_editor(browser):
     other.goto(URL)
     other.click("#openExtra")
     change(other, 1.6)
+    p.bring_to_front()
     before = contents(p)
     start(p)
     expect(p.locator("#backupError")).to_contain_text("другие редакторы")
     assert contents(p) == before
+    other.bring_to_front()
     expect(other.locator("#actRange")).to_have_value("1.6")
     save(other)
     assert p.evaluate("testKeyboard.reports.length") == other.evaluate("testKeyboard.reports.length") == 0
